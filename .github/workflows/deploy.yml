@@ -70,6 +70,7 @@ jobs:
           VM_HOST: ${{ secrets.VM_HOST }}
           VM_USER: ${{ secrets.VM_USER }}
         run: |
+          ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" 'command -v rsync >/dev/null || sudo apt-get install -y -qq rsync'
           rsync -az --delete \
             -e "ssh -i ~/.ssh/deploy_key" \
             --exclude='/data/' --exclude='*.db' --exclude='*.db-wal' --exclude='*.db-shm' \
