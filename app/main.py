@@ -113,6 +113,12 @@ _ADMIN_PATHS = (
 )
 
 
+_CACHEABLE_HISTORY_PATHS = {
+    "/api/v1/history/analytics": "private, max-age=300, stale-while-revalidate=600",
+    "/api/v1/history/analytics/series": "private, max-age=86400, stale-while-revalidate=86400",
+}
+
+
 @app.middleware("http")
 async def security_and_cache_middleware(request: Request, call_next: Any) -> Response:
     """Enforce optional API key on admin mutations, rate limiting, security headers, and dev cache control."""
@@ -206,6 +212,9 @@ async def security_and_cache_middleware(request: Request, call_next: Any) -> Res
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
         response.headers["Pragma"] = "no-cache"
         response.headers["Expires"] = "0"
+    elif request.method == "GET" and response.status_code == 200 and path in _CACHEABLE_HISTORY_PATHS:
+        # Aggregates only change on tracker sweeps; private because the route may be session-authenticated
+        response.headers["Cache-Control"] = _CACHEABLE_HISTORY_PATHS[path]
     return response
 
 # Mount static assets and built React SPA assets

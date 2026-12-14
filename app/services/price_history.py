@@ -114,6 +114,8 @@ class PriceSnapshotRecord(PriceHistoryBase):
     __tablename__ = "price_snapshots"
     __table_args__ = (
         Index("idx_snapshots_item_time", "item_query", "recorded_at"),
+        Index("idx_snapshots_recorded_at", "recorded_at"),
+        Index("idx_snapshots_group_time", "item_query", "store", "is_bio", "is_frozen", "recorded_at"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -306,6 +308,15 @@ class PriceHistoryService:
         if "sale_type" not in cols:
             with self.engine.begin() as conn:
                 conn.execute(text("ALTER TABLE price_snapshots ADD COLUMN sale_type VARCHAR"))
+        # create_all() does not add indexes to pre-existing tables
+        with self.engine.begin() as conn:
+            conn.execute(text("CREATE INDEX IF NOT EXISTS idx_snapshots_recorded_at ON price_snapshots (recorded_at)"))
+            conn.execute(
+                text(
+                    "CREATE INDEX IF NOT EXISTS idx_snapshots_group_time ON price_snapshots "
+                    "(item_query, store, is_bio, is_frozen, recorded_at)"
+                )
+            )
 
     @staticmethod
     def _normalize_query(query: str) -> str:
@@ -848,10 +859,48 @@ class PriceHistoryService:
                 r[0]: (r[1] or "other") for r in item_rows
             }
 
-            snap_rows = session.scalars(
-                select(PriceSnapshotRecord)
-                .where(PriceSnapshotRecord.unit_price.is_not(None))
-                .order_by(PriceSnapshotRecord.recorded_at.desc(), PriceSnapshotRecord.id.desc())
+            # Only the two newest prices per (item, store, bio, frozen) group are needed
+            # (latest value + previous value for WoW), so rank in SQL instead of loading every row.
+            rank_col = (
+                func.row_number()
+                .over(
+                    partition_by=(
+                        PriceSnapshotRecord.item_query,
+                        PriceSnapshotRecord.store,
+                        PriceSnapshotRecord.is_bio,
+                        PriceSnapshotRecord.is_frozen,
+                    ),
+                    order_by=(PriceSnapshotRecord.recorded_at.desc(), PriceSnapshotRecord.id.desc()),
+                )
+                .label("rn")
+            )
+            ranked = (
+                select(
+                    PriceSnapshotRecord.item_query.label("item_query"),
+                    PriceSnapshotRecord.store.label("store"),
+                    PriceSnapshotRecord.is_bio.label("is_bio"),
+                    PriceSnapshotRecord.is_frozen.label("is_frozen"),
+                    PriceSnapshotRecord.unit_price.label("unit_price"),
+                    PriceSnapshotRecord.recorded_at.label("recorded_at"),
+                    PriceSnapshotRecord.id.label("id"),
+                    rank_col,
+                )
+                .where(
+                    PriceSnapshotRecord.unit_price.is_not(None),
+                    PriceSnapshotRecord.item_query.in_(select(TrackedItemRecord.query).where(TrackedItemRecord.active.is_(True))),
+                )
+                .subquery()
+            )
+            snap_rows = session.execute(
+                select(
+                    ranked.c.item_query,
+                    ranked.c.store,
+                    ranked.c.is_bio,
+                    ranked.c.is_frozen,
+                    ranked.c.unit_price,
+                )
+                .where(ranked.c.rn <= 2)
+                .order_by(ranked.c.recorded_at.desc(), ranked.c.id.desc())
             ).all()
             fx_by_month = _extract_bls_fx_by_month(session) if normalize_by_income else {}
 
@@ -865,7 +914,7 @@ class PriceHistoryService:
         for s in snap_rows:
             if s.item_query not in item_cats or s.unit_price is None:
                 continue
-            key = (s.item_query, s.store, bool(s.is_bio), bool(getattr(s, "is_frozen", False)))
+            key = (s.item_query, s.store, bool(s.is_bio), bool(s.is_frozen))
             grouped.setdefault(key, []).append(float(s.unit_price))
 
         def _build_row(cat_key: str, queries_in_cat: List[str]) -> CategoryAnalyticsRow:
@@ -1035,53 +1084,60 @@ class PriceHistoryService:
                     points=[],
                 )
 
-            snap_rows = session.scalars(
-                select(PriceSnapshotRecord)
+            # Aggregate per bucket in SQL; sum/count per item keep the averages exact.
+            use_daily = (granularity or "daily").strip().lower() == "daily"
+            bucket_col = func.strftime("%Y-%m-%d" if use_daily else "%Y-%m", PriceSnapshotRecord.recorded_at).label("bucket")
+            agg_rows = session.execute(
+                select(
+                    bucket_col,
+                    PriceSnapshotRecord.item_query,
+                    PriceSnapshotRecord.store,
+                    PriceSnapshotRecord.is_bio,
+                    PriceSnapshotRecord.is_frozen,
+                    func.sum(PriceSnapshotRecord.unit_price),
+                    func.count(PriceSnapshotRecord.unit_price),
+                )
                 .where(
                     PriceSnapshotRecord.item_query.in_(allowed_queries),
                     PriceSnapshotRecord.unit_price.is_not(None),
                     PriceSnapshotRecord.recorded_at >= cutoff,
                 )
-                .order_by(PriceSnapshotRecord.recorded_at.asc(), PriceSnapshotRecord.id.asc())
+                .group_by(
+                    bucket_col,
+                    PriceSnapshotRecord.item_query,
+                    PriceSnapshotRecord.store,
+                    PriceSnapshotRecord.is_bio,
+                    PriceSnapshotRecord.is_frozen,
+                )
             ).all()
             fx_by_month = _extract_bls_fx_by_month(session) if normalize_by_income else {}
 
-        # Bucket snapshots by day (YYYY-MM-DD) or month (YYYY-MM)
-        use_daily = (granularity or "daily").strip().lower() == "daily"
-        fmt = "%Y-%m-%d" if use_daily else "%Y-%m"
-        slice_len = 10 if use_daily else 7
         buckets: Dict[str, Dict[str, List[float]]] = {}
         csu_month_items: Dict[str, Dict[str, List[float]]] = {}
         bls_month_items: Dict[str, Dict[str, List[float]]] = {}
-        for s in snap_rows:
-            if s.unit_price is None:
+        for ts_bucket, item_query, store, is_bio, is_frozen, total, cnt in agg_rows:
+            if ts_bucket is None or not cnt:
                 continue
-            ts_bucket = (
-                s.recorded_at.strftime(fmt)
-                if isinstance(s.recorded_at, datetime)
-                else str(s.recorded_at)[:slice_len]
-            )
             b = buckets.setdefault(ts_bucket, {"rohlik": [], "kosik": [], "bio": [], "csu": [], "bls": []})
-            val = float(s.unit_price)
-            if s.store == "csu":
-                if common_cb_series is None or s.item_query in common_cb_series:
-                    b["csu"].append(val)
-                    csu_month_items.setdefault(ts_bucket, {}).setdefault(s.item_query, []).append(val)
-            elif s.store == "bls":
-                if common_cb_series is None or s.item_query in common_cb_series:
-                    b["bls"].append(val)
-                    bls_month_items.setdefault(ts_bucket, {}).setdefault(s.item_query, []).append(val)
-            elif s.is_bio:
-                if common_rk_series is None or s.item_query in common_rk_series:
-                    b["bio"].append(val)
-            elif getattr(s, "is_frozen", False):
+            if store == "csu":
+                if common_cb_series is None or item_query in common_cb_series:
+                    b["csu"].append((total, cnt))
+                    csu_month_items.setdefault(ts_bucket, {}).setdefault(item_query, []).append((total, cnt))
+            elif store == "bls":
+                if common_cb_series is None or item_query in common_cb_series:
+                    b["bls"].append((total, cnt))
+                    bls_month_items.setdefault(ts_bucket, {}).setdefault(item_query, []).append((total, cnt))
+            elif is_bio:
+                if common_rk_series is None or item_query in common_rk_series:
+                    b["bio"].append((total, cnt))
+            elif is_frozen:
                 continue
-            elif s.store == "rohlik":
-                if common_rk_series is None or s.item_query in common_rk_series:
-                    b["rohlik"].append(val)
-            elif s.store == "kosik":
-                if common_rk_series is None or s.item_query in common_rk_series:
-                    b["kosik"].append(val)
+            elif store in ("rohlik", "kosik"):
+                if common_rk_series is None or item_query in common_rk_series:
+                    b[store].append((total, cnt))
+
+        def _item_mean(pairs: List[Tuple[float, int]]) -> Tuple[float, int]:
+            return (sum(t for t, _ in pairs) / sum(c for _, c in pairs), 1)
 
         points: List[CategorySeriesPoint] = []
         for ts_key in sorted(buckets.keys()):
@@ -1093,8 +1149,8 @@ class PriceHistoryService:
                 csu_items = csu_month_items.get(ts_key, {})
                 bls_items = bls_month_items.get(ts_key, {})
                 common_items = set(csu_items.keys()) & set(bls_items.keys())
-                csu_vals = [sum(csu_items[q]) / len(csu_items[q]) for q in common_items]
-                bls_vals = [sum(bls_items[q]) / len(bls_items[q]) for q in common_items]
+                csu_vals = [_item_mean(csu_items[q]) for q in common_items]
+                bls_vals = [_item_mean(bls_items[q]) for q in common_items]
             else:
                 csu_vals = b["csu"]
                 bls_vals = b["bls"]
@@ -1103,10 +1159,11 @@ class PriceHistoryService:
             cz_inc = _czech_median_income_for_month(ym_key) if normalize_by_income else 1.0
             us_inc_czk = _midwest_us_median_income_czk_for_month(ym_key, fx_by_month) if normalize_by_income else 1.0
 
-            def _pt_avg(vals: List[float], is_us: bool = False) -> Optional[float]:
-                if not vals:
+            def _pt_avg(vals: List[Tuple[float, int]], is_us: bool = False) -> Optional[float]:
+                n = sum(c for _, c in vals)
+                if not n:
                     return None
-                raw = sum(vals) / len(vals)
+                raw = sum(t for t, _ in vals) / n
                 if normalize_by_income:
                     denom = us_inc_czk if is_us else cz_inc
                     return round((raw / denom) * 100.0, 4) if denom > 0 else None
