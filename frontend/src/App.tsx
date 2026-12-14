@@ -4,12 +4,13 @@ import { fetchAuthStatus, logoutUser, type AuthStatus } from "./api";
 import { ChatSidebar } from "./components/ChatSidebar";
 import { CompareView } from "./components/CompareView";
 import { DiscountsView } from "./components/DiscountsView";
+import { ManualPricesView } from "./components/ManualPricesView";
 import { LegalPages } from "./components/LegalPages";
 import { TrendsView } from "./components/TrendsView";
 import { WelcomeAuth } from "./components/WelcomeAuth";
 import { LanguageProvider, useLang } from "./i18n";
 
-type AppTab = "compare" | "discounts" | "trends";
+type AppTab = "compare" | "discounts" | "trends" | "manual";
 type LegalRoute = "privacy" | "terms" | null;
 
 export function App() {
@@ -35,6 +36,7 @@ function AppShell() {
   const [tab, setTab] = useState<AppTab>(() => {
     if (window.location.pathname === "/trends") return "trends";
     if (window.location.pathname === "/discounts") return "discounts";
+    if (window.location.pathname === "/manual") return "manual";
     return "compare";
   });
 
@@ -54,6 +56,7 @@ function AppShell() {
     if (!legal) {
       if (path === "/trends") setTab("trends");
       else if (path === "/discounts") setTab("discounts");
+      else if (path === "/manual") setTab("manual");
       else setTab("compare");
     }
   }
@@ -61,7 +64,7 @@ function AppShell() {
   function switchTab(next: AppTab) {
     setLegalRoute(null);
     setTab(next);
-    const path = next === "trends" ? "/trends" : next === "discounts" ? "/discounts" : "/";
+    const path = next === "trends" ? "/trends" : next === "discounts" ? "/discounts" : next === "manual" ? "/manual" : "/";
     window.history.pushState({}, "", path);
   }
 
@@ -133,6 +136,17 @@ function AppShell() {
               >
                 {t("Price Trends", "Vývoj cen")}
               </button>
+              {auth.user?.role === "admin" && (
+                <button
+                  type="button"
+                  onClick={() => switchTab("manual")}
+                  className={`px-3 py-1.5 rounded-md font-medium cursor-pointer ${
+                    tab === "manual" ? "bg-indigo-600 text-white" : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {t("Add Prices", "Přidat ceny")}
+                </button>
+              )}
             </nav>
           </div>
 
@@ -187,6 +201,8 @@ function AppShell() {
             <CompareView />
           ) : tab === "discounts" ? (
             <DiscountsView />
+          ) : tab === "manual" && auth.user?.role === "admin" ? (
+            <ManualPricesView />
           ) : (
             <TrendsView />
           )}

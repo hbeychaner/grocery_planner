@@ -51,6 +51,12 @@ def anonymize_user_id(user_id: str) -> str:
     return f"usr_{digest}"
 
 
+def _is_admin_email(email: str) -> bool:
+    """True when the email is listed in the ADMIN_EMAILS setting (case-insensitive)."""
+    admins = {e.strip().lower() for e in settings.admin_emails.split(",") if e.strip()}
+    return email.strip().lower() in admins
+
+
 class AuthBase(DeclarativeBase):
     """Declarative base for user and session tables."""
 
@@ -197,7 +203,7 @@ class AuthService:
             id=rec.id,
             email=rec.email,
             display_name=rec.display_name,
-            role=rec.role,
+            role="admin" if rec.role == "admin" or _is_admin_email(rec.email) else rec.role,
             auth_provider="google" if rec.google_sub else "local",
         )
 

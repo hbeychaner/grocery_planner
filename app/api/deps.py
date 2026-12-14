@@ -1,9 +1,11 @@
+from fastapi import Depends, HTTPException, Request
+
 from app.core.config import settings
 from app.clients.base import BaseStoreClient
 from app.clients.rohlik import RohlikStoreClient
 from app.clients.kosik import KosikStoreClient
 from app.clients.kupi import KupiClient
-from app.services.auth import AuthService
+from app.services.auth import AuthService, AuthUser
 from app.services.bilingual import BilingualQueryService
 from app.services.bls_client import BlsPriceIngestionService
 from app.services.comparator import PriceComparisonService
@@ -127,3 +129,16 @@ def get_csu_service() -> CsuPriceIngestionService:
 def get_bls_service() -> BlsPriceIngestionService:
     """Dependency provider for BlsPriceIngestionService."""
     return _bls_service
+
+
+SESSION_COOKIE_NAME = "gp_session"
+
+
+def require_admin(request: Request, auth: AuthService = Depends(get_auth_service)) -> AuthUser:
+    """Dependency: require a signed-in session user with the admin role."""
+    user = auth.get_user_by_session(request.cookies.get(SESSION_COOKIE_NAME))
+    if user is None:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    if user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin role required")
+    return user

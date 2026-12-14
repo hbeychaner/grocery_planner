@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getDataRev } from "../api";
 import { useLang } from "../i18n";
 import {
   Brush,
@@ -23,6 +24,7 @@ interface CategoryRow {
   avg_bio_unit_price: number | null;
   avg_csu_unit_price: number | null;
   avg_bls_unit_price: number | null;
+  manual_unit_prices?: Record<string, number>;
   wow_change_pct: number | null;
 }
 
@@ -34,7 +36,12 @@ interface SeriesPoint {
   avg_bio: number | null;
   avg_csu: number | null;
   avg_bls: number | null;
+  manual?: Record<string, number>;
+  // Flattened manual grocer values, keyed `manual:<grocer name>`
+  [manualKey: `manual:${string}`]: number | null | undefined;
 }
+
+const MANUAL_COLORS = ["#dc2626", "#0891b2", "#be185d", "#65a30d", "#9333ea", "#ea580c"];
 
 interface TrackedItem {
   query: string;
@@ -77,9 +84,9 @@ export function TrendsView() {
     gran = granularity
   ) {
     const [analyticsResp, seriesResp, itemsResp] = await Promise.all([
-      fetch(`/api/v1/history/analytics?mode=${m}&normalize_by_income=${norm}`),
+      fetch(`/api/v1/history/analytics?mode=${m}&normalize_by_income=${norm}&rev=${getDataRev()}`),
       fetch(
-        `/api/v1/history/analytics/series?category=${encodeURIComponent(cat)}&days=${d}&mode=${m}&normalize_by_income=${norm}&rebase_index=${rebase}&granularity=${gran}`
+        `/api/v1/history/analytics/series?category=${encodeURIComponent(cat)}&days=${d}&mode=${m}&normalize_by_income=${norm}&rebase_index=${rebase}&granularity=${gran}&rev=${getDataRev()}`
       ),
       fetch("/api/v1/history/items"),
     ]);
@@ -90,7 +97,12 @@ export function TrendsView() {
     }
     if (seriesResp.ok) {
       const sData = await seriesResp.json();
-      setSeriesPoints(sData.points || []);
+      setSeriesPoints(
+        (sData.points || []).map((pt: SeriesPoint) => ({
+          ...pt,
+          ...Object.fromEntries(Object.entries(pt.manual || {}).map(([name, v]) => [`manual:${name}`, v])),
+        }))
+      );
       setZoomRange(null);
       setInspectedPoint(null);
     }
@@ -124,6 +136,7 @@ export function TrendsView() {
     return () => clearTimeout(timer);
   }, [filterText, selectedCategory]);
 
+  const manualGrocers = Array.from(new Set(seriesPoints.flatMap((pt) => Object.keys(pt.manual || {})))).sort();
   const activeMeta = categories.find((c) => c.category === selectedCategory) || categories[0];
   const fmtVal = (v: number | null | undefined) =>
     v !== null && v !== undefined
@@ -305,6 +318,9 @@ export function TrendsView() {
               <KpiPill label="BIO" value={fmtVal(activeMeta.avg_bio_unit_price)} />
               <KpiPill label="ČSÚ Avg" value={fmtVal(activeMeta.avg_csu_unit_price)} />
               <KpiPill label="US BLS" value={fmtVal(activeMeta.avg_bls_unit_price)} />
+              {Object.entries(activeMeta.manual_unit_prices || {}).map(([name, v]) => (
+                <KpiPill key={name} label={name} value={fmtVal(v)} />
+              ))}
             </div>
           )}
 
@@ -390,6 +406,19 @@ export function TrendsView() {
                       <Line type="monotone" dataKey="avg_bio" name="BIO" stroke="#16a34a" strokeDasharray="4 4" connectNulls dot={{ r: 2 }} />
                       <Line type="monotone" dataKey="avg_csu" name="ČSÚ Avg" stroke="#64748b" strokeDasharray="2 3" connectNulls dot={{ r: 2 }} activeDot={{ r: 5 }} />
                       <Line type="monotone" dataKey="avg_bls" name="US BLS" stroke="#2563eb" strokeDasharray="4 4" connectNulls dot={{ r: 2 }} activeDot={{ r: 5 }} />
+                      {manualGrocers.map((name, i) => (
+                        <Line
+                          key={name}
+                          type="monotone"
+                          dataKey={`manual:${name}`}
+                          name={name}
+                          stroke={MANUAL_COLORS[i % MANUAL_COLORS.length]}
+                          strokeWidth={2}
+                          connectNulls
+                          dot={{ r: 3 }}
+                          activeDot={{ r: 5 }}
+                        />
+                      ))}
                       {dragStart && dragEnd && (
                         <ReferenceArea x1={dragStart} x2={dragEnd} strokeOpacity={0.3} fill="#6366f1" fillOpacity={0.15} />
                       )}
@@ -418,6 +447,11 @@ export function TrendsView() {
                       <span>Košík: {inspectedPoint.avg_kosik ?? "—"}</span>
                       <span>ČSÚ: {inspectedPoint.avg_csu ?? "—"}</span>
                       <span>US BLS: {inspectedPoint.avg_bls ?? "—"}</span>
+                      {Object.entries(inspectedPoint.manual || {}).map(([name, v]) => (
+                        <span key={name}>
+                          {name}: {v}
+                        </span>
+                      ))}
                     </div>
                   </div>
                 )}

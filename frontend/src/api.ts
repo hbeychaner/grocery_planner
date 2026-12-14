@@ -167,3 +167,22 @@ export async function streamAgentChat(
     }
   }
 }
+
+const DATA_REV_KEY = "gp_data_rev";
+
+/** Revision appended to cached trend requests so fresh manual entries bypass the 24h browser cache. */
+export function getDataRev(): string {
+  try {
+    return localStorage.getItem(DATA_REV_KEY) || "0";
+  } catch {
+    return "0";
+  }
+}
+
+export function bumpDataRev(): void {
+  try {
+    localStorage.setItem(DATA_REV_KEY, String(Date.now()));
+  } catch {
+    /* storage unavailable */
+  }
+}

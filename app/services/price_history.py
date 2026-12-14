@@ -1,7 +1,7 @@
 import json
 import logging
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from pydantic import BaseModel, Field
@@ -89,6 +89,32 @@ def _extract_bls_fx_by_month(session: Session) -> Dict[str, float]:
     return fx_map
 
 
+MANUAL_STORE_PREFIX = "manual:"
+# Factor to the base unit (kg, l or pcs) and the base unit itself
+_UNIT_TO_BASE: Dict[str, Tuple[float, str]] = {
+    "kg": (1.0, "kg"),
+    "g": (0.001, "kg"),
+    "l": (1.0, "l"),
+    "ml": (0.001, "l"),
+    "pcs": (1.0, "pcs"),
+}
+
+
+def infer_unit_price(price: float, package_size: float, package_unit: str) -> Tuple[float, str]:
+    """Convert a shelf price and package size to a price per base unit (kg, l or pcs)."""
+    unit = package_unit.strip().lower()
+    if unit not in _UNIT_TO_BASE:
+        raise ValueError(f"Unsupported unit '{package_unit}'. Use one of: {', '.join(_UNIT_TO_BASE)}")
+    if package_size <= 0:
+        raise ValueError("Package size must be positive")
+    factor, base = _UNIT_TO_BASE[unit]
+    return round(price / (package_size * factor), 4), base
+
+
+def _slugify(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-") or "grocer"
+
+
 class PriceHistoryBase(DeclarativeBase):
     """SQLAlchemy declarative base for price tracking models."""
 
@@ -135,6 +161,19 @@ class PriceSnapshotRecord(PriceHistoryBase):
     is_bio: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     is_frozen: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     recorded_at: Mapped[datetime] = mapped_column(
+        DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
+    )
+
+
+class GrocerRecord(PriceHistoryBase):
+    """ORM model for a physical grocer whose prices are entered manually."""
+
+    __tablename__ = "grocers"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+    slug: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
     )
 
@@ -211,6 +250,28 @@ class ItemPriceHistory(BaseModel):
     bls_series: List[PriceSnapshotPoint] = Field(default_factory=list)
 
 
+class Grocer(BaseModel):
+    """A grocer whose prices are entered manually."""
+
+    id: int
+    name: str
+    slug: str
+
+
+class ManualPriceEntry(BaseModel):
+    """A manually entered price observation."""
+
+    id: int
+    grocer: str
+    item_query: str
+    product_name: str
+    brand: Optional[str] = None
+    price: Optional[float] = None
+    unit_price: float
+    unit_type: str
+    recorded_on: str
+
+
 class PriceHistoryStats(BaseModel):
     """Summary metrics for the price tracking database."""
 
@@ -231,6 +292,7 @@ class CategoryAnalyticsRow(BaseModel):
     avg_bio_unit_price: Optional[float] = None
     avg_csu_unit_price: Optional[float] = None
     avg_bls_unit_price: Optional[float] = None
+    manual_unit_prices: Dict[str, float] = Field(default_factory=dict)
     wow_change_pct: Optional[float] = None
 
 
@@ -251,6 +313,7 @@ class CategorySeriesPoint(BaseModel):
     avg_bio: Optional[float] = None
     avg_csu: Optional[float] = None
     avg_bls: Optional[float] = None
+    manual: Dict[str, float] = Field(default_factory=dict)
 
 
 class CategoryHistorySeries(BaseModel):
@@ -903,6 +966,7 @@ class PriceHistoryService:
                 .order_by(ranked.c.recorded_at.desc(), ranked.c.id.desc())
             ).all()
             fx_by_month = _extract_bls_fx_by_month(session) if normalize_by_income else {}
+            grocer_names = {g.slug: g.name for g in session.scalars(select(GrocerRecord)).all()}
 
         latest_cz_ym = "2026-11"
         latest_bls_ym = max(fx_by_month.keys()) if fx_by_month else "2026-10"
@@ -943,6 +1007,7 @@ class PriceHistoryService:
             bls_latest: List[float] = []
             curr_all: List[float] = []
             prev_all: List[float] = []
+            manual_latest: Dict[str, List[float]] = {}
 
             items_with_data = set()
             for (q, store, is_bio, is_frozen), prices in grouped.items():
@@ -961,6 +1026,8 @@ class PriceHistoryService:
                         bio_latest.append(latest_p)
                 elif is_frozen:
                     continue
+                elif store.startswith(MANUAL_STORE_PREFIX):
+                    manual_latest.setdefault(store[len(MANUAL_STORE_PREFIX):], []).append(latest_p)
                 else:
                     if common_rk is not None and q not in common_rk:
                         continue
@@ -1003,6 +1070,11 @@ class PriceHistoryService:
                 avg_bio_unit_price=_fmt_avg(bio_latest),
                 avg_csu_unit_price=_fmt_avg(csu_latest),
                 avg_bls_unit_price=_fmt_avg(bls_latest, is_us=True),
+                manual_unit_prices={
+                    grocer_names.get(slug, slug): v
+                    for slug, vals in sorted(manual_latest.items())
+                    if (v := _fmt_avg(vals)) is not None
+                },
                 wow_change_pct=wow_pct,
             )
 
@@ -1111,10 +1183,12 @@ class PriceHistoryService:
                 )
             ).all()
             fx_by_month = _extract_bls_fx_by_month(session) if normalize_by_income else {}
+            grocer_names = {g.slug: g.name for g in session.scalars(select(GrocerRecord)).all()}
 
-        buckets: Dict[str, Dict[str, List[float]]] = {}
-        csu_month_items: Dict[str, Dict[str, List[float]]] = {}
-        bls_month_items: Dict[str, Dict[str, List[float]]] = {}
+        buckets: Dict[str, Dict[str, List[Tuple[float, int]]]] = {}
+        csu_month_items: Dict[str, Dict[str, List[Tuple[float, int]]]] = {}
+        bls_month_items: Dict[str, Dict[str, List[Tuple[float, int]]]] = {}
+        manual_buckets: Dict[str, Dict[str, List[Tuple[float, int]]]] = {}
         for ts_bucket, item_query, store, is_bio, is_frozen, total, cnt in agg_rows:
             if ts_bucket is None or not cnt:
                 continue
@@ -1132,6 +1206,8 @@ class PriceHistoryService:
                     b["bio"].append((total, cnt))
             elif is_frozen:
                 continue
+            elif store.startswith(MANUAL_STORE_PREFIX):
+                manual_buckets.setdefault(ts_bucket, {}).setdefault(store[len(MANUAL_STORE_PREFIX):], []).append((total, cnt))
             elif store in ("rohlik", "kosik"):
                 if common_rk_series is None or item_query in common_rk_series:
                     b[store].append((total, cnt))
@@ -1149,8 +1225,8 @@ class PriceHistoryService:
                 csu_items = csu_month_items.get(ts_key, {})
                 bls_items = bls_month_items.get(ts_key, {})
                 common_items = set(csu_items.keys()) & set(bls_items.keys())
-                csu_vals = [_item_mean(csu_items[q]) for q in common_items]
-                bls_vals = [_item_mean(bls_items[q]) for q in common_items]
+                csu_vals: List[Tuple[float, int]] = [_item_mean(csu_items[q]) for q in common_items]
+                bls_vals: List[Tuple[float, int]] = [_item_mean(bls_items[q]) for q in common_items]
             else:
                 csu_vals = b["csu"]
                 bls_vals = b["bls"]
@@ -1178,6 +1254,11 @@ class PriceHistoryService:
                     avg_bio=_pt_avg(bio_vals),
                     avg_csu=_pt_avg(csu_vals),
                     avg_bls=_pt_avg(bls_vals, is_us=True),
+                    manual={
+                        grocer_names.get(slug, slug): v
+                        for slug, vals in sorted(manual_buckets.get(ts_key, {}).items())
+                        if (v := _pt_avg(vals)) is not None
+                    },
                 )
             )
 
@@ -1186,7 +1267,7 @@ class PriceHistoryService:
             return any(
                 v is not None
                 for v in (pt.avg_rohlik, pt.avg_kosik, pt.blended_avg, pt.avg_bio, pt.avg_csu, pt.avg_bls)
-            )
+            ) or bool(pt.manual)
 
         points = [pt for pt in points if _has_any_val(pt)]
 
@@ -1201,9 +1282,139 @@ class PriceHistoryService:
                         cur = getattr(pt, field)
                         if cur is not None:
                             setattr(pt, field, round((cur / base_val) * 100.0, 2))
+            for name in sorted({n for pt in points for n in pt.manual}):
+                base_val = next((pt.manual[name] for pt in points if pt.manual.get(name, 0) > 0), None)
+                if base_val:
+                    for pt in points:
+                        if name in pt.manual:
+                            pt.manual[name] = round((pt.manual[name] / base_val) * 100.0, 2)
 
         display = "Overall (All Categories)" if cat_norm == "overall" else cat_norm.replace("_", " ").title()
         return CategoryHistorySeries(category=cat_norm, display_name=display, points=points)
+
+    def list_grocers(self) -> List[Grocer]:
+        """Return all manually tracked grocers ordered by name."""
+        with Session(self.engine) as session:
+            rows = session.scalars(select(GrocerRecord).order_by(GrocerRecord.name.asc())).all()
+            return [Grocer(id=r.id, name=r.name, slug=r.slug) for r in rows]
+
+    def add_grocer(self, name: str) -> Grocer:
+        """Create a grocer (idempotent on name or slug)."""
+        clean = " ".join(name.split())
+        if not clean:
+            raise ValueError("Grocer name is required")
+        slug = _slugify(clean)
+        with Session(self.engine) as session:
+            rec = session.scalar(
+                select(GrocerRecord).where((func.lower(GrocerRecord.name) == clean.lower()) | (GrocerRecord.slug == slug))
+            )
+            if rec is None:
+                rec = GrocerRecord(name=clean, slug=slug)
+                session.add(rec)
+                session.commit()
+                session.refresh(rec)
+            return Grocer(id=rec.id, name=rec.name, slug=rec.slug)
+
+    def record_manual_price(
+        self,
+        grocer_id: int,
+        item_query: str,
+        recorded_on: date,
+        unit_price: Optional[float] = None,
+        unit_type: Optional[str] = None,
+        price: Optional[float] = None,
+        package_size: Optional[float] = None,
+        package_unit: Optional[str] = None,
+        product_name: Optional[str] = None,
+        brand: Optional[str] = None,
+    ) -> ManualPriceEntry:
+        """Store a manual price. An explicit unit price wins; otherwise it is inferred from price and package size."""
+        if unit_price is not None:
+            if unit_price <= 0:
+                raise ValueError("Unit price must be positive")
+            utype = (unit_type or "").strip().lower()
+            if utype not in {"kg", "l", "pcs"}:
+                raise ValueError("Unit type must be one of: kg, l, pcs")
+            final_unit_price = round(float(unit_price), 4)
+        elif price is not None and package_size is not None and package_unit:
+            if price <= 0:
+                raise ValueError("Price must be positive")
+            final_unit_price, utype = infer_unit_price(price, package_size, package_unit)
+        else:
+            raise ValueError("Provide a unit price, or both a price and a package size with its unit")
+
+        norm_q = self._normalize_query(item_query)
+        with Session(self.engine) as session:
+            grocer = session.get(GrocerRecord, grocer_id)
+            if grocer is None:
+                raise LookupError("Grocer not found")
+            tracked = session.scalar(select(TrackedItemRecord).where(TrackedItemRecord.query == norm_q))
+            if tracked is None:
+                raise LookupError(f"'{norm_q}' is not a tracked item; add it first")
+            rec = PriceSnapshotRecord(
+                item_query=norm_q,
+                store=f"{MANUAL_STORE_PREFIX}{grocer.slug}",
+                product_id="manual",
+                product_name=(product_name or norm_q).strip(),
+                brand=brand,
+                price=float(price) if price is not None else final_unit_price,
+                unit_price=final_unit_price,
+                unit_type=utype,
+                is_on_sale=False,
+                is_bio=False,
+                is_frozen=False,
+                recorded_at=datetime.combine(recorded_on, datetime.min.time()).replace(hour=12),
+            )
+            session.add(rec)
+            session.commit()
+            session.refresh(rec)
+            return self._to_manual_entry(rec, grocer.name)
+
+    @staticmethod
+    def _to_manual_entry(rec: PriceSnapshotRecord, grocer_name: str) -> ManualPriceEntry:
+        return ManualPriceEntry(
+            id=rec.id,
+            grocer=grocer_name,
+            item_query=rec.item_query,
+            product_name=rec.product_name,
+            brand=rec.brand,
+            price=rec.price,
+            unit_price=float(rec.unit_price or 0),
+            unit_type=rec.unit_type or "",
+            recorded_on=rec.recorded_at.strftime("%Y-%m-%d"),
+        )
+
+    def list_manual_prices(
+        self, grocer_id: Optional[int] = None, item_query: Optional[str] = None, limit: int = 100
+    ) -> List[ManualPriceEntry]:
+        """Return recent manual entries, newest first."""
+        with Session(self.engine) as session:
+            grocers = {g.slug: g.name for g in session.scalars(select(GrocerRecord)).all()}
+            stmt = select(PriceSnapshotRecord).where(PriceSnapshotRecord.store.like(f"{MANUAL_STORE_PREFIX}%"))
+            if grocer_id is not None:
+                g = session.get(GrocerRecord, grocer_id)
+                if g is None:
+                    return []
+                stmt = stmt.where(PriceSnapshotRecord.store == f"{MANUAL_STORE_PREFIX}{g.slug}")
+            if item_query:
+                stmt = stmt.where(PriceSnapshotRecord.item_query == self._normalize_query(item_query))
+            stmt = stmt.order_by(PriceSnapshotRecord.recorded_at.desc(), PriceSnapshotRecord.id.desc()).limit(limit)
+            return [
+                self._to_manual_entry(r, grocers.get(r.store[len(MANUAL_STORE_PREFIX):], r.store))
+                for r in session.scalars(stmt).all()
+            ]
+
+    def delete_manual_price(self, entry_id: int) -> bool:
+        """Delete a manual entry; never touches scraped snapshots."""
+        with Session(self.engine) as session:
+            res = session.execute(
+                delete(PriceSnapshotRecord).where(
+                    PriceSnapshotRecord.id == entry_id,
+                    PriceSnapshotRecord.store.like(f"{MANUAL_STORE_PREFIX}%"),
+                )
+            )
+            session.commit()
+            return (res.rowcount or 0) > 0
 
     def get_latest_store_snapshot_at(self) -> Optional[datetime]:
         """Return the timestamp of the most recent live store (Rohlík/Košík) snapshot."""
