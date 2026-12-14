@@ -1,0 +1,106 @@
+name: Deploy
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  APP_DIR: /opt/grocery_planner
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Configure SSH
+        env:
+          VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          VM_HOST: ${{ secrets.VM_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VM_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$VM_HOST" >> ~/.ssh/known_hosts
+
+      # data/ (SQLite databases), .env and .venv live only on the VM and are never
+      # transferred or deleted: excluded paths are protected from rsync --delete.
+      - name: Back up databases on the VM
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          cd /opt/grocery_planner
+          [ -d data ] || exit 0
+          dest="$HOME/db_backups/$(date +%Y%m%d-%H%M%S)"
+          mkdir -p "$dest"
+          for db in data/*.db; do
+            [ -f "$db" ] || continue
+            python3 - "$db" "$dest/$(basename "$db")" <<'PY'
+          import sqlite3, sys
+          src = sqlite3.connect(sys.argv[1]); dst = sqlite3.connect(sys.argv[2])
+          src.backup(dst); dst.close(); src.close()
+          PY
+          done
+          ls -1dt "$HOME"/db_backups/* | tail -n +8 | xargs -r rm -rf
+          REMOTE
+
+      - name: Sync code
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+        run: |
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key" \
+            --exclude='/data/' --exclude='*.db' --exclude='*.db-wal' --exclude='*.db-shm' \
+            --exclude='/.env' --exclude='/.venv/' \
+            --exclude='.git/' --exclude='.github/' --exclude='/frontend/node_modules/' \
+            --exclude='__pycache__/' --exclude='.pytest_cache/' --exclude='.mypy_cache/' \
+            --exclude='*.pem' --exclude='.DS_Store' \
+            ./ "$VM_USER@$VM_HOST:$APP_DIR/"
+
+      - name: Install dependencies and restart
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" "cd $APP_DIR && ./.venv/bin/pip install -q -r requirements-deploy.txt && sudo systemctl restart grocery-planner"
+
+      - name: Verify deployment health
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+        run: |
+          for i in $(seq 1 30); do
+            if ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" "curl -fsS http://127.0.0.1:8000/health"; then
+              echo; echo "Service healthy"; exit 0
+            fi
+            sleep 5
+          done
+          echo "Health check failed; recent logs:"
+          ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" "sudo journalctl -u grocery-planner -n 60 --no-pager" || true
+          exit 1
+
+      - name: Verify public URL
+        if: ${{ vars.DEPLOY_URL != '' }}
+        run: curl -fsS --retry 5 --retry-delay 5 "${{ vars.DEPLOY_URL }}/health"

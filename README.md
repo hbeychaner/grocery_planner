@@ -91,6 +91,23 @@ docker compose down
 
 ---
 
+## ☁️ Deploying to the GCP VM (tag-triggered)
+
+Pushing a tag like `v0.2.3` runs `.github/workflows/deploy.yml`, which builds the frontend, backs up the
+databases on the VM (last 7 kept in `~/db_backups`), rsyncs the code, reinstalls dependencies, restarts
+`grocery-planner` and fails unless `/health` responds. `data/`, `*.db`, `.env` and `.venv` on the VM are
+never overwritten or deleted. The VM is first provisioned with `scripts/deploy_gcp_vm.sh`.
+
+Repository secrets: `VM_HOST` (VM IP/hostname), `VM_USER` (user the service runs as), `VM_SSH_KEY`
+(private key whose public half is in the VM user's `authorized_keys`). Optional repository variable
+`DEPLOY_URL` (e.g. `https://example.duckdns.org`) adds a public health check.
+
+```bash
+git tag -a v0.2.3 -m "v0.2.3" && git push origin v0.2.3
+```
+
+---
+
 ## 🗣️ Google Home Setup via IFTTT
 
 You can connect your Google Home / Google Assistant to this API in 3 minutes:

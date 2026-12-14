@@ -73,10 +73,12 @@ if ! gcloud compute instances describe "$VM_NAME" --zone="$ZONE" --project="$PRO
   sleep 20
 fi
 
-# 5. Package project (excluding .venv, node_modules, .git, local *.pem)
+# 5. Package project (excluding .venv, node_modules, .git, local *.pem, and ./data so the
+#    production databases are never overwritten by local copies)
 TAR_PATH="/tmp/grocery_planner_deploy.tar.gz"
 COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata -czf "$TAR_PATH" \
   --exclude=".git" \
+  --exclude="./data" \
   --exclude=".venv" \
   --exclude="frontend/node_modules" \
   --exclude="*.pem" \
