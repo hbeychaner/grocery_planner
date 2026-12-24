@@ -1,0 +1,25 @@
+# Labels a person determined (mostly from the package) because the store's text
+# does not say, and types for one-off products no general rule should cover. Keyed by "store:product_id"; labels are added to what the rules find,
+# a `type` replaces it (`type: null` means "not tracked").
+
+# Milk: fresh or long-life
+"rohlik:1484599": {labels: [fresh], note: "back label: high-pasteurised, keep at 2-6 C"}
+"rohlik:1359807": {labels: [fresh], note: "farm glass bottle marked pasteurised (inferred, no storage temperature shown)"}
+"rohlik:1471301": {labels: [long_life], note: "carton: trvanlive, UHT"}
+"rohlik:1459355": {labels: [fresh], note: "carton: cerstve mleko, keep at 2-8 C"}
+"rohlik:1459356": {labels: [fresh], note: "carton: cerstve mleko, keep at 2-8 C"}
+"rohlik:1439975": {labels: [fresh], note: "farm milk, gently pasteurised, not homogenised (confirmed by the owner)"}
+
+# Washes for both hair and body
+"rohlik:1422214": {labels: [hair_and_body, "also:shampoo"], note: "bottle: body, face and hair wash"}
+"rohlik:1450603": {labels: [hair_and_body, "also:shampoo"], note: "tube: face, body and hair"}
+"rohlik:1477010": {labels: [hair_and_body, "also:shampoo"], note: "bottle: shower gel and shampoo"}
+"rohlik:1477011": {labels: [hair_and_body, "also:shampoo"], note: "bottle: shower gel and shampoo"}
+
+# One-offs
+"kosik:795218": {type: porridge, note: "sterilised ready meal; the store describes it as porridge with oats and flax"}
+"rohlik:1476800": {type: null, note: "goat colostrum, 30 g: a supplement, not drinking milk"}
+"rohlik:1377889": {type: face_wash, labels: ["also:shampoo"], note: "cleansing gel for beard, face and hair"}
+"rohlik:1467722": {type: body_wash, note: "shower gel on the maternity shelf"}
+"rohlik:1482957": {type: chocolate, note: "seasonal shelf; milk chocolate bear"}
+"rohlik:1484327": {type: null, note: "cocktail rim salt with sugar and lime, not cooking salt"}

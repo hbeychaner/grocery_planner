@@ -1,9 +1,8 @@
 import json
-import logging
 import re
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Dict, List, Optional
 from pydantic import BaseModel, Field
 from sqlalchemy import Boolean, DateTime, Index, Integer, String, Text, create_engine, func, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
@@ -11,8 +10,6 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from sqlalchemy.pool import StaticPool
 
 from app.core.config import settings
-
-logger = logging.getLogger(__name__)
 
 
 class TranslationBase(DeclarativeBase):
@@ -61,18 +58,6 @@ class CachedTranslation(BaseModel):
     is_compound: bool = False
     source: str = "ollama"
     hit_count: int = 1
-
-
-class CompoundQueryAnalysis(BaseModel):
-    """Result of analyzing whether multi-word queries form a single keyword or separable terms."""
-
-    original_query: str
-    is_single_keyword: bool
-    is_compound: bool
-    sub_queries: List[str] = Field(default_factory=list)
-    head_noun: Optional[str] = None
-    modifiers: List[str] = Field(default_factory=list)
-    reason: str = ""
 
 
 class TranslationCacheService:
@@ -229,130 +214,3 @@ class TranslationCacheService:
     def close(self) -> None:
         """Dispose SQLAlchemy engine connection pool."""
         self.engine.dispose()
-
-
-class CompoundKeywordAnalyzer:
-    """Determines whether multi-word grocery queries represent a single compound keyword or separable terms."""
-
-    def __init__(self, cache: Optional[TranslationCacheService] = None) -> None:
-        self.cache = cache
-        self._nlp_en: Any = None
-        self._nlp_loaded = False
-
-    def _get_nlp_en(self) -> Any:
-        if not self._nlp_loaded:
-            self._nlp_loaded = True
-            try:
-                import spacy
-
-                self._nlp_en = spacy.load("en_core_web_sm")
-            except Exception as exc:
-                logger.warning(f"spaCy en_core_web_sm unavailable for compound analysis: {exc}")
-                self._nlp_en = None
-        return self._nlp_en
-
-    def analyze(self, query: str, target_lang: str = "cs") -> CompoundQueryAnalysis:
-        """Determine whether tokens form one compound keyword, modified phrase, or separate items."""
-        cleaned = re.sub(r"\s+", " ", query.strip())
-        words = cleaned.split()
-        if len(words) <= 1:
-            return CompoundQueryAnalysis(
-                original_query=cleaned,
-                is_single_keyword=True,
-                is_compound=False,
-                sub_queries=[cleaned] if cleaned else [],
-                head_noun=cleaned.lower() if cleaned else None,
-                reason="single_token",
-            )
-
-        # 1. Exact cache hit: known compound or pre-translated multi-word keyword
-        if self.cache is not None:
-            cached = self.cache.get(cleaned, target_lang=target_lang)
-            if cached is not None:
-                return CompoundQueryAnalysis(
-                    original_query=cleaned,
-                    is_single_keyword=True,
-                    is_compound=True,
-                    sub_queries=[cleaned],
-                    head_noun=words[-1].lower(),
-                    reason="cached_phrase",
-                )
-
-        # 2. Explicit list separators (commas, 'and', '&') -> separable items
-        if re.search(r"[,&]|\band\b|\ba\b", cleaned, flags=re.IGNORECASE):
-            parts = [
-                p.strip()
-                for p in re.split(r"\s*[,&]\s*|\s+\band\b\s+", cleaned, flags=re.IGNORECASE)
-                if p.strip()
-            ]
-            if len(parts) > 1:
-                return CompoundQueryAnalysis(
-                    original_query=cleaned,
-                    is_single_keyword=False,
-                    is_compound=False,
-                    sub_queries=parts,
-                    reason="explicit_conjunction_split",
-                )
-
-        # 3. Syntactic dependency & noun-chunk analysis via spaCy
-        nlp = self._get_nlp_en()
-        if nlp is not None:
-            doc = nlp(cleaned)
-            noun_chunks = list(doc.noun_chunks)
-
-            # Check for non-compositional noun-noun compounds (e.g. "peanut butter", "ice cream")
-            has_compound_dep = any(tok.dep_ == "compound" for tok in doc)
-            if has_compound_dep and len(noun_chunks) <= 1:
-                root_tokens = [tok for tok in doc if tok.dep_ == "ROOT"]
-                head = root_tokens[0].text.lower() if root_tokens else words[-1].lower()
-                modifiers = [tok.text.lower() for tok in doc if tok.text.lower() != head]
-                return CompoundQueryAnalysis(
-                    original_query=cleaned,
-                    is_single_keyword=True,
-                    is_compound=True,
-                    sub_queries=[cleaned],
-                    head_noun=head,
-                    modifiers=modifiers,
-                    reason="spacy_compound_dependency",
-                )
-
-            # Single noun chunk with adjectival modifier (e.g. "sour cream", "sourdough bread")
-            if len(noun_chunks) == 1:
-                chunk = noun_chunks[0]
-                head = chunk.root.text.lower()
-                modifiers = [
-                    tok.text.lower()
-                    for tok in chunk
-                    if tok.i != chunk.root.i and tok.pos_ in ("ADJ", "NOUN", "PROPN")
-                ]
-                return CompoundQueryAnalysis(
-                    original_query=cleaned,
-                    is_single_keyword=True,
-                    is_compound=True,
-                    sub_queries=[cleaned],
-                    head_noun=head,
-                    modifiers=modifiers,
-                    reason="spacy_single_noun_chunk",
-                )
-
-            # Multiple disjoint noun chunks without syntactic link (e.g. "milk bread")
-            if len(noun_chunks) > 1:
-                chunks_text = [c.text.strip() for c in noun_chunks if c.text.strip()]
-                if len(chunks_text) > 1:
-                    return CompoundQueryAnalysis(
-                        original_query=cleaned,
-                        is_single_keyword=False,
-                        is_compound=False,
-                        sub_queries=chunks_text,
-                        reason="spacy_multiple_noun_chunks",
-                    )
-
-        # Default fallback: treat short 2-3 word query as a single phrase to resolve via LLM/cache
-        return CompoundQueryAnalysis(
-            original_query=cleaned,
-            is_single_keyword=True,
-            is_compound=True,
-            sub_queries=[cleaned],
-            head_noun=words[-1].lower(),
-            reason="default_phrase",
-        )

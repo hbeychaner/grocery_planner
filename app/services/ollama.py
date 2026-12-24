@@ -4,7 +4,6 @@ from app.services.llm import (
     BaseLLMService,
     GeminiLLMService,
     OllamaLLMService,
-    OllamaQueryAnalysis,
     create_llm_service,
 )
 
@@ -14,7 +13,6 @@ __all__ = [
     "BaseLLMService",
     "GeminiLLMService",
     "OllamaLLMService",
-    "OllamaQueryAnalysis",
     "OllamaService",
     "create_llm_service",
 ]

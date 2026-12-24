@@ -1,0 +1,294 @@
+# Store categories imported into the product catalog (see PRODUCT_TYPING_PLAN.md).
+# Listing a category includes its subcategories.
+# Pilot scope: berries, milk, tuna and shampoo, plus where their jams, mixes and
+# look-alikes are sold.
+
+rohlik: # category ID
+  - 300102004  # fresh berries
+  - 300122998  # frozen single fruit
+  - 300122999  # frozen fruit mixes
+  - 300123402  # dried fruit
+  - 300106125  # jams and marmalades
+  - 300105001  # milk and milk drinks
+  - 300112417  # lactose-free milk
+  - 300123126  # oat and wheat drinks
+  - 300123127  # barista plant drinks
+  - 300123489  # canned tuna
+  - 300121686  # fresh tuna fillets
+  - 300124307  # shampoo
+  - 300106119  # breakfast cereals
+  - 300106118  # muesli and granola
+  - 300106123  # flakes
+  - 300123920  # porridge
+  - 300125015  # meal replacements
+  - 300123142  # plant-based meal replacements
+  - 300108052  # beer and cider
+  - 300108064  # wine
+  - 300108072  # spirits, liqueurs and premixed drinks
+  - 300115585  # food supplements
+  - 300123818  # protein powder, creatine, amino acids
+  - 300115601  # sports and energy drinks
+  # Everything else on the tracked list
+  - 300102002  # Banány a exotické ovoce
+  - 300102005  # Citrusy
+  - 300102003  # Jablka a hrušky
+  - 300102006  # Hrozny a melouny
+  - 300102007  # Peckoviny a bobuloviny
+  - 300102039  # Bio ovoce
+  - 300102014  # Rajčata
+  - 300102012  # Mrkev a kořenová zelenina
+  - 300102013  # Okurky, cukety a lilky
+  - 300102010  # Cibule, česnek a pórek
+  - 300102015  # Papriky a chilli
+  - 300102009  # Brambory
+  - 300102021  # Saláty
+  - 300102016  # Květák a košťálová zelenina
+  - 300102020  # Ostatní zelenina
+  - 300102011  # Dýně a tykve
+  - 300102017  # Kukuřice a lusky
+  - 300102040  # Bio zelenina
+  - 300102018  # Baby zelenina
+  - 300102026  # Bylinky a microgreens
+  - 300102022  # Houby
+  - 300115249  # Prsa a stehenní řízky
+  - 300115251  # Stehna a čtvrtky
+  - 300115253  # Celá a půlená drůbež
+  - 300115257  # Mleté polotovary a burgery
+  - 300115259  # Křídla a polévkové směsi
+  - 300115201  # Kýty a kolínka
+  - 300115197  # Krkovice a plec
+  - 300115199  # Panenka
+  - 300115207  # Kotlety, žebra a boky
+  - 300115205  # Mleté polotovary, kostky a nudličky
+  - 300115213  # Grilování a steaky
+  - 300117217  # Hovězí a telecí
+  - 300117387  # Filety
+  - 300117389  # Celé ryby
+  - 300117391  # Mořské plody
+  - 300117393  # Uzené a sušené ryby
+  - 300121424  # BIO maso a ryby
+  - 300107014  # Ryby a mořské plody
+  - 300107011  # Drůbež
+  - 300107012  # Hovězí a burgery
+  - 300104001  # Šunky a slaniny
+  - 300105026  # Sýry
+  - 300105010  # Ochucené
+  - 300105009  # Bílé
+  - 300123550  # Rodinná balení a jogurty ve skle
+  - 300123532  # Řecké, řeckého typu a skyry
+  - 300105070  # BIO a farmářské
+  - 300123535  # Tvarohové dezerty a termixy
+  - 300123555  # Mléčné rýže, krupice, pudingy a dezerty
+  - 300105007  # Kefíry a zákys
+  - 300105005  # Mléčné a jogurtové nápoje
+  - 300105054  # Slepičí
+  - 300105057  # Droždí
+  - 300105076  # Bio a farmářské vejce a droždí
+  - 300105048  # Máslo, tuky a margaríny
+  - 300105021  # Smetany, šlehačky a tvarohy
+  - 300105060  # Majonézy
+  - 300101007  # Chléb
+  - 300101013  # Rohlíky
+  - 300101014  # Housky a kaiserky
+  - 300101017  # Celozrnné a vícezrnné
+  - 300101016  # Bagety a veky
+  - 300101018  # Balené slané pečivo
+  - 300101015  # Hamburgerové bulky
+  - 300101031  # Croissanty a loupáky
+  - 300101019  # Tortilly a pita chleby
+  - 300101053  # Strouhanka
+  - 300101050  # Chlebové směsi
+  - 300124070  # Na gril, fondue a raclette
+  - 300123467  # Sterilovaná zelenina, luštěniny a houby
+  - 300123471  # Maso, hotová jídla a omáčky
+  - 300123475  # Kokosové mléko, klíčky a výhonky
+  - 300123438  # Kečupy
+  - 300123439  # Hořčice
+  - 300123440  # Omáčky
+  - 300123421  # oils and vinegars
+  - 300106096  # Těstoviny, Rýže, Luštěniny
+  - 300106002  # Mouka, krupice a škrob
+  - 300106008  # Cukr, sirupy a náhradní sladidla
+  - 300106030  # Kypřící prášky a droždí
+  - 300106026  # Kakao a čokoláda na vaření
+  - 300106027  # Pudingy, želatiny a želírování
+  - 300106032  # Jednodruhové koření
+  - 300106033  # Kořenící směsi
+  - 300106034  # Sůl
+  - 300106038  # Sojové omáčky
+  - 300112069  # Mlýnky
+  - 300106126  # Medy
+  - 300106127  # Oříškové krémy a sladké pomazánky
+  - 300115489  # Sladké sirupy
+  - 300121353  # Čokolády
+  - 300106152  # Oplatky, sušenky a tyčinky
+  - 300106115  # Bulgur, pohanka a ostatní
+  - 300107035  # Zmrzlina a led
+  - 300122995  # Zelenina
+  - 300123341  # Čerstvě pražená káva
+  - 300123001  # Káva
+  - 300123002  # Čaj
+  - 300122110  # Vody a minerálky
+  - 300122168  # Kolové nápoje
+  - 300122169  # Limonády
+  - 300122136  # Džusy, ovocné nápoje a sirupy
+  - 300123003  # Ostatní nápoje
+  - 300121500  # Rostlinné dezerty
+  - 300124216  # Zubní pasty
+  - 300124240  # Dětská ústní hygiena
+  - 300124260  # Sprchové gely
+  - 300124265  # Mýdla a náhradní náplně
+  - 300124281  # Deodoranty a parfémy
+  - 300109001  # Prací prostředky
+  - 300109011  # Toaletní papír
+  - 300109019  # Ubrousky a utěrky
+  - 300109043  # Prostředky na ruční mytí
+  - 300109044  # Tablety do myčky
+  - 300124648  # Sáčky a pytle na odpad
+  - 300101037  # Zákusky
+
+kosik: # category slug
+  - c998-jahody-a-bobulovite-ovoce
+  - c3054-ovoce-a-smoothie-smesi
+  - c2688-susene-ovoce
+  - c3210-smesi
+  - c1227-dzemy-marmelady-a-pomazanky
+  - c927-mleko-a-mlecne-napoje
+  - c2471-mleko-a-mlecne-napoje  # lactose-free
+  - c36787-napoje  # plant drinks
+  - c1258-tunak
+  - c22536-tunak  # fresh tuna
+  - c1524-sampony
+  - c16334-sampony  # eco shampoo
+  - c2940-sampony  # children's shampoo
+  - c2698-cerealie
+  - c2700-musli
+  - c2702-kase
+  - c2703-vlocky
+  - c36880-alternativni-strava  # meal replacements and drinks
+  - c1188-piva
+  - c1190-cidery
+  # Wine by subcategory: Kosik stops listing any one category after 560 products
+  - c1120-bila
+  - c1123-cervena
+  - c1126-ruzova
+  - c1129-sumiva-a-sampanske
+  - c21936-prosekarna
+  - c8319-organicka
+  - c2318-bag-in-box-a-degustacni-sady
+  - c3960-svarena-vina-a-punc
+  - c4939-nealkoholicka
+  - c1924-dezertni
+  - c3791-svatomartinska
+  - c4969-ovocna-vina
+  - c16903-oranzova
+  - c1108-lihoviny
+  - c36819-doplnky-stravy
+  - c1399-vitaminy-a-doplnky-stravy
+  - c36814-kreatin-a-vykon
+  - c36813-aminokyseliny-a-regenerace
+  - c36816-energie-a-hydratace
+  - c36804-proteinove-potraviny  # protein powders, bars, puddings
+  # Everything else on the tracked list
+  - c1028-slane-pecivo
+  - c1034-chleb
+  - c2850-croissanty-a-loupaky
+  - c3131-strouhanka-a-obalovaci-smesi
+  - c3124-tortilly-a-pita-chleb
+  - c1013-zelenina
+  - c993-ovoce
+  - c989-bylinky-a-koreni
+  - c2773-houby
+  - c961-drubezi-maso
+  - c980-veprove
+  - c1845-rybi-filety-a-porce
+  - c979-uzene-ryby
+  - c1844-cele-ryby
+  - c1846-morske-plody
+  - c967-hovezi
+  - c974-mlete-a-burgery
+  - c1059-sunky
+  - c1056-slaniny
+  - c945-platkove
+  - c958-smetanove-a-termizovane
+  - c949-mozzarella-a-salatove
+  - c946-plisnove
+  - c938-blocky
+  - c939-cottage-a-cerstve
+  - c951-strouhane
+  - c1824-parene
+  - c954-tavene
+  - c959-zrajici
+  - c940-kozi-a-ovci
+  - c943-mascarpone-a-ricotta
+  - c944-parmezan-a-grana-padano
+  - c953-grilovaci-syry-raclette-fondue
+  - c937-bio-a-farmarske
+  - c3158-rostlinne-alternativy-syru
+  - c918-ochucene-jogurty
+  - c916-bile-jogurty
+  - c3149-tvarohove-dezerty-a-termixy
+  - c2475-recke-a-reckeho-typu
+  - c3148-pudinky-a-dezerty
+  - c3154-skyry
+  - c3152-rostlinne-alternativy
+  - c935-vejce-a-drozdi
+  - c902-maslo-margariny-tuky
+  - c931-smetany-a-slehacky
+  - c2463-majonezy
+  - c910-tvarohy
+  - c1033-cukrarna
+  - c1239-zelenina
+  - c1243-lusteniny-a-obiloviny
+  - c2965-kokosova-mleka-a-kremy
+  - c1355-cokolady
+  - c1350-oplatky-a-susenky
+  - c1272-mouky-a-krupice
+  - c1271-cukr-sladidla-a-sladke-sirupy
+  - c2543-kyprici-prasky-drozdi-jedla-soda
+  - c2553-kakao-a-karob
+  - c2555-jisky-a-skroby
+  - c1288-pudingy-zelatiny-a-ztuzovace
+  - c3171-sul
+  - c2618-jednodruhove-koreni
+  - c2619-korenici-smesi
+  - c1268-worchesterove-a-sojove-omacky
+  - c2620-mlynky-a-koreni-ve-skle
+  - c1295-testoviny-a-kuskus
+  - c1235-kecupy
+  - c1234-horcice
+  - c1224-omacky
+  - c2494-ryze-lusteniny-soja
+  - c1228-medy
+  - c1226-sladke-pomazanky
+  - c1229-orechove-kremy-a-pomazanky
+  - c1270-oleje-a-octy
+  - c9169-orechove-mouky
+  - c1097-zelenina-bylinky-a-houby
+  - c1102-zmrzliny
+  - c3058-ryby-a-morske-plody
+  - c1092-drubez-a-kralik
+  - c3059-hovezi-a-burgery
+  - c1180-vody
+  - c1171-limonady-a-ledove-caje
+  - c1153-100-dzusy
+  - c1157-nektary
+  - c1156-mosty
+  - c1158-ovocne-a-zeleninove-napoje
+  - c1154-chlazene-dzusy-a-stavy
+  - c1132-caje
+  - c1142-kava
+  - c1166-kakao
+  - c1562-toaletni-papiry
+  - c1564-kuchynske-uterky
+  - c1459-gely
+  - c1460-kapsle
+  - c1458-prasky
+  - c1461-detske-prani
+  - c1553-prostredky-do-mycky
+  - c1552-rucni-myti
+  - c1518-mydla
+  - c1515-sprchove-gely
+  - c1503-zubni-pasty
+  - c1477-deodoranty-a-antiperspiranty
+  - c1684-pytle-na-odpad

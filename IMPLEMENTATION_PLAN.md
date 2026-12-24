@@ -9,6 +9,8 @@
 
 ---
 
+> **Outdated in part:** the translation, matching and embedding services described below (`bilingual.py`, `matcher.py`) were replaced in December 2026 by product types stored in the database. See `PRODUCT_TYPING_PLAN.md`.
+
 ## 1. Project Overview & Architecture
 
 This application is a real-time grocery price comparator designed for Prague residents ordering from **Rohlík.cz** and **Košík.cz**. It can be queried through an interactive modern **Web UI** or spoken voice commands through **Google Home** (via an **IFTTT** webhook).

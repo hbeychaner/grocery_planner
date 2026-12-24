@@ -42,10 +42,10 @@ interface DiscountedProductItem {
 }
 
 interface DiscountTrackerResponse {
-  scanned_queries: number;
+  known_type: boolean;
   total_discounts: number;
-  fetched_at: string;
-  cached?: boolean;
+  fetched_at: string | null;
+  refreshing: boolean;
   items: DiscountedProductItem[];
 }
 
@@ -110,6 +110,9 @@ function saleBadgeStyle(sale: ProductSale): string {
   return "bg-rose-100 text-rose-800 border-rose-200";
 }
 
+// Cards drawn at once; "Show more" adds another page
+const PAGE = 100;
+
 export function DiscountsView() {
   const { lang, t } = useLang();
   const [query, setQuery] = useState("");
@@ -120,6 +123,7 @@ export function DiscountsView() {
   const [includeExpiration, setIncludeExpiration] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [visible, setVisible] = useState(PAGE);
   const [data, setData] = useState<DiscountTrackerResponse | null>(null);
 
   const loadDiscounts = useCallback(
@@ -130,6 +134,7 @@ export function DiscountsView() {
         const params = new URLSearchParams();
         if (searchTerm.trim()) params.set("q", searchTerm.trim());
         params.set("include_expiration", String(incExp));
+        params.set("limit", "5000");
         if (forceRefresh) params.set("refresh", "true");
         const resp = await fetch(`/api/v1/discounts?${params.toString()}`);
         if (!resp.ok) {
@@ -170,6 +175,15 @@ export function DiscountsView() {
     }
     loadDiscounts(activeQuery, checked);
   }
+
+  useEffect(() => setVisible(PAGE), [data, storeFilter, typeFilter, sortBy]);
+
+  // While new prices are being fetched, look again now and then
+  useEffect(() => {
+    if (!data?.refreshing) return;
+    const timer = setTimeout(() => loadDiscounts(activeQuery, includeExpiration), 20000);
+    return () => clearTimeout(timer);
+  }, [data, activeQuery, includeExpiration, loadDiscounts]);
 
   const filteredItems = useMemo(() => {
     const raw = data?.items || [];
@@ -235,14 +249,16 @@ export function DiscountsView() {
           <button
             type="button"
             onClick={() => loadDiscounts(activeQuery, includeExpiration, true)}
-            disabled={loading}
+            disabled={loading || data?.refreshing}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading || data?.refreshing ? "animate-spin" : ""}`} />
             <span>
               {loading
-                ? t("Scanning...", "Hledám...")
-                : t("Refresh Live", "Obnovit živě")}
+                ? t("Loading...", "Načítám...")
+                : data?.refreshing
+                ? t("Fetching prices (a few minutes)", "Stahuji ceny (několik minut)")
+                : t("Refresh prices", "Obnovit ceny")}
             </span>
           </button>
         </div>
@@ -351,10 +367,9 @@ export function DiscountsView() {
             <div className="text-[11px] text-slate-500 font-medium">{t("Active Discounts", "Aktivní slevy")}</div>
             <div className="text-xl font-bold text-slate-900 mt-0.5">{stats.count}</div>
             <div className="text-[11px] text-slate-400">
-              {t(
-                `Across ${data.scanned_queries} ${activeQuery ? "query" : "watchlist items"}`,
-                `Napříč ${data.scanned_queries} ${activeQuery ? "dotazem" : "sledovanými položkami"}`
-              )}
+              {data.fetched_at
+                ? `${t("Prices from", "Ceny z")} ${new Date(data.fetched_at).toLocaleString(lang === "cs" ? "cs-CZ" : "en-GB", { dateStyle: "medium", timeStyle: "short" })}`
+                : t("Prices not loaded yet", "Ceny ještě nejsou načtené")}
             </div>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-3.5">
@@ -387,20 +402,25 @@ export function DiscountsView() {
 
       {loading && !data && (
         <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">
-          Scanning Rohlík &amp; Košík for live discounts...
+          {t("Loading discounts...", "Načítám slevy...")}
         </div>
       )}
 
       {!loading && data && filteredItems.length === 0 && (
         <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">
-          No active discounts matched your current filters.
+          {data.known_type
+            ? t("No active discounts matched your current filters.", "Aktuálním filtrům neodpovídá žádná sleva.")
+            : t(
+                "We don't know this as a product type yet, so its discounts can't be listed.",
+                "Tento druh zboží zatím neznáme, takže jeho slevy nelze vypsat."
+              )}
         </div>
       )}
 
       {/* Discount Grid */}
       {filteredItems.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          {filteredItems.map((item) => {
+          {filteredItems.slice(0, visible).map((item) => {
             const p = item.product;
             const best = item.best_sale;
             const displayPrice = best ? Number(best.price) : Number(p.price);
@@ -489,7 +509,7 @@ export function DiscountsView() {
                       )}
                       {displayUnit != null && (
                         <span className="text-[11px] text-slate-500">
-                          ({displayUnit.toFixed(2)} CZK/{p.unit_type})
+                          ({displayUnit.toFixed(2)} CZK/{p.unit_type === "unknown" ? t("unit", "jedn.") : p.unit_type})
                         </span>
                       )}
                     </div>
@@ -510,6 +530,15 @@ export function DiscountsView() {
             );
           })}
         </div>
+      )}
+      {filteredItems.length > visible && (
+        <button
+          type="button"
+          onClick={() => setVisible(visible + PAGE)}
+          className="w-full rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-medium text-indigo-600 hover:bg-slate-50 cursor-pointer"
+        >
+          {t(`Show more (${filteredItems.length - visible} left)`, `Zobrazit další (zbývá ${filteredItems.length - visible})`)}
+        </button>
       )}
     </div>
   );

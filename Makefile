@@ -1,4 +1,4 @@
-.PHONY: start stop stop-all restart test health open-browser langfuse-up langfuse-down track-prices caddy-start caddy-stop tunnel-start tunnel-stop help
+.PHONY: dev build-frontend start stop stop-all restart test health open-browser langfuse-up langfuse-down track-prices caddy-start caddy-stop tunnel-start tunnel-stop help
 
 PYTHON := ./.venv/bin/python3
 UVICORN := ./.venv/bin/uvicorn
@@ -31,9 +31,10 @@ endif
 
 help:
 	@echo "Grocery Price Comparator - Stack Commands"
+	@echo "  make dev           Build the frontend, then start everything on http://localhost:8000"
 	@echo "  make start         Start Ollama, self-hosted Langfuse (Docker), FastAPI, and open Chrome"
-	@echo "  make stop          Stop FastAPI server"
-	@echo "  make stop-all      Stop FastAPI server AND Langfuse Docker containers"
+	@echo "  make stop          Stop all services (FastAPI, Langfuse, Ollama, Caddy, tunnel)"
+	@echo "  make stop-all      Alias for make stop"
 	@echo "  make restart       Restart FastAPI and services"
 	@echo "  make langfuse-up   Start self-hosted Langfuse stack via Docker Compose"
 	@echo "  make langfuse-down Stop self-hosted Langfuse Docker containers"
@@ -72,7 +73,23 @@ langfuse-up:
 
 langfuse-down:
 	@echo "Stopping self-hosted Langfuse containers..."
-	@docker compose -f $(LANGFUSE_COMPOSE) --env-file .env down
+	@if docker info >/dev/null 2>&1; then \
+		docker compose -f $(LANGFUSE_COMPOSE) --env-file .env down; \
+	else \
+		echo "Docker is not running; skipping Langfuse."; \
+	fi
+
+# Plain http, which the local Google sign-in callback expects. `make start` uses the certificates.
+dev: build-frontend
+	@$(MAKE) start SSL_CERT=
+
+# Dependencies are reinstalled only when the lockfile is newer than the last install
+frontend/node_modules/.package-lock.json: frontend/package-lock.json
+	npm --prefix frontend ci
+
+build-frontend: frontend/node_modules/.package-lock.json
+	@echo "Building the frontend..."
+	npm --prefix frontend run build
 
 start:
 	@echo "1. Checking Ollama..."
@@ -113,16 +130,18 @@ open-browser:
 track-prices:
 	$(PYTHON) -m scripts.run_weekly_check
 
-stop:
+stop: langfuse-down caddy-stop tunnel-stop
 	@echo "Stopping FastAPI server on port 8000..."
 	@if lsof -ti :8000 >/dev/null 2>&1; then \
 		lsof -ti :8000 | xargs kill 2>/dev/null || true; \
-		echo "Stopped."; \
+		echo "FastAPI stopped."; \
 	else \
-		echo "Not running."; \
+		echo "FastAPI not running."; \
 	fi
+	@echo "Stopping Ollama..."
+	@pkill -f "ollama serve" 2>/dev/null && echo "Ollama stopped." || echo "Ollama not running."
 
-stop-all: stop langfuse-down
+stop-all: stop
 
 restart: stop start
 

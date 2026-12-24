@@ -97,11 +97,11 @@ async def list_tracked_items(
 
 @router.get("/items/search", response_model=list[TrackedItem])
 async def search_tracked_items(
-    q: str = Query(default="", description="Search query (accent-insensitive + semantic ranking)"),
+    q: str = Query(default="", description="Search query (accents ignored)"),
     category: Optional[str] = Query(default=None, description="Optional category filter"),
     history: PriceHistoryService = Depends(get_price_history_service),
 ) -> list[TrackedItem]:
-    """Return tracked items ranked by accent-insensitive lexical and semantic similarity."""
+    """Return tracked items of the same product type first, then by matching words."""
     return history.rank_tracked_items(query=q, category=category)
 
 

@@ -1,74 +1,30 @@
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
-from unittest.mock import AsyncMock
 import pytest
 from httpx import ASGITransport, AsyncClient
 
 from sqlalchemy.orm import Session
 
 from app.main import app
-from app.models.comparison import ComparisonResponse, MatchedProductPair
-from app.models.enums import PriceAdvantage, StoreType, UnitType
-from app.models.product import StoreProduct
+from app.models.enums import UnitType
 from app.services.price_history import PriceHistoryService, PriceSnapshotRecord
 from app.services.tracker_runner import PriceTrackerRunner
+from tests.conftest import Shop
 
 
-def _make_comparison(query: str, r_unit_price: str, k_unit_price: str) -> ComparisonResponse:
-    r_prod = StoreProduct(
-        store=StoreType.ROHLIK,
-        product_id="r1",
-        name=f"Rohlik {query}",
-        price=Decimal("40.00"),
-        unit_type=UnitType.KILOGRAM,
-        unit_price=Decimal(r_unit_price),
-        in_stock=True,
-    )
-    k_prod = StoreProduct(
-        store=StoreType.KOSIK,
-        product_id="k1",
-        name=f"Kosik {query}",
-        price=Decimal("45.00"),
-        unit_type=UnitType.KILOGRAM,
-        unit_price=Decimal(k_unit_price),
-        in_stock=True,
-    )
-    pair = MatchedProductPair(
-        query=query,
-        query_cs=query,
-        rohlik_product=r_prod,
-        kosik_product=k_prod,
-        advantage=PriceAdvantage.ROHLIK_CHEAPER,
-        cheaper_store=StoreType.ROHLIK,
-        price_difference=Decimal("10.00"),
-        percentage_savings=Decimal("10.0"),
-    )
-    return ComparisonResponse(
-        query=query,
-        query_translated=query,
-        advantage=PriceAdvantage.ROHLIK_CHEAPER,
-        cheapest_store=StoreType.ROHLIK,
-        price_difference=Decimal("10.00"),
-        percentage_savings=Decimal("10.0"),
-        voice_summary_en="test",
-        voice_summary_cs="test",
-        primary_pair=pair,
-        rohlik_ranked=[r_prod],
-        kosik_ranked=[k_prod],
-        category="dairy",
-    )
-
-
-def test_price_history_service_records_and_queries_series() -> None:
+def test_price_history_service_records_and_queries_series(shop: Shop) -> None:
     history = PriceHistoryService(db_path=Path(":memory:"))
     history.add_tracked_item("butter", query_cs="máslo", category="dairy")
 
     t1 = datetime.now(timezone.utc) - timedelta(days=35)
     t2 = datetime.now(timezone.utc)
 
-    history.record_comparison(_make_comparison("butter", "210.00", "235.00"), recorded_at=t1)
-    history.record_comparison(_make_comparison("butter", "199.00", "240.00"), recorded_at=t2)
+    shop.add("rohlik", "Máslo", "butter", unit_price="210")
+    shop.add("kosik", "Máslo", "butter", unit_price="235")
+    history.record_prices("butter", shop.search.search("butter"), recorded_at=t1)
+    shop.add("rohlik", "Levné máslo", "butter", unit_price="199")
+    history.record_prices("butter", shop.search.search("butter"), recorded_at=t2)
 
     series = history.get_item_history("butter", days=90)
     assert series.query == "butter"
@@ -81,33 +37,21 @@ def test_price_history_service_records_and_queries_series() -> None:
     items = history.list_tracked_items()
     assert len(items) == 1
     assert items[0].latest_rohlik_unit_price == 199.0
-    assert items[0].latest_kosik_unit_price == 240.0
+    assert items[0].latest_kosik_unit_price == 235.0
     history.close()
 
 
-@pytest.mark.asyncio
-async def test_tracker_runner_sweeps_watchlist() -> None:
+async def test_tracker_runner_sweeps_watchlist(shop: Shop) -> None:
     history = PriceHistoryService(db_path=Path(":memory:"))
-    history.add_tracked_item("butter")
-    history.add_tracked_item("milk")
+    for item in ("butter", "milk"):
+        history.add_tracked_item(item)
+        shop.add("rohlik", item, item)
+        shop.add("kosik", item, item)
 
-    mock_comparator = AsyncMock()
-    mock_comparator.compare_single_item.side_effect = [
-        _make_comparison("butter", "200.00", "220.00"),
-        _make_comparison("milk", "25.00", "29.00"),
-    ]
+    result = await PriceTrackerRunner(shop.search, shop.prices, history).run()
 
-    runner = PriceTrackerRunner(
-        comparator=mock_comparator,
-        history=history,
-        concurrency=2,
-        delay_between_requests=0.0,
-    )
-    result = await runner.run()
-    assert result.total_items == 2
-    assert result.succeeded == 2
-    assert result.failed == 0
-    assert result.snapshots_recorded == 4
+    assert (result.total_items, result.succeeded, result.failed) == (2, 2, 0)
+    assert (result.snapshots_recorded, result.stale_stores) == (4, [])
     history.close()
 
 
@@ -140,64 +84,23 @@ async def test_trends_page_and_history_endpoints() -> None:
         assert cat_series["category"] == "overall"
 
 
-def test_price_history_separates_bio_and_regular_series() -> None:
+def test_price_history_separates_regular_bio_and_frozen_series(shop: Shop) -> None:
     history = PriceHistoryService(db_path=Path(":memory:"))
-    history.add_tracked_item("gala apples", query_cs="jablka gala", category="produce")
+    history.add_tracked_item("spinach", query_cs="špenát", category="vegetables")
+    shop.add("rohlik", "Špenát", "spinach", ["fresh"], unit_price="204.90")
+    shop.add("rohlik", "BIO špenát", "spinach", ["fresh", "bio"], unit_price="333.17")
+    shop.add("rohlik", "Špenát protlak", "spinach", ["frozen"], unit_price="44.22")
+    shop.add("kosik", "Špenát", "spinach", ["fresh"], unit_price="237.45")
 
-    reg_r = StoreProduct(
-        store=StoreType.ROHLIK,
-        product_id="r_reg",
-        name="Jablka Gala 1 kg",
-        price=Decimal("44.90"),
-        unit_type=UnitType.KILOGRAM,
-        unit_price=Decimal("44.90"),
-        in_stock=True,
-    )
-    bio_r = StoreProduct(
-        store=StoreType.ROHLIK,
-        product_id="r_bio",
-        name="BIO Jablka Gala 600g",
-        price=Decimal("79.90"),
-        unit_type=UnitType.KILOGRAM,
-        unit_price=Decimal("133.17"),
-        in_stock=True,
-    )
-    reg_k = StoreProduct(
-        store=StoreType.KOSIK,
-        product_id="k_reg",
-        name="Sady Životice Jablka Gala",
-        price=Decimal("37.45"),
-        unit_type=UnitType.KILOGRAM,
-        unit_price=Decimal("37.45"),
-        in_stock=True,
-    )
-    comp = ComparisonResponse(
-        query="gala apples",
-        query_translated="jablka gala",
-        advantage=PriceAdvantage.KOSIK_CHEAPER,
-        cheapest_store=StoreType.KOSIK,
-        price_difference=Decimal("7.45"),
-        percentage_savings=Decimal("16.6"),
-        voice_summary_en="test",
-        voice_summary_cs="test",
-        rohlik_candidates=[reg_r, bio_r],
-        kosik_candidates=[reg_k],
-        rohlik_ranked=[reg_r],
-        kosik_ranked=[reg_k],
-        category="produce",
-    )
-    recorded = history.record_comparison(comp)
-    assert recorded == 3
+    assert history.record_prices("spinach", shop.search.search("spinach")) == 4
 
-    series = history.get_item_history("gala apples")
-    assert len(series.rohlik_series) == 1
-    assert series.rohlik_series[0].is_bio is False
-    assert series.rohlik_series[0].unit_price == 44.9
-    assert len(series.rohlik_bio_series) == 1
-    assert series.rohlik_bio_series[0].is_bio is True
-    assert series.rohlik_bio_series[0].unit_price == 133.17
-    assert len(series.kosik_series) == 1
-    assert len(series.kosik_bio_series) == 0
+    series = history.get_item_history("spinach")
+    assert [p.unit_price for p in series.rohlik_series if not p.is_frozen] == [204.9]
+    assert [p.unit_price for p in series.rohlik_bio_series] == [333.17]
+    assert [p.unit_price for p in series.kosik_series] == [237.45]
+    with Session(history.engine) as session:
+        frozen = session.query(PriceSnapshotRecord).filter_by(is_frozen=True).all()
+        assert [(r.store, r.unit_price) for r in frozen] == [("rohlik", 44.22)]
     history.close()
 
 
@@ -355,10 +258,9 @@ def test_csu_bls_matched_basket_analytics_and_series() -> None:
     history.close()
 
 
-def test_normalize_piece_unit_price_and_frozen_separation() -> None:
-    """Piece-priced items with approx weight normalize to kg/l, and frozen separates from fresh."""
+def test_normalize_piece_unit_price() -> None:
+    """Piece-priced items with approx weight normalize to kg/l."""
     from app.clients.base import normalize_piece_unit_price
-    from app.services.matcher import ProductMatchingService
 
     ut, up = normalize_piece_unit_price(
         name="Okurka hadovka (cca 260 g)",
@@ -379,18 +281,6 @@ def test_normalize_piece_unit_price_and_frozen_separation() -> None:
     )
     assert ut_eggs == UnitType.PIECE
     assert up_eggs == Decimal("5.99")
-
-    matcher = ProductMatchingService()
-    fresh = StoreProduct(
-        store=StoreType.ROHLIK, product_id="1", name="Baby špenát čerstvý",
-        price=Decimal("29.90"), unit_type=UnitType.KILOGRAM, unit_price=Decimal("204.90"), in_stock=True,
-    )
-    frozen = StoreProduct(
-        store=StoreType.ROHLIK, product_id="2", name="Agro Jesenice Český špenát protlak",
-        price=Decimal("19.90"), unit_type=UnitType.KILOGRAM, unit_price=Decimal("44.22"), in_stock=True,
-    )
-    filtered = matcher._filter_relevant_products("špenát", [frozen, fresh], "spinach")
-    assert [p.name for p in filtered] == ["Baby špenát čerstvý"]
 
 
 def test_income_normalized_analytics_and_series() -> None:
@@ -437,7 +327,7 @@ def test_income_normalized_analytics_and_series() -> None:
     history.close()
 
 
-def test_rank_tracked_items_accent_insensitive_and_semantic() -> None:
+def test_rank_tracked_items_ignores_accents() -> None:
     """Typing 'ovesne' without diacritics must rank 'ovesné mléko' first without dropping items."""
     history = PriceHistoryService(db_path=Path(":memory:"))
     history.add_tracked_item("butter", query_cs="máslo", category="dairy")

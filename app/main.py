@@ -19,7 +19,9 @@ from app.api.deps import (
     get_monitoring_service,
     get_ollama_service,
     get_price_history_service,
+    get_review_service,
     get_rohlik_client,
+    get_store_prices,
     get_tracker_runner,
     get_translation_cache,
 )
@@ -27,6 +29,7 @@ from app.api.v1.auth import google_oauth_router
 from app.api.v1.router import api_v1_router
 from app.a2a_agent import mount_a2a_agent
 from app.core.config import settings
+from app.services.label_backup import backup_is_due, read_status, run_backup
 from app.mcp_server import create_mcp_server
 
 
@@ -36,35 +39,57 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     logger = logging.getLogger(__name__)
     tracker_task: asyncio.Task[None] | None = None
 
-    async def _daily_tracker_loop() -> None:
+    async def _catalog_loop() -> None:
+        """Hourly check: apply changed rules, run the daily sweep, retry a failed price refresh."""
         await asyncio.sleep(5)
+        daily = timedelta(hours=20)
         while True:
             try:
-                history = get_price_history_service()
-                last_ts = history.get_latest_store_snapshot_at()
-                now_utc = datetime.now(timezone.utc)
-                if last_ts is None or (now_utc - last_ts) >= timedelta(hours=20):
-                    logger.info("Starting daily price & discount tracker sweep...")
+                classifications = get_review_service().classifications
+                if await asyncio.to_thread(classifications.rules_changed):
+                    changes = await asyncio.to_thread(classifications.apply_rules)
+                    logger.info("Type rules changed: %d products reclassified", len(changes))
+                last_ts = get_price_history_service().get_latest_store_snapshot_at()
+                if last_ts is None or (datetime.now(timezone.utc) - last_ts) >= daily:
+                    logger.info("Starting daily price sweep...")
                     result = await get_tracker_runner().run()
                     logger.info(
-                        "Daily tracker sweep finished: %d/%d items, %d snapshots in %.1fs",
+                        "Daily sweep finished: %d/%d items, %d snapshots in %.1fs",
                         result.succeeded,
                         result.total_items,
                         result.snapshots_recorded,
                         result.duration_seconds,
                     )
+                await asyncio.to_thread(get_store_prices().refresh, daily)
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
-                logger.warning(f"Daily tracker loop error: {exc}")
-            await asyncio.sleep(24 * 60 * 60)
+                logger.warning(f"Catalog loop error: {exc}")
+            await asyncio.sleep(60 * 60)
 
+    async def _label_backup_loop(destination: str) -> None:
+        # Checked hourly so a failed export is retried well before the next night
+        while True:
+            try:
+                if backup_is_due(read_status()):
+                    await asyncio.to_thread(run_backup, get_review_service().classifications, destination)
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                logger.error(f"Label backup loop error: {exc}")
+            await asyncio.sleep(60 * 60)
+
+    backup_task: asyncio.Task[None] | None = None
     if not os.environ.get("PYTEST_CURRENT_TEST"):
-        tracker_task = asyncio.create_task(_daily_tracker_loop())
+        tracker_task = asyncio.create_task(_catalog_loop())
+        if settings.label_backup_destination:
+            backup_task = asyncio.create_task(_label_backup_loop(settings.label_backup_destination))
 
     async with mcp_app.lifespan(app):
         yield
 
+    if backup_task is not None:
+        backup_task.cancel()
     if tracker_task is not None:
         tracker_task.cancel()
         try:
@@ -208,7 +233,7 @@ async def security_and_cache_middleware(request: Request, call_next: Any) -> Res
         "frame-ancestors 'none'"
     )
 
-    if path.startswith("/static") or path in ("/", "/trends", "/discounts", "/manual", "/privacy", "/terms"):
+    if path.startswith("/static") or path in ("/", "/trends", "/discounts", "/manual", "/review", "/privacy", "/terms"):
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
         response.headers["Pragma"] = "no-cache"
         response.headers["Expires"] = "0"
@@ -269,6 +294,13 @@ async def serve_discounts() -> FileResponse:
 @app.get("/manual", include_in_schema=False)
 async def serve_manual() -> FileResponse:
     """Serve the React SPA manual route."""
+    spa_index = frontend_dist_dir / "index.html"
+    return FileResponse(spa_index if spa_index.exists() else (static_dir / "index.html"))
+
+
+@app.get("/review", include_in_schema=False)
+async def serve_review() -> FileResponse:
+    """Serve the React SPA product review route."""
     spa_index = frontend_dist_dir / "index.html"
     return FileResponse(spa_index if spa_index.exists() else (static_dir / "index.html"))
 

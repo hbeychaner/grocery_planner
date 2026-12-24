@@ -11,8 +11,10 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from sqlalchemy.pool import StaticPool
 
 from app.core.config import settings
-from app.models.comparison import ComparisonResponse
-from app.models.product import StoreProduct
+from app.models.enums import StoreType
+from app.models.product import FoundProduct
+from app.services.product_search import SearchResult, base_unit
+from app.services.product_typing import normalize, resolve_query
 
 logger = logging.getLogger(__name__)
 
@@ -179,7 +181,7 @@ class GrocerRecord(PriceHistoryBase):
 
 
 class DiscountSnapshotRecord(PriceHistoryBase):
-    """ORM model for persisted daily discount snapshots across Rohlík and Košík."""
+    """Discount scans made before current prices were stored. Kept for the data; no longer written."""
 
     __tablename__ = "discount_snapshots"
     __table_args__ = (
@@ -456,55 +458,29 @@ class PriceHistoryService:
     def rank_tracked_items(
         self, query: str, category: Optional[str] = None
     ) -> List[TrackedItem]:
-        """Rank tracked items by accent-insensitive lexical match + multilingual semantic similarity."""
-        from app.services.matcher import ProductMatchingService
-
+        """Rank tracked items: the same product type first, then by matching words. Accents are ignored."""
         items = self.list_tracked_items(active_only=True)
         if category and category != "overall":
             items = [it for it in items if (it.category or "other") == category]
-        q_clean = " ".join((query or "").strip().lower().split())
-        if not q_clean or not items:
+        wanted = normalize(query or "")
+        if not wanted:
             return items
+        words = set(wanted.split())
+        resolved = resolve_query(wanted)
 
-        q_ascii = ProductMatchingService._strip_accents(q_clean)
-        q_tokens = set(q_ascii.split())
+        def score(item: TrackedItem) -> float:
+            names = [normalize(item.query), normalize(item.query_cs or "")]
+            if wanted in names:
+                return 1.0
+            if resolved.type and resolve_query(item.query).type == resolved.type:
+                return 0.95
+            if any(name.startswith(wanted) for name in names):
+                return 0.9
+            if any(wanted in name for name in names):
+                return 0.75
+            return 0.65 * len(words & set(" ".join(names).split())) / len(words)
 
-        # Compute multilingual semantic similarity via configured embedding provider (Gemini or local)
-        sem_scores: List[float] = [0.0] * len(items)
-        try:
-            from app.services.embeddings import batch_cosine_similarities
-
-            texts = [f"{it.query} {it.query_cs or ''}".strip() for it in items]
-            sims = batch_cosine_similarities(q_clean, texts)
-            if sims is not None:
-                sem_scores = [max(0.0, float(s)) for s in sims]
-        except Exception:
-            pass
-
-        scored: List[tuple[float, TrackedItem]] = []
-        for idx, it in enumerate(items):
-            en_norm = ProductMatchingService._strip_accents(it.query.lower())
-            cs_norm = ProductMatchingService._strip_accents((it.query_cs or "").lower())
-            combined = f"{en_norm} {cs_norm}".strip()
-            c_tokens = set(combined.split())
-
-            lex = 0.0
-            if q_ascii == en_norm or q_ascii == cs_norm:
-                lex = 1.0
-            elif en_norm.startswith(q_ascii) or cs_norm.startswith(q_ascii):
-                lex = 0.9
-            elif q_ascii in en_norm or q_ascii in cs_norm:
-                lex = 0.75
-            elif q_tokens and q_tokens <= c_tokens:
-                lex = 0.65
-            elif q_tokens & c_tokens:
-                lex = 0.45 * (len(q_tokens & c_tokens) / len(q_tokens))
-
-            total_score = (0.55 * sem_scores[idx]) + (0.45 * lex)
-            scored.append((total_score, it))
-
-        scored.sort(key=lambda pair: pair[0], reverse=True)
-        return [it for _, it in scored]
+        return sorted(items, key=score, reverse=True)
 
     def add_tracked_item(
         self, query: str, query_cs: Optional[str] = None, category: Optional[str] = None
@@ -617,107 +593,35 @@ class PriceHistoryService:
                 for r in rows
             ]
 
-    def record_comparison(
-        self, comparison: ComparisonResponse, recorded_at: Optional[datetime] = None
-    ) -> int:
-        """Persist best-value regular AND BIO/organic unit prices for both stores."""
-        from app.services.matcher import ProductMatchingService
+    def record_prices(self, query: str, found: SearchResult, recorded_at: Optional[datetime] = None) -> int:
+        """Persist each store's best regular, bio and frozen price for a tracked item.
 
-        norm = self._normalize_query(comparison.query)
+        Only products known to be the item count. An unknown query records nothing.
+        """
+        norm = self._normalize_query(query)
         ts = recorded_at or datetime.now(timezone.utc)
 
-        def _pick_regular_and_bio(
-            ranked: List[StoreProduct],
-            candidates: List[StoreProduct],
-            pair_fallback: Optional[StoreProduct],
-        ) -> List[tuple[StoreProduct, bool, bool]]:
-            picked: List[tuple[StoreProduct, bool, bool]] = []
-            # Best regular (non-BIO, non-frozen) product from ranked list
-            reg = next(
-                (
-                    p
-                    for p in ranked
-                    if not ProductMatchingService.is_organic(p.name)
-                    and not ProductMatchingService.is_frozen(p.name)
-                ),
-                None,
-            )
-            if (
-                reg is None
-                and pair_fallback
-                and not ProductMatchingService.is_organic(pair_fallback.name)
-                and not ProductMatchingService.is_frozen(pair_fallback.name)
-            ):
-                reg = pair_fallback
-            if reg is not None:
-                picked.append((reg, False, False))
-
-            # Best BIO/organic product from relevant candidates (matching query + unit_type if regular exists)
-            bio_candidates = [
-                p for p in candidates if ProductMatchingService.is_organic(p.name)
-            ]
-            if bio_candidates:
-                if reg is not None and reg.unit_type:
-                    same_unit_bio = [p for p in bio_candidates if p.unit_type == reg.unit_type]
-                    if same_unit_bio:
-                        bio_candidates = same_unit_bio
-                relevant_bio = ProductMatchingService()._filter_relevant_products(
-                    comparison.query_translated,
-                    bio_candidates,
-                    comparison.query,
-                )
-                pool = relevant_bio if relevant_bio else []
-                if pool:
-                    best_bio = min(
-                        pool,
-                        key=lambda p: p.unit_price if (p.unit_price and p.unit_price > 0) else p.price,
-                    )
-                    picked.append((best_bio, True, ProductMatchingService.is_frozen(best_bio.name)))
-
-            # Best frozen (non-BIO) product if any frozen candidate exists
-            frozen_candidates = [
+        def _picks(store: StoreType) -> List[Tuple[FoundProduct, bool, bool]]:
+            shown = [p for p in found.headline if p.store == store]
+            regular = next((p for p in shown if not {"bio", "frozen"} & set(p.labels)), None)
+            bio = [p for p in shown if "bio" in p.labels]
+            frozen = [
                 p
-                for p in candidates
-                if ProductMatchingService.is_frozen(p.name)
-                and not ProductMatchingService.is_organic(p.name)
+                for p in found.any_form
+                if p.store == store and not p.secondary and "frozen" in p.labels and "bio" not in p.labels
             ]
-            if frozen_candidates:
-                if reg is not None and reg.unit_type:
-                    same_unit_frozen = [p for p in frozen_candidates if p.unit_type == reg.unit_type]
-                    if same_unit_frozen:
-                        frozen_candidates = same_unit_frozen
-                best_frozen = min(
-                    frozen_candidates,
-                    key=lambda p: p.unit_price if (p.unit_price and p.unit_price > 0) else p.price,
-                )
-                picked.append((best_frozen, False, True))
-
-            # If no regular product existed at all, record pair_fallback
-            if reg is None and not picked and pair_fallback is not None:
-                picked.append(
-                    (
-                        pair_fallback,
-                        ProductMatchingService.is_organic(pair_fallback.name),
-                        ProductMatchingService.is_frozen(pair_fallback.name),
-                    )
-                )
-
+            picked = [(regular, False, False)] if regular else []
+            for products in (bio, frozen):
+                # Prefer the unit of the regular price, so the series can be compared
+                same_unit = [p for p in products if regular and base_unit(p) == base_unit(regular)]
+                best = next(iter(same_unit or products), None)
+                if best:
+                    picked.append((best, "bio" in best.labels, "frozen" in best.labels))
             return picked
 
-        r_picks = _pick_regular_and_bio(
-            comparison.rohlik_ranked,
-            comparison.rohlik_candidates,
-            comparison.primary_pair.rohlik_product if comparison.primary_pair else None,
-        )
-        k_picks = _pick_regular_and_bio(
-            comparison.kosik_ranked,
-            comparison.kosik_candidates,
-            comparison.primary_pair.kosik_product if comparison.primary_pair else None,
-        )
-
         snapshots: List[PriceSnapshotRecord] = []
-        for store_name, picks in (("rohlik", r_picks), ("kosik", k_picks)):
-            for prod, is_bio_flag, is_frozen_flag in picks:
+        for store in StoreType:
+            for prod, is_bio_flag, is_frozen_flag in _picks(store):
                 orig_price_val = (
                     float(prod.original_price) if prod.original_price is not None else None
                 )
@@ -734,7 +638,7 @@ class PriceHistoryService:
                 snapshots.append(
                     PriceSnapshotRecord(
                         item_query=norm,
-                        store=store_name,
+                        store=store.value,
                         product_id=prod.product_id,
                         product_name=prod.name,
                         brand=prod.brand,
@@ -756,14 +660,6 @@ class PriceHistoryService:
             return 0
 
         with Session(self.engine) as session:
-            session.execute(
-                update(TrackedItemRecord)
-                .where(TrackedItemRecord.query == norm)
-                .values(
-                    query_cs=func.coalesce(comparison.query_translated, TrackedItemRecord.query_cs),
-                    category=func.coalesce(comparison.category, TrackedItemRecord.category),
-                )
-            )
             session.add_all(snapshots)
             session.commit()
             return len(snapshots)
@@ -1427,116 +1323,6 @@ class PriceHistoryService:
             if ts is not None and ts.tzinfo is None:
                 return ts.replace(tzinfo=timezone.utc)
             return ts
-
-    def save_discount_snapshots(
-        self,
-        products: List[Tuple[str, Optional[str], StoreProduct]],
-        scanned_at: Optional[datetime] = None,
-    ) -> int:
-        """Persist a batch of discounted products for instant Discount Tracker loading."""
-        ts = scanned_at or datetime.now(timezone.utc)
-        cutoff = ts - timedelta(days=7)
-        seen: set[tuple[str, str]] = set()
-        records: List[DiscountSnapshotRecord] = []
-
-        for item_query, category, prod in products:
-            if not prod.sales and not prod.is_on_sale:
-                continue
-            key = (prod.store.value, prod.product_id)
-            if key in seen:
-                continue
-            seen.add(key)
-            sales_payload = [s.model_dump(mode="json") for s in prod.sales]
-            if not sales_payload and prod.is_on_sale:
-                sales_payload = [
-                    {
-                        "sale_type": prod.sale_type or "sale",
-                        "price": str(prod.price),
-                        "original_price": str(prod.original_price) if prod.original_price is not None else None,
-                        "unit_price": str(prod.unit_price) if prod.unit_price is not None else None,
-                        "discount_percentage": prod.discount_percentage,
-                        "started_at": None,
-                        "ends_at": prod.sale_ends_at,
-                        "remaining": None,
-                        "welcome_price": False,
-                        "unlimited_amount": False,
-                    }
-                ]
-            best_pct = max((s.get("discount_percentage") or 0 for s in sales_payload), default=0) or prod.discount_percentage
-            best_sale = max(sales_payload, key=lambda s: (s.get("discount_percentage") or 0, -float(s.get("price") or 0)))
-            records.append(
-                DiscountSnapshotRecord(
-                    item_query=item_query,
-                    category=category,
-                    store=prod.store.value,
-                    product_id=prod.product_id,
-                    product_name=prod.name,
-                    brand=prod.brand,
-                    price=float(prod.price),
-                    original_price=float(prod.original_price) if prod.original_price is not None else None,
-                    unit_price=float(prod.unit_price) if prod.unit_price is not None else None,
-                    unit_type=prod.unit_type.value,
-                    discount_percentage=best_pct,
-                    sale_type=str(best_sale.get("sale_type") or prod.sale_type or "sale"),
-                    sale_ends_at=best_sale.get("ends_at") or prod.sale_ends_at,
-                    remaining=best_sale.get("remaining"),
-                    url=prod.url,
-                    image_url=prod.image_url,
-                    sales_json=json.dumps(sales_payload),
-                    scanned_at=ts,
-                )
-            )
-
-        with Session(self.engine) as session:
-            session.execute(delete(DiscountSnapshotRecord).where(DiscountSnapshotRecord.scanned_at < cutoff))
-            if records:
-                session.add_all(records)
-            session.commit()
-        return len(records)
-
-    def get_latest_discount_snapshots(
-        self,
-        store: Optional[str] = None,
-    ) -> Tuple[Optional[datetime], List[Dict[str, Any]]]:
-        """Return (scanned_at, raw_rows) from the most recent persisted discount scan."""
-        with Session(self.engine) as session:
-            latest_ts = session.scalar(select(func.max(DiscountSnapshotRecord.scanned_at)))
-            if latest_ts is None:
-                return None, []
-            stmt = select(DiscountSnapshotRecord).where(DiscountSnapshotRecord.scanned_at == latest_ts)
-            if store:
-                stmt = stmt.where(DiscountSnapshotRecord.store == store)
-            rows = session.scalars(stmt).all()
-            out: List[Dict[str, Any]] = []
-            for r in rows:
-                try:
-                    sales = json.loads(r.sales_json) if r.sales_json else []
-                except Exception:
-                    sales = []
-                out.append(
-                    {
-                        "item_query": r.item_query,
-                        "category": r.category,
-                        "store": r.store,
-                        "product_id": r.product_id,
-                        "product_name": r.product_name,
-                        "brand": r.brand,
-                        "price": r.price,
-                        "original_price": r.original_price,
-                        "unit_price": r.unit_price,
-                        "unit_type": r.unit_type,
-                        "discount_percentage": r.discount_percentage,
-                        "sale_type": r.sale_type,
-                        "sale_ends_at": r.sale_ends_at,
-                        "remaining": r.remaining,
-                        "url": r.url,
-                        "image_url": r.image_url,
-                        "sales": sales,
-                    }
-                )
-            if latest_ts.tzinfo is None:
-                latest_ts = latest_ts.replace(tzinfo=timezone.utc)
-            return latest_ts, out
 
     def close(self) -> None:
         """Dispose SQLAlchemy engine connection pool."""

@@ -1,5 +1,7 @@
 """Weekly CLI routine to check prices across all tracked groceries and store unit-price history.
 
+The app runs the same check daily; this is for running it by hand.
+
 Usage:
     ./.venv/bin/python -m scripts.run_weekly_check
     ./.venv/bin/python -m scripts.run_weekly_check --limit 10
@@ -10,15 +12,14 @@ import asyncio
 import logging
 
 from app.api.deps import (
-    get_comparison_service,
     get_kosik_client,
     get_monitoring_service,
     get_ollama_service,
     get_price_history_service,
     get_rohlik_client,
+    get_tracker_runner,
     get_translation_cache,
 )
-from app.services.tracker_runner import PriceTrackerRunner
 
 logging.basicConfig(
     level=logging.INFO,
@@ -27,14 +28,9 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-async def main(limit: int | None = None, concurrency: int = 4) -> None:
-    comparator = get_comparison_service()
+async def main(limit: int | None = None) -> None:
     history = get_price_history_service()
-    runner = PriceTrackerRunner(
-        comparator=comparator,
-        history=history,
-        concurrency=concurrency,
-    )
+    runner = get_tracker_runner()
 
     try:
         logger.info("Starting weekly grocery price check...")
@@ -59,6 +55,5 @@ async def main(limit: int | None = None, concurrency: int = 4) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run weekly grocery price tracking sweep.")
     parser.add_argument("--limit", type=int, default=None, help="Limit number of items checked")
-    parser.add_argument("--concurrency", type=int, default=4, help="Max concurrent item checks")
     args = parser.parse_args()
-    asyncio.run(main(limit=args.limit, concurrency=args.concurrency))
+    asyncio.run(main(limit=args.limit))

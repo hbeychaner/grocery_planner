@@ -1,13 +1,18 @@
+import asyncio
 import logging
+import time
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
 import httpx
 from app.clients.base import BaseStoreClient, StoreSearchCache, normalize_piece_unit_price
+from app.clients.rohlik_location import RohlikLocationError, set_delivery_location
 from app.core.config import settings
 from app.models.enums import StoreType, UnitType
 from app.models.product import ProductSale, StoreProduct
 
 logger = logging.getLogger(__name__)
+
+LOCATION_MAX_AGE_SECONDS = 24 * 3600
 
 
 class RohlikStoreClient(BaseStoreClient):
@@ -24,6 +29,7 @@ class RohlikStoreClient(BaseStoreClient):
         self.timeout = timeout
         self.base_url = "https://www.rohlik.cz"
         self._http_client: Optional[httpx.AsyncClient] = None
+        self._located_at: Optional[float] = None
         self._search_cache = StoreSearchCache(
             ttl_seconds=settings.store_search_cache_ttl_seconds
         )
@@ -51,6 +57,23 @@ class RohlikStoreClient(BaseStoreClient):
             )
         return self._http_client
 
+    def _location_cookies(self) -> httpx.Cookies:
+        with httpx.Client(timeout=self.timeout, headers={"User-Agent": "Mozilla/5.0"}) as client:
+            set_delivery_location(client, settings.rohlik_delivery_address)
+            return client.cookies
+
+    async def _use_location(self, client: httpx.AsyncClient) -> None:
+        """Search the warehouse of the configured address. Without it Rohlík's default is used."""
+        if self._located_at is not None and time.monotonic() - self._located_at < LOCATION_MAX_AGE_SECONDS:
+            return
+        try:
+            cookies = await asyncio.to_thread(self._location_cookies)
+        except RohlikLocationError as exc:
+            logger.warning("%s; searching Rohlík's default warehouse", exc)
+            return
+        client.cookies = cookies
+        self._located_at = time.monotonic()
+
     async def search(
         self, query: str, limit: int = 5, use_cache: bool = True
     ) -> List[StoreProduct]:
@@ -61,6 +84,7 @@ class RohlikStoreClient(BaseStoreClient):
                 return cached
 
         client = await self._get_client()
+        await self._use_location(client)
         url = "/services/frontend-service/search-metadata"
         params = {
             "search": query,

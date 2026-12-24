@@ -34,6 +34,13 @@ fi
 
 echo "==> Project: $PROJECT_ID | Zone: $ZONE | Machine: $MACHINE_TYPE"
 
+# A wrong zone or project must not quietly build a second server and repoint the domain
+if [ "${CREATE_VM:-}" != "1" ] && ! gcloud compute instances describe "$VM_NAME" --zone="$ZONE" --project="$PROJECT_ID" >/dev/null 2>&1; then
+  echo "ERROR: No VM '$VM_NAME' in $PROJECT_ID / $ZONE (or gcloud is not signed in)."
+  echo "       Check ZONE and PROJECT_ID. To create a new server on purpose, rerun with CREATE_VM=1."
+  exit 1
+fi
+
 # 1. Build frontend locally so the VM doesn't need Node.js
 echo "==> Building React frontend locally..."
 (cd frontend && npm run build)
@@ -74,16 +81,19 @@ if ! gcloud compute instances describe "$VM_NAME" --zone="$ZONE" --project="$PRO
 fi
 
 # 5. Package project (excluding .venv, node_modules, .git, local *.pem, and ./data so the
-#    production databases are never overwritten by local copies)
+#    production databases are never overwritten by local copies). .env is sent separately and
+#    merged, so that settings only the server has survive.
 TAR_PATH="/tmp/grocery_planner_deploy.tar.gz"
 COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata -czf "$TAR_PATH" \
   --exclude=".git" \
   --exclude="./data" \
+  --exclude="./.env" \
   --exclude=".venv" \
   --exclude="frontend/node_modules" \
   --exclude="*.pem" \
   --exclude="__pycache__" \
   --exclude=".pytest_cache" \
+  --exclude=".mypy_cache" \
   .
 
 echo "==> Uploading app bundle to $VM_NAME..."
@@ -129,8 +139,11 @@ sudo chown -R "\$USER":"\$USER" "$APP_DIR"
 tar -xzf /tmp/grocery_planner_deploy.tar.gz -C "$APP_DIR"
 rm -f /tmp/grocery_planner_deploy.tar.gz
 
+# data/ is never shipped; keep a copy of it anyway before the new code starts
+python3 "$APP_DIR/scripts/vm_backup_databases.py" "$APP_DIR/data" "\$HOME/db_backups"
+
 if [ -f /tmp/.env.upload ]; then
-  mv /tmp/.env.upload "$APP_DIR/.env"
+  python3 "$APP_DIR/scripts/vm_merge_env.py" /tmp/.env.upload "$APP_DIR/.env"
 fi
 
 # Force lightweight cloud settings in deployed .env
@@ -140,8 +153,6 @@ sed -i '/^ENVIRONMENT=/d;/^REQUIRE_AUTH=/d;/^COMPARISON_LLM_PROVIDER=/d;/^EMBEDD
 cat >> .env <<ENV_APPEND
 ENVIRONMENT=production
 REQUIRE_AUTH=true
-COMPARISON_LLM_PROVIDER=gemini
-EMBEDDING_PROVIDER=gemini
 OLLAMA_ENABLED=false
 ENV_APPEND
 
