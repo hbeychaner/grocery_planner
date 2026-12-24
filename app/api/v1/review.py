@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from app.api.deps import get_review_service, require_admin
-from app.services.label_backup import BackupStatus, read_status, run_backup
+from app.services.label_backup import BackupStatus, database_files, read_status, run_backup
 from app.services.review import HistoryEntry, ReviewItem, ReviewOptions, ReviewPage, ReviewService, ReviewSummary
 
 router = APIRouter(dependencies=[Depends(require_admin)])
@@ -78,4 +78,4 @@ def backup_now(review: ReviewService = Depends(get_review_service)) -> BackupSta
     destination = read_status().destination
     if not destination:
         raise HTTPException(status_code=409, detail="No backup destination is configured")
-    return run_backup(review.classifications, destination)
+    return run_backup(review.classifications, destination, databases=database_files())

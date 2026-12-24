@@ -29,7 +29,7 @@ from app.api.v1.auth import google_oauth_router
 from app.api.v1.router import api_v1_router
 from app.a2a_agent import mount_a2a_agent
 from app.core.config import settings
-from app.services.label_backup import backup_is_due, read_status, run_backup
+from app.services.label_backup import STATUS_PATH, backup_is_due, database_files, read_status, run_backup
 from app.services.history_cleanup import HistoryCleanupService
 from app.mcp_server import create_mcp_server
 
@@ -71,23 +71,25 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 logger.warning(f"Catalog loop error: {exc}")
             await asyncio.sleep(60 * 60)
 
-    async def _label_backup_loop(destination: str) -> None:
-        # Checked hourly so a failed export is retried well before the next night
+    async def _backup_loop(destination: str) -> None:
+        # Checked hourly so a failed backup is retried well before the next night
         while True:
             try:
                 if backup_is_due(read_status()):
-                    await asyncio.to_thread(run_backup, get_review_service().classifications, destination)
+                    await asyncio.to_thread(
+                        run_backup, get_review_service().classifications, destination, STATUS_PATH, database_files()
+                    )
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
-                logger.error(f"Label backup loop error: {exc}")
+                logger.error(f"Backup loop error: {exc}")
             await asyncio.sleep(60 * 60)
 
     backup_task: asyncio.Task[None] | None = None
     if not os.environ.get("PYTEST_CURRENT_TEST"):
         tracker_task = asyncio.create_task(_catalog_loop())
-        if settings.label_backup_destination:
-            backup_task = asyncio.create_task(_label_backup_loop(settings.label_backup_destination))
+        if settings.backup_destination:
+            backup_task = asyncio.create_task(_backup_loop(settings.backup_destination))
 
     async with mcp_app.lifespan(app):
         yield

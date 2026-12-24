@@ -50,8 +50,8 @@ class AppSettings(BaseSettings):
     gemini_model: str = Field(default="gemini-3.5-flash", alias="GEMINI_MODEL")
     mcp_server_url: Optional[str] = Field(default=None, alias="MCP_SERVER_URL")
 
-    # Product labelling: where nightly exports of manual labels go (directory or gs://bucket/path)
-    label_backup_destination: Optional[str] = Field(default=None, alias="LABEL_BACKUP_DESTINATION")
+    # Where the nightly backup goes: a directory or an rclone remote:folder. Set on the server only.
+    backup_destination: Optional[str] = Field(default=None, alias="BACKUP_DESTINATION")
 
     # Security & Rate Limiting
     require_auth: bool = Field(default=True, alias="REQUIRE_AUTH")
