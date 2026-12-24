@@ -1272,8 +1272,13 @@ class PriceHistoryService:
         package_unit: Optional[str] = None,
         product_name: Optional[str] = None,
         brand: Optional[str] = None,
+        original_price: Optional[float] = None,
+        sale_type: Optional[str] = None,
     ) -> ManualPriceEntry:
-        """Store a manual price. An explicit unit price wins; otherwise it is inferred from price and package size."""
+        """Store a manual price. An explicit unit price wins; otherwise it is inferred from price and package size.
+
+        For a sale, ``price`` is what the package costs now and ``original_price`` its regular price, if shown.
+        """
         if unit_price is not None:
             if unit_price <= 0:
                 raise ValueError("Unit price must be positive")
@@ -1287,6 +1292,10 @@ class PriceHistoryService:
             final_unit_price, utype = infer_unit_price(price, package_size, package_unit)
         else:
             raise ValueError("Provide a unit price, or both a price and a package size with its unit")
+
+        if original_price is not None and (price is None or original_price <= price):
+            raise ValueError("The regular price must be higher than the sale price")
+        on_sale = original_price is not None or sale_type is not None
 
         norm_q = self._normalize_query(item_query)
         with Session(self.engine) as session:
@@ -1305,7 +1314,11 @@ class PriceHistoryService:
                 price=float(price) if price is not None else final_unit_price,
                 unit_price=final_unit_price,
                 unit_type=utype,
-                is_on_sale=False,
+                is_on_sale=on_sale,
+                original_price=original_price,
+                original_unit_price=round(final_unit_price * original_price / price, 4) if original_price and price else None,
+                discount_percentage=round((1 - price / original_price) * 100) if original_price and price else None,
+                sale_type=(sale_type or "sale") if on_sale else None,
                 is_bio=False,
                 is_frozen=False,
                 recorded_at=datetime.combine(recorded_on, datetime.min.time()).replace(hour=12),
