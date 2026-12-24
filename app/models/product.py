@@ -46,3 +46,23 @@ class StoreProduct(BaseModel):
         if self.is_on_sale and self.original_price and self.original_price > self.price:
             return self.original_price - self.price
         return Decimal("0.00")
+
+
+class FoundProduct(StoreProduct):
+    """A product with what is known about it."""
+
+    type: Optional[str] = Field(default=None, description="Product type")
+    labels: List[str] = Field(default_factory=list, description="Labels such as bio or frozen")
+    section: Optional[str] = Field(default=None, description="Label of the group it is listed under, e.g. fresh")
+    secondary: bool = Field(default=False, description="Also something else, or a mix; listed last and never the best price")
+
+
+class Facet(BaseModel):
+    """A label that can narrow the results."""
+
+    label: str
+    name_en: str = ""
+    name_cs: str = ""
+    count: int = Field(..., description="Products shown if this filter is switched on")
+    active: bool
+    is_form: bool = Field(..., description="Forms such as fresh and frozen replace one another")

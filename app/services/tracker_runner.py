@@ -1,15 +1,19 @@
 import asyncio
 import logging
 import time
-from datetime import datetime, timezone
-from typing import List, Optional, Tuple
-from pydantic import BaseModel
+from datetime import datetime, timedelta, timezone
+from typing import List, Optional
+from pydantic import BaseModel, Field
 
-from app.models.product import StoreProduct
-from app.services.comparator import PriceComparisonService
+from app.models.enums import StoreType
 from app.services.price_history import PriceHistoryService
+from app.services.product_search import ProductSearchService
+from app.services.store_prices import StorePriceService
 
 logger = logging.getLogger(__name__)
+
+# A sweep reuses prices at most this old instead of fetching them again
+MAX_PRICE_AGE = timedelta(hours=1)
 
 
 class TrackerRunResult(BaseModel):
@@ -19,85 +23,66 @@ class TrackerRunResult(BaseModel):
     succeeded: int
     failed: int
     snapshots_recorded: int
+    unknown_items: List[str] = Field(default_factory=list, description="Tracked items that name no known product type")
+    stale_stores: List[str] = Field(default_factory=list, description="Stores left out because their prices are not current")
     duration_seconds: float
     started_at: str
     finished_at: str
 
 
 class PriceTrackerRunner:
-    """Runs bounded-concurrency price checks across all tracked grocery items."""
+    """Refreshes store prices, then records the best price of every tracked grocery item."""
 
-    def __init__(
-        self,
-        comparator: PriceComparisonService,
-        history: PriceHistoryService,
-        concurrency: int = 4,
-        delay_between_requests: float = 0.25,
-    ) -> None:
-        self.comparator = comparator
+    def __init__(self, search: ProductSearchService, prices: StorePriceService, history: PriceHistoryService) -> None:
+        self.search = search
+        self.prices = prices
         self.history = history
-        self.concurrency = concurrency
-        self.delay_between_requests = delay_between_requests
         self._run_lock = asyncio.Lock()
 
     async def run(self, limit: Optional[int] = None) -> TrackerRunResult:
-        """Fetch current prices for active tracked items and record unit-price snapshots."""
+        """Record current unit prices for active tracked items."""
         async with self._run_lock:
-            return await self._run_locked(limit=limit)
+            return await asyncio.to_thread(self._run, limit)
 
-    async def _run_locked(self, limit: Optional[int] = None) -> TrackerRunResult:
-        started_dt = datetime.now(timezone.utc)
+    def _run(self, limit: Optional[int] = None) -> TrackerRunResult:
+        started = datetime.now(timezone.utc)
         t0 = time.monotonic()
+        self.prices.refresh(max_age=MAX_PRICE_AGE)
+
+        # Never record yesterday's price as today's
+        stamps = self.prices.fetched_at()
+        stale = [s.value for s in StoreType if s.value not in stamps or stamps[s.value] < started - MAX_PRICE_AGE]
+        if stale:
+            logger.error("Prices of %s are not current; they are left out of this sweep", ", ".join(stale))
 
         items = self.history.list_tracked_items(active_only=True)
         if limit is not None and limit > 0:
             items = items[:limit]
-        category_by_query = {item.query: item.category for item in items}
+        succeeded = failed = recorded = 0
+        unknown: List[str] = []
+        for item in items:
+            try:
+                found = self.search.search(item.query)
+                if found.type is None:
+                    unknown.append(item.query)
+                found.products = [p for p in found.products if p.store.value not in stale]
+                found.any_form = [p for p in found.any_form if p.store.value not in stale]
+                recorded += self.history.record_prices(item.query, found, recorded_at=started)
+                succeeded += 1
+            except Exception as exc:
+                failed += 1
+                logger.warning(f"Price check failed for '{item.query}': {exc}")
+        if unknown:
+            logger.warning("Tracked items with no known product type, so no price recorded: %s", ", ".join(unknown))
 
-        semaphore = asyncio.Semaphore(self.concurrency)
-        succeeded = 0
-        failed = 0
-        snapshots_recorded = 0
-        discounted_products: List[Tuple[str, Optional[str], StoreProduct]] = []
-
-        async def _check_one(query: str) -> None:
-            nonlocal succeeded, failed, snapshots_recorded
-            async with semaphore:
-                try:
-                    comparison = await self.comparator.compare_single_item(query)
-                    count = self.history.record_comparison(comparison, recorded_at=started_dt)
-                    snapshots_recorded += count
-                    cat = category_by_query.get(query)
-                    for cand in (*comparison.rohlik_candidates, *comparison.kosik_candidates):
-                        if cand.is_on_sale or cand.sales:
-                            discounted_products.append((query, cat, cand))
-                    succeeded += 1
-                    done = succeeded + failed
-                    if done % 20 == 0 or done == len(items):
-                        logger.info(
-                            "Tracker progress: %d/%d items (%d snapshots recorded)",
-                            done,
-                            len(items),
-                            snapshots_recorded,
-                        )
-                except Exception as exc:
-                    failed += 1
-                    logger.warning(f"Price check failed for '{query}': {exc}")
-                if self.delay_between_requests > 0:
-                    await asyncio.sleep(self.delay_between_requests)
-
-        await asyncio.gather(*(_check_one(item.query) for item in items))
-
-        if discounted_products and limit is None:
-            self.history.save_discount_snapshots(discounted_products, scanned_at=started_dt)
-
-        finished_dt = datetime.now(timezone.utc)
         return TrackerRunResult(
             total_items=len(items),
             succeeded=succeeded,
             failed=failed,
-            snapshots_recorded=snapshots_recorded,
+            snapshots_recorded=recorded,
+            unknown_items=unknown,
+            stale_stores=stale,
             duration_seconds=round(time.monotonic() - t0, 2),
-            started_at=started_dt.isoformat(),
-            finished_at=finished_dt.isoformat(),
+            started_at=started.isoformat(),
+            finished_at=datetime.now(timezone.utc).isoformat(),
         )

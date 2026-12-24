@@ -127,6 +127,13 @@ class VoiceResponseFormatter:
             "cs": self.format_single_item_cs(pair, term_cs),
         }
 
+    def format_unverified(self, query: str, term_cs: str) -> Dict[str, str]:
+        """Say that a query is not a known product type, rather than name a product that may be something else."""
+        return {
+            "en": f"I don't know '{query}' as a product type yet, so I can't compare its prices.",
+            "cs": f"'{term_cs}' zatím neznám jako druh zboží, takže nemohu porovnat ceny.",
+        }
+
     @staticmethod
     def _format_price(value: Decimal) -> str:
         return f"{value:.2f}"

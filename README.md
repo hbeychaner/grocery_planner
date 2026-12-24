@@ -9,7 +9,8 @@ Reachable both via an interactive **modern Web UI** and as a voice fulfillment A
 ## ✨ Key Features
 
 - **No Reinventing the Wheel**: Directly integrates with existing public interfaces and open-source packages (`rohlik-api`).
-- **Bilingual Intelligence**: You can speak or search in **English** (e.g., *"butter"*, *"whole milk"*, *"pilsner urquell"*); the internal `BilingualQueryService` automatically maps and expands terms into Czech for the store catalogs, and formulates conversational voice responses in English.
+- **Known Product Types**: Every product in the database has a type (blueberries, jam, milk) and labels (fresh, frozen, bio), assigned by the rules in `config/product_types.yaml`. A search for *"blueberries"* returns blueberries, not blueberry yoghurt, without calling a language model. See `PRODUCT_TYPING_PLAN.md`.
+- **Bilingual**: Search in **English** or **Czech**; both names of a type lead to the same products.
 - **Fair Unit Price Matching**: Computes accurate price differences and handles unit normalization (e.g. per 100g, 1kg, 1L) so package differences don't distort comparisons.
 - **Pre-Configured Staples**: Includes a catalog of canonical staples (`config/staples.yaml`) for 1-click "apples-to-apples" comparison (e.g. butter 250g, eggs 10pcs, milk 1L).
 - **Google Home via IFTTT**: Optimized voice webhook endpoint (`POST /api/v1/voice/ifttt`) ready for Google Assistant *"Say a phrase with a text ingredient"* routines.
@@ -31,7 +32,7 @@ grocery_planner/
 │   ├── core/                       # AppSettings & custom exceptions
 │   ├── models/                     # 100% Pydantic models (products, comparison, voice)
 │   ├── clients/                    # BaseStoreClient, RohlikStoreClient, KosikStoreClient
-│   ├── services/                   # BilingualQueryService, ProductMatchingService,
+│   ├── services/                   # ProductSearchService, StorePriceService,
 │   │                               # PriceComparisonService, VoiceResponseFormatter
 │   └── api/                        # FastAPI v1 routes (/compare, /voice, /staples)
 ├── config/

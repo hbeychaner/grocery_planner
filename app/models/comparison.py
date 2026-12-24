@@ -1,8 +1,9 @@
+from datetime import datetime
 from decimal import Decimal
 from typing import Dict, List, Optional
 from pydantic import BaseModel, Field
 from app.models.enums import PriceAdvantage, StoreType
-from app.models.product import StoreProduct
+from app.models.product import Facet, FoundProduct, StoreProduct
 
 
 class MatchedProductPair(BaseModel):
@@ -16,7 +17,6 @@ class MatchedProductPair(BaseModel):
     cheaper_store: Optional[StoreType] = Field(default=None, description="Which store is cheaper, if any")
     price_difference: Decimal = Field(default=Decimal("0.00"), description="Absolute price difference in CZK")
     percentage_savings: Decimal = Field(default=Decimal("0.0"), description="Percentage saved by choosing the cheaper store")
-    match_confidence: float = Field(default=1.0, ge=0.0, le=1.0, description="Product title matching confidence score")
 
 
 class ComparisonResponse(BaseModel):
@@ -32,20 +32,22 @@ class ComparisonResponse(BaseModel):
     voice_summary_cs: str = Field(..., description="Voice-optimized Czech summary")
     primary_pair: Optional[MatchedProductPair] = Field(default=None, description="Top matched pair")
     all_pairs: List[MatchedProductPair] = Field(default_factory=list, description="All compared candidate pairs")
-    rohlik_candidates: List[StoreProduct] = Field(default_factory=list, description="Top Rohlik search results")
-    kosik_candidates: List[StoreProduct] = Field(default_factory=list, description="Top Kosik search results")
-    rohlik_ranked: List[StoreProduct] = Field(default_factory=list, description="Rohlik products ranked by unit price ascending")
-    kosik_ranked: List[StoreProduct] = Field(default_factory=list, description="Kosik products ranked by unit price ascending")
-    category: Optional[str] = Field(default=None, description="Food category classified by Ollama/NLP")
-    labels: List[str] = Field(default_factory=list, description="Descriptive food labels for primary display")
-    source_language: Optional[str] = Field(default=None, description="Detected ISO 639-1 source language code")
+    verified: bool = Field(
+        default=False,
+        description="True when every listed product is known to be the requested type. False means text matches only, "
+        "which may be something else: do not present them as the requested item",
+    )
+    product_type: Optional[str] = Field(default=None, description="Known type the query names")
+    filters: List[str] = Field(default_factory=list, description="Labels every listed product has")
+    facets: List[Facet] = Field(default_factory=list, description="Labels that can be switched on or off")
+    rohlik_ranked: List[FoundProduct] = Field(default_factory=list, description="Rohlik products, best value first")
+    kosik_ranked: List[FoundProduct] = Field(default_factory=list, description="Kosik products, best value first")
+    rohlik_total: int = Field(default=0, description="Rohlik products found, before the list was cut to the limit")
+    kosik_total: int = Field(default=0, description="Kosik products found, before the list was cut to the limit")
+    prices_updated_at: Optional[datetime] = Field(default=None, description="When the older store's prices were fetched")
     translations: Dict[str, str] = Field(
         default_factory=dict,
         description="Language-keyed search terms (e.g. {'en': 'butter', 'cs': 'máslo'})",
-    )
-    labels_by_language: Dict[str, List[str]] = Field(
-        default_factory=dict,
-        description="Language-keyed descriptive labels (e.g. {'en': [...], 'cs': [...]})",
     )
     voice_summaries: Dict[str, str] = Field(
         default_factory=dict,

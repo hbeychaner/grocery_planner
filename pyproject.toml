@@ -31,6 +31,11 @@ dev = [
     "mypy>=1.10.0",
     "types-PyYAML>=6.0.12.20240311",
 ]
+vision = [
+    "ultralytics>=8.3.0",
+    "huggingface-hub>=0.25.0",
+    "pillow>=10.0.0",
+]
 
 [tool.mypy]
 python_version = "3.12"

@@ -5,7 +5,6 @@ from typing import Dict, List, Optional, Tuple
 import httpx
 from pydantic import BaseModel
 
-from app.services.matcher import ProductMatchingService
 from app.services.price_history import PriceHistoryService, PriceSnapshotRecord, TrackedItemRecord
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
@@ -42,13 +41,8 @@ class CsuIngestResult(BaseModel):
 class CsuPriceIngestionService:
     """Ingests official Czech Statistical Office (ČSÚ) monthly average grocery prices."""
 
-    def __init__(
-        self,
-        history: PriceHistoryService,
-        matcher: Optional[ProductMatchingService] = None,
-    ) -> None:
+    def __init__(self, history: PriceHistoryService) -> None:
         self.history = history
-        self.matcher = matcher or ProductMatchingService()
 
     @staticmethod
     def _parse_czech_month(label: str) -> Optional[datetime]:
@@ -88,12 +82,8 @@ class CsuPriceIngestionService:
     def _match_tracked_query(
         self, csu_name: str, tracked_items: List[Tuple[str, Optional[str]]]
     ) -> Optional[str]:
-        """Pair a ČSÚ item name to the closest tracked grocery using canonical mappings + spaCy."""
+        """Pair a ČSÚ item with a tracked grocery. Items missing from the list are left out, not guessed."""
         lower_name = csu_name.strip().lower()
-
-        # Explicit exclusions for non-equivalent items (e.g., infant formula, condensed milk, processed cheese)
-        if any(skip in lower_name for skip in ("kojeneckou", "kondenzované", "dětská výživa", "tavený sýr")):
-            return None
 
         # Canonical ČSÚ item prefix -> tracked_groceries.yaml query
         CANONICAL_CSU_MAP: List[Tuple[str, str]] = [
@@ -109,7 +99,7 @@ class CsuPriceIngestionService:
             ("šunka vepřová", "ham"),
             ("losos filet", "salmon"),
             ("mléko plnotučné", "whole milk"),
-            ("mléko polotučné pasterované", "semi-skimmed milk"),
+            ("mléko polotučné", "semi-skimmed milk"),
             ("smetana sladká trvanlivá", "heavy cream"),
             ("eidamská cihla", "eidam cheese"),
             ("lučina", "cream cheese"),
@@ -151,30 +141,7 @@ class CsuPriceIngestionService:
             if lower_name.startswith(prefix) and target_q in tracked_set:
                 return target_q
 
-        csu_lemmas = self.matcher.get_lemmas(csu_name, "cs")
-        best_query: Optional[str] = None
-        best_score = 0.0
-
-        for query, query_cs in tracked_items:
-            target = query_cs or query
-            t_lemmas = self.matcher.get_lemmas(target, "cs")
-            if not t_lemmas:
-                continue
-
-            # Require strong lemma overlap or high semantic similarity
-            overlap = len(csu_lemmas & t_lemmas)
-            if t_lemmas <= csu_lemmas:
-                score = 0.85 + (0.15 * len(t_lemmas) / max(len(csu_lemmas), 1))
-            elif overlap > 0:
-                score = self.matcher.compute_similarity(target, csu_name)
-            else:
-                continue
-
-            if score > best_score:
-                best_score = score
-                best_query = query
-
-        return best_query if best_score >= 0.55 else None
+        return None
 
     async def ingest_all(self) -> CsuIngestResult:
         """Fetch CEN0101DT01 and CEN0101NT01 from ČSÚ DataStat API and store normalized history."""

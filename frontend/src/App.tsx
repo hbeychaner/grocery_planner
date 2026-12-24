@@ -5,12 +5,13 @@ import { ChatSidebar } from "./components/ChatSidebar";
 import { CompareView } from "./components/CompareView";
 import { DiscountsView } from "./components/DiscountsView";
 import { ManualPricesView } from "./components/ManualPricesView";
+import { ReviewView } from "./components/ReviewView";
 import { LegalPages } from "./components/LegalPages";
 import { TrendsView } from "./components/TrendsView";
 import { WelcomeAuth } from "./components/WelcomeAuth";
 import { LanguageProvider, useLang } from "./i18n";
 
-type AppTab = "compare" | "discounts" | "trends" | "manual";
+type AppTab = "compare" | "discounts" | "trends" | "manual" | "review";
 type LegalRoute = "privacy" | "terms" | null;
 
 export function App() {
@@ -37,6 +38,7 @@ function AppShell() {
     if (window.location.pathname === "/trends") return "trends";
     if (window.location.pathname === "/discounts") return "discounts";
     if (window.location.pathname === "/manual") return "manual";
+    if (window.location.pathname === "/review") return "review";
     return "compare";
   });
 
@@ -57,6 +59,7 @@ function AppShell() {
       if (path === "/trends") setTab("trends");
       else if (path === "/discounts") setTab("discounts");
       else if (path === "/manual") setTab("manual");
+      else if (path === "/review") setTab("review");
       else setTab("compare");
     }
   }
@@ -64,7 +67,7 @@ function AppShell() {
   function switchTab(next: AppTab) {
     setLegalRoute(null);
     setTab(next);
-    const path = next === "trends" ? "/trends" : next === "discounts" ? "/discounts" : next === "manual" ? "/manual" : "/";
+    const path = next === "compare" ? "/" : `/${next}`;
     window.history.pushState({}, "", path);
   }
 
@@ -147,6 +150,17 @@ function AppShell() {
                   {t("Add Prices", "Přidat ceny")}
                 </button>
               )}
+              {auth.user?.role === "admin" && (
+                <button
+                  type="button"
+                  onClick={() => switchTab("review")}
+                  className={`px-3 py-1.5 rounded-md font-medium cursor-pointer ${
+                    tab === "review" ? "bg-indigo-600 text-white" : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {t("Review", "Kontrola")}
+                </button>
+              )}
             </nav>
           </div>
 
@@ -203,6 +217,8 @@ function AppShell() {
             <DiscountsView />
           ) : tab === "manual" && auth.user?.role === "admin" ? (
             <ManualPricesView />
+          ) : tab === "review" && auth.user?.role === "admin" ? (
+            <ReviewView />
           ) : (
             <TrendsView />
           )}

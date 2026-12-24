@@ -6,15 +6,17 @@ from app.clients.rohlik import RohlikStoreClient
 from app.clients.kosik import KosikStoreClient
 from app.clients.kupi import KupiClient
 from app.services.auth import AuthService, AuthUser
-from app.services.bilingual import BilingualQueryService
 from app.services.bls_client import BlsPriceIngestionService
+from app.services.catalog import CatalogService
+from app.services.classification_store import ClassificationService
+from app.services.review import ReviewService
 from app.services.comparator import PriceComparisonService
 from app.services.csu_client import CsuPriceIngestionService
-from app.services.llm import BaseLLMService, create_llm_service
-from app.services.matcher import ProductMatchingService
 from app.services.monitoring import MonitoringService
 from app.services.ollama import OllamaService
 from app.services.price_history import PriceHistoryService
+from app.services.product_search import ProductSearchService
+from app.services.store_prices import StorePriceService
 from app.services.tracker_runner import PriceTrackerRunner
 from app.services.translation_cache import TranslationCacheService
 from app.services.voice_formatter import VoiceResponseFormatter
@@ -26,27 +28,23 @@ _kosik_client = KosikStoreClient()
 _kupi_client = KupiClient()
 _monitoring_service = MonitoringService()
 _translation_cache = TranslationCacheService()
-_bilingual_service = BilingualQueryService(cache_service=_translation_cache)
-_matcher_service = ProductMatchingService()
 _voice_formatter = VoiceResponseFormatter()
 _ollama_service = OllamaService(monitoring=_monitoring_service)
-_comparison_llm: BaseLLMService = (
-    _ollama_service
-    if settings.comparison_llm_provider.strip().lower() == "ollama"
-    else create_llm_service(settings.comparison_llm_provider, monitoring=_monitoring_service)
-)
+_catalog_service = CatalogService()
+_store_price_service = StorePriceService(_catalog_service)
+_product_search = ProductSearchService(_catalog_service)
 _comparator_service = PriceComparisonService(
+    search=_product_search,
+    prices=_store_price_service,
+    translations=_translation_cache,
     rohlik_client=_rohlik_client,
     kosik_client=_kosik_client,
-    bilingual_service=_bilingual_service,
-    matching_service=_matcher_service,
     voice_formatter=_voice_formatter,
-    ollama_service=_comparison_llm,  # type: ignore[arg-type]
 )
 _price_history_service = PriceHistoryService()
 _price_history_service.seed_from_yaml(settings.tracked_groceries_config_path)
 
-# Pre-warm translation cache with all tracked groceries so weekly runs avoid LLM latency
+# Czech names of the tracked groceries, for flyer searches and Czech answers
 if settings.tracked_groceries_config_path.exists():
     import yaml as _yaml
 
@@ -60,15 +58,21 @@ if settings.tracked_groceries_config_path.exists():
     _translation_cache.seed_from_dictionary(_tracked_dict)
 
 _tracker_runner = PriceTrackerRunner(
-    comparator=_comparator_service,
+    search=_product_search,
+    prices=_store_price_service,
     history=_price_history_service,
 )
 _csu_service = CsuPriceIngestionService(
     history=_price_history_service,
-    matcher=_matcher_service,
 )
 _bls_service = BlsPriceIngestionService(history=_price_history_service)
 _auth_service = AuthService()
+_review_service = ReviewService(ClassificationService(_catalog_service))
+
+
+def get_review_service() -> ReviewService:
+    """Dependency provider for ReviewService."""
+    return _review_service
 
 
 def get_auth_service() -> AuthService:
@@ -79,6 +83,16 @@ def get_auth_service() -> AuthService:
 def get_comparison_service() -> PriceComparisonService:
     """Dependency provider for PriceComparisonService."""
     return _comparator_service
+
+
+def get_product_search() -> ProductSearchService:
+    """Dependency provider for ProductSearchService."""
+    return _product_search
+
+
+def get_store_prices() -> StorePriceService:
+    """Dependency provider for StorePriceService."""
+    return _store_price_service
 
 
 def get_ollama_service() -> OllamaService:

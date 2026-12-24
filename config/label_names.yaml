@@ -1,0 +1,165 @@
+# What the filters are called on screen. A label missing here is shown by its own name.
+alcoholic: {en: with alcohol, cs: s alkoholem}
+alcohol_free: {en: alcohol-free, cs: nealkoholické}
+fresh: {cs: čerstvé}
+frozen: {cs: mražené}
+freeze_dried: {en: freeze-dried, cs: mrazem sušené}
+dried: {cs: sušené}
+canned: {cs: v konzervě}
+long_life: {en: long-life, cs: trvanlivé}
+bio: {cs: bio}
+gluten_free: {en: gluten-free, cs: bez lepku}
+lactose_free: {en: lactose-free, cs: bez laktózy}
+sugar_free: {en: sugar-free, cs: bez cukru}
+added_sugar: {cs: přidaný cukr}
+vegan: {cs: veganské}
+plant_based: {en: plant-based, cs: rostlinné}
+mix: {cs: směs}
+flavoured: {cs: ochucené}
+plain: {cs: bez příchutě}
+smoked: {cs: uzené}
+cured: {cs: sušené na vzduchu}
+marinated: {cs: marinované}
+sliced: {cs: plátky}
+grated: {cs: strouhané}
+cubes: {cs: kostky}
+ground: {cs: mleté}
+whole_spice: {en: whole, cs: celé}
+beans: {en: whole beans, cs: zrnková}
+instant: {cs: instantní}
+capsules: {cs: kapsle}
+tablets: {cs: tablety}
+powder: {cs: prášek}
+gel: {cs: gel}
+effervescent: {cs: šumivé}
+gummies: {cs: gumoví bonboni}
+shot: {cs: shot}
+refill: {cs: náhradní náplň}
+decaf: {cs: bez kofeinu}
+can: {cs: plechovka}
+glass_bottle: {cs: sklo}
+plastic_bottle: {cs: PET}
+bag_in_box: {en: bag-in-box, cs: bag-in-box}
+keg: {cs: soudek}
+multipack: {cs: vícebalení}
+gift_pack: {cs: dárkové balení}
+white: {cs: bílé}
+red: {cs: červené}
+rose: {en: rosé, cs: růžové}
+orange_wine: {cs: oranžové}
+yellow: {cs: žluté}
+green: {cs: zelené}
+black: {cs: černé}
+brown: {cs: natural}
+dark: {cs: hořké / tmavé}
+half_dark: {en: half-dark, cs: polotmavé}
+milk: {cs: mléčné}
+with_nuts: {cs: s ořechy}
+butter: {cs: máslové}
+egg: {cs: vaječné}
+lager: {cs: ležák}
+draught_strength: {en: draught strength, cs: výčepní}
+strong: {cs: silné}
+ipa: {en: IPA, cs: IPA}
+ale: {cs: ale}
+unfiltered: {cs: nefiltrované}
+wheat: {cs: pšeničné}
+rye: {cs: žitné}
+spelt: {cs: špaldové}
+sourdough: {cs: kváskové}
+wholegrain: {cs: celozrnné}
+fine: {cs: hladká}
+semi_coarse: {en: semi-coarse, cs: polohrubá}
+coarse: {cs: hrubá}
+bread_flour: {cs: chlebová}
+for_baking: {cs: na pečení}
+for_eating: {cs: k jídlu}
+for_juicing: {cs: na šťávu}
+ready_to_eat: {en: ready to eat, cs: zralé}
+for_men: {cs: pro muže}
+for_women: {cs: pro ženy}
+for_kids: {cs: pro děti}
+for_colours: {cs: na barevné}
+hair_and_body: {en: hair and body, cs: na vlasy i tělo}
+anti_dandruff: {en: anti-dandruff, cs: proti lupům}
+juice_100: {en: 100% juice, cs: 100% džus}
+herbal: {cs: bylinné}
+fruit_tea: {cs: ovocný}
+still: {cs: neperlivá}
+lightly_sparkling: {cs: jemně perlivá}
+sparkling: {cs: perlivá}
+mineral: {cs: minerální}
+barista: {cs: barista}
+greek: {cs: řecký}
+goat: {cs: kozí}
+sheep: {cs: ovčí}
+whole: {cs: plnotučné}
+semi_skimmed: {en: semi-skimmed, cs: polotučné}
+skimmed: {cs: odtučněné}
+a2: {en: A2, cs: A2}
+extra_virgin: {cs: extra panenský}
+olive_oil: {en: in olive oil, cs: v olivovém oleji}
+sunflower_oil: {en: in sunflower oil, cs: ve slunečnicovém oleji}
+own_juice: {en: in own juice, cs: ve vlastní šťávě}
+tomato_sauce: {en: in tomato sauce, cs: v rajčatové omáčce}
+barn: {cs: podestýlková}
+free_range: {en: free-range, cs: z volného chovu}
+cherry: {cs: cherry}
+vine: {en: on the vine, cs: keříková}
+beefsteak: {cs: masitá}
+salad: {cs: salátové}
+stalk: {cs: řapíkatý}
+basmati: {cs: basmati}
+jasmine: {cs: jasmínová}
+parboiled: {cs: parboiled}
+arborio: {cs: arborio}
+sushi: {cs: sushi}
+boil_in_bag: {en: boil-in-bag, cs: varné sáčky}
+cane: {cs: třtinový}
+granulated: {cs: krystal}
+sea: {cs: mořská}
+himalayan: {cs: himálajská}
+iodised: {cs: s jódem}
+spaghetti: {cs: špagety}
+sour: {cs: kyselé}
+hard: {cs: tvrdé}
+salted: {cs: slané}
+thawed: {cs: rozmrazené}
+coconut_cream: {cs: kokosový krém}
+"brand:pilsner_urquell": {en: Pilsner Urquell, cs: Pilsner Urquell}
+"brand:coca_cola": {en: Coca-Cola, cs: Coca-Cola}
+"brand:nutella": {en: Nutella, cs: Nutella}
+"brand:rama": {en: Rama, cs: Rama}
+"brand:flora": {en: Flora, cs: Flora}
+"flavour:strawberry": {cs: jahoda}
+"flavour:raspberry": {cs: malina}
+"flavour:blueberry": {cs: borůvka}
+"flavour:blackberry": {cs: ostružina}
+"flavour:cranberry": {cs: brusinka}
+"flavour:currant": {cs: rybíz}
+"flavour:mulberry": {cs: moruše}
+"flavour:gooseberry": {cs: angrešt}
+"flavour:forest_fruit": {cs: lesní ovoce}
+"flavour:apple": {cs: jablko}
+"flavour:pear": {cs: hruška}
+"flavour:banana": {cs: banán}
+"flavour:peach": {cs: broskev}
+"flavour:apricot": {cs: meruňka}
+"flavour:cherry": {cs: třešeň / višeň}
+"flavour:plum": {cs: švestka}
+"flavour:mango": {cs: mango}
+"flavour:pineapple": {cs: ananas}
+"flavour:kiwi": {cs: kiwi}
+"flavour:dragon_fruit": {cs: dračí ovoce}
+"flavour:passion_fruit": {cs: marakuja}
+"flavour:papaya": {cs: papája}
+"flavour:fig": {cs: fík}
+"flavour:date": {cs: datle}
+"flavour:raisin": {cs: rozinky}
+"flavour:orange": {cs: pomeranč}
+"flavour:mandarin": {cs: mandarinka}
+"flavour:lemon": {cs: citron}
+"flavour:rosehip": {cs: šípek}
+"flavour:chocolate": {cs: čokoláda}
+"flavour:tuna": {cs: tuňák}
+low_protein: {en: low-protein, cs: nízkobílkovinné}

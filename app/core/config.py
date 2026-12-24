@@ -24,6 +24,8 @@ class AppSettings(BaseSettings):
     # Supermarket Credentials (Optional)
     rohlik_username: Optional[str] = Field(default=None, alias="ROHLIK_USERNAME")
     rohlik_password: Optional[str] = Field(default=None, alias="ROHLIK_PASSWORD")
+    # Decides which Rohlík warehouse, and so which products and prices, are used
+    rohlik_delivery_address: str = Field(default="náměstí Míru 820/9, Praha", alias="ROHLIK_DELIVERY_ADDRESS")
     kosik_user_token: Optional[str] = Field(default=None, alias="KOSIK_USER_TOKEN")
 
     # Search & Comparison Configuration
@@ -33,7 +35,6 @@ class AppSettings(BaseSettings):
         default=86400,
         alias="STORE_SEARCH_CACHE_TTL_SECONDS",
     )
-    min_match_similarity_score: float = Field(default=0.55, alias="MIN_MATCH_SIMILARITY_SCORE")
 
     # Local Ollama LLM Configuration (Optional)
     ollama_enabled: bool = Field(default=True, alias="OLLAMA_ENABLED")
@@ -44,13 +45,13 @@ class AppSettings(BaseSettings):
     ollama_max_concurrency: int = Field(default=1, alias="OLLAMA_MAX_CONCURRENCY")
 
     # Gemini & Per-Service LLM Provider Configuration
-    comparison_llm_provider: str = Field(default="ollama", alias="COMPARISON_LLM_PROVIDER")
     agent_llm_provider: str = Field(default="gemini", alias="AGENT_LLM_PROVIDER")
-    embedding_provider: str = Field(default="local", alias="EMBEDDING_PROVIDER")
     gemini_api_key: Optional[str] = Field(default=None, alias="GEMINI_API_KEY")
     gemini_model: str = Field(default="gemini-3.5-flash", alias="GEMINI_MODEL")
-    gemini_embedding_model: str = Field(default="gemini-embedding-001", alias="GEMINI_EMBEDDING_MODEL")
     mcp_server_url: Optional[str] = Field(default=None, alias="MCP_SERVER_URL")
+
+    # Product labelling: where nightly exports of manual labels go (directory or gs://bucket/path)
+    label_backup_destination: Optional[str] = Field(default=None, alias="LABEL_BACKUP_DESTINATION")
 
     # Security & Rate Limiting
     require_auth: bool = Field(default=True, alias="REQUIRE_AUTH")
@@ -81,14 +82,6 @@ class AppSettings(BaseSettings):
     price_history_db_path: Path = Field(
         default=base_dir / "data" / "price_history.db",
         alias="PRICE_HISTORY_DB_PATH",
-    )
-    relevance_dataset_path: Path = Field(
-        default=base_dir / "data" / "relevance_training.jsonl",
-        alias="RELEVANCE_DATASET_PATH",
-    )
-    langfuse_relevance_dataset: str = Field(
-        default="grocery-relevance-classification",
-        alias="LANGFUSE_RELEVANCE_DATASET",
     )
     translation_dataset_path: Path = Field(
         default=base_dir / "data" / "translation_dataset.jsonl",

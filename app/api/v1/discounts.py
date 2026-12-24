@@ -1,15 +1,16 @@
 import asyncio
-from datetime import datetime, timezone
-from decimal import Decimal
-from typing import List, Optional, Tuple
-from fastapi import APIRouter, Depends, Query
+from typing import Dict, List, Optional
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from pydantic import BaseModel, Field
 
-from app.api.deps import get_comparison_service, get_price_history_service
-from app.models.enums import StoreType, UnitType
+from app.api.deps import get_price_history_service, get_product_search, get_store_prices
+from app.models.enums import StoreType
 from app.models.product import ProductSale, StoreProduct
-from app.services.comparator import PriceComparisonService
 from app.services.price_history import PriceHistoryService
+from app.services.product_search import ProductSearchService
+from app.services.product_typing import resolve_query
+from app.services.store_prices import StorePriceService
+from app.services.tracker_runner import MAX_PRICE_AGE
 
 router = APIRouter()
 
@@ -25,12 +26,12 @@ class DiscountedProductItem(BaseModel):
 
 
 class DiscountTrackerResponse(BaseModel):
-    """Response payload for the live Discount Tracker."""
+    """Response payload for the Discount Tracker."""
 
-    scanned_queries: int = Field(..., ge=0)
-    total_discounts: int = Field(..., ge=0)
-    fetched_at: str = Field(..., description="UTC ISO timestamp of scan")
-    cached: bool = Field(default=False, description="Whether results were served from persisted daily scan")
+    known_type: bool = Field(..., description="False when the query names no known product type, so nothing was searched")
+    total_discounts: int = Field(..., ge=0, description="Discounts found, before the list was cut to the limit")
+    fetched_at: Optional[str] = Field(..., description="UTC ISO timestamp of the prices; None if none are stored yet")
+    refreshing: bool = Field(default=False, description="Whether new prices are being fetched now")
     items: List[DiscountedProductItem] = Field(default_factory=list)
 
 
@@ -66,183 +67,54 @@ def _pick_best_sale(
 
 @router.get("", response_model=DiscountTrackerResponse)
 async def get_active_discounts(
-    q: Optional[str] = Query(default=None, description="Optional search query to scan live discounts for"),
+    background: BackgroundTasks,
+    q: Optional[str] = Query(default=None, description="Product type to list discounts for; default is the whole watchlist"),
     store: Optional[StoreType] = Query(default=None, description="Optional store filter ('rohlik' or 'kosik')"),
-    include_expiration: bool = Query(
-        default=True,
-        description="Include near-expiration clearance discounts",
-    ),
-    limit_items: int = Query(
-        default=25,
-        ge=1,
-        le=50,
-        description="Maximum number of watchlist items to scan when no query is given",
-    ),
+    include_expiration: bool = Query(default=True, description="Include near-expiration clearance discounts"),
+    limit: int = Query(default=25, ge=1, le=5000, description="Maximum number of discounts to return, largest first"),
     refresh: bool = Query(
         default=False,
-        description="Force a live scan instead of returning the persisted daily discount snapshot",
+        description="Also fetch new prices in the background if they are over an hour old. This takes a few minutes",
     ),
-    comparator: PriceComparisonService = Depends(get_comparison_service),
+    search: ProductSearchService = Depends(get_product_search),
+    prices: StorePriceService = Depends(get_store_prices),
     history: PriceHistoryService = Depends(get_price_history_service),
 ) -> DiscountTrackerResponse:
-    """Return active discounts from the persisted daily scan or run a live store scan."""
-    if not (q and q.strip()) and not refresh:
-        scanned_at, cached_rows = history.get_latest_discount_snapshots(
-            store=store.value if store else None
-        )
-        if scanned_at is not None and cached_rows:
-            cached_items: List[DiscountedProductItem] = []
-            for r in cached_rows:
-                sales_objs = [ProductSale(**s) for s in r.get("sales", [])]
-                try:
-                    ut = UnitType(r["unit_type"])
-                except ValueError:
-                    ut = UnitType.UNKNOWN
-                prod = StoreProduct(
-                    store=StoreType(r["store"]),
-                    product_id=r["product_id"],
-                    name=r["product_name"],
-                    brand=r.get("brand"),
-                    price=Decimal(str(r["price"])),
-                    original_price=(
-                        Decimal(str(r["original_price"]))
-                        if r.get("original_price") is not None
-                        else None
-                    ),
-                    is_on_sale=True,
-                    discount_percentage=r.get("discount_percentage"),
-                    sale_type=r.get("sale_type"),
-                    sale_ends_at=r.get("sale_ends_at"),
-                    sales=sales_objs,
-                    unit_type=ut,
-                    unit_price=(
-                        Decimal(str(r["unit_price"]))
-                        if r.get("unit_price") is not None
-                        else None
-                    ),
-                    url=r.get("url"),
-                    image_url=r.get("image_url"),
-                )
-                best_sale, filtered_sales = _pick_best_sale(prod, include_expiration=include_expiration)
-                if not best_sale:
-                    continue
-                cached_items.append(
-                    DiscountedProductItem(
-                        query=r["item_query"],
-                        category=r.get("category"),
-                        product=prod,
-                        best_sale=best_sale,
-                        all_sales=filtered_sales,
-                    )
-                )
-            cached_items.sort(
-                key=lambda item: (
-                    -(item.best_sale.discount_percentage or 0 if item.best_sale else 0),
-                    item.best_sale.ends_at or "9999-12-31" if item.best_sale else "9999-12-31",
-                    float(item.product.price),
-                )
-            )
-            return DiscountTrackerResponse(
-                scanned_queries=len({r["item_query"] for r in cached_rows}),
-                total_discounts=len(cached_items),
-                fetched_at=scanned_at.isoformat(),
-                cached=True,
-                items=cached_items,
-            )
+    """Return discounts on products known to be on the watchlist or of the requested type."""
+    refreshing = prices.refreshing
+    if refresh and not refreshing and prices.is_older_than(MAX_PRICE_AGE):
+        background.add_task(prices.refresh, max_age=MAX_PRICE_AGE)
+        refreshing = True
 
-    targets: List[Tuple[str, str, Optional[str]]] = []
-    if q and q.strip():
-        clean_q = q.strip()
-        translation = await comparator.bilingual.translate_query_async(
-            clean_q,
-            ollama_service=comparator.ollama,
-        )
-        targets.append((clean_q, translation.primary_term or clean_q, None))
-    else:
-        tracked = history.list_tracked_items(active_only=True)[:limit_items]
-        for item in tracked:
-            targets.append((item.query, item.query_cs or item.query, item.category))
+    query = (q or "").strip()
+    category: Dict[str, Optional[str]] = {}
+    if not query:
+        category = {item.query: item.category for item in history.list_tracked_items(active_only=True)}
+    found = await asyncio.to_thread(search.on_sale, [query] if query else list(category))
 
-    sem = asyncio.Semaphore(6)
-    per_query_limit = 10 if q else 6
-
-    async def _scan_one(
-        label: str,
-        search_term: str,
-        category: Optional[str],
-    ) -> List[tuple[str, Optional[str], StoreProduct]]:
-        async with sem:
-            tasks = []
-            want_r = store in (None, StoreType.ROHLIK)
-            want_k = store in (None, StoreType.KOSIK)
-            if want_r:
-                tasks.append(
-                    comparator.rohlik.search(search_term, limit=per_query_limit, use_cache=not refresh)
-                )
-            if want_k:
-                tasks.append(
-                    comparator.kosik.search(search_term, limit=per_query_limit, use_cache=not refresh)
-                )
-            results = await asyncio.gather(*tasks, return_exceptions=True)
-
-            raw_products: List[StoreProduct] = []
-            for res in results:
-                if isinstance(res, list):
-                    raw_products.extend(res)
-
-            if q:
-                raw_products = comparator.matcher._filter_relevant_products(
-                    search_term,
-                    raw_products,
-                    label,
-                )
-            return [(label, category, p) for p in raw_products]
-
-    scanned = await asyncio.gather(
-        *[_scan_one(label, term, cat) for label, term, cat in targets]
-    )
-
-    seen_keys: set[tuple[StoreType, str]] = set()
-    discounted_items: List[DiscountedProductItem] = []
-    to_persist: List[Tuple[str, Optional[str], StoreProduct]] = []
-
-    for group in scanned:
-        for label, category, product in group:
-            key = (product.store, product.product_id)
-            if key in seen_keys:
-                continue
-            if product.sales or product.is_on_sale:
-                to_persist.append((label, category, product))
-            best_sale, filtered_sales = _pick_best_sale(product, include_expiration=include_expiration)
-            if not best_sale:
-                continue
-            seen_keys.add(key)
-            discounted_items.append(
+    items: List[DiscountedProductItem] = []
+    for item, product in found:
+        if store is not None and product.store != store:
+            continue
+        best_sale, sales = _pick_best_sale(product, include_expiration=include_expiration)
+        if best_sale:
+            items.append(
                 DiscountedProductItem(
-                    query=label,
-                    category=category,
-                    product=product,
-                    best_sale=best_sale,
-                    all_sales=filtered_sales,
+                    query=item, category=category.get(item), product=product, best_sale=best_sale, all_sales=sales
                 )
             )
-
-    now_dt = datetime.now(timezone.utc)
-    if not (q and q.strip()) and store is None and to_persist:
-        history.save_discount_snapshots(to_persist, scanned_at=now_dt)
-
-    discounted_items.sort(
-        key=lambda item: (
-            -(item.best_sale.discount_percentage or 0 if item.best_sale else 0),
-            item.best_sale.ends_at or "9999-12-31" if item.best_sale else "9999-12-31",
-            float(item.product.price),
+    items.sort(
+        key=lambda i: (
+            -((i.best_sale.discount_percentage or 0) if i.best_sale else 0),
+            (i.best_sale.ends_at if i.best_sale else None) or "9999-12-31",
+            float(i.product.price),
         )
     )
-
+    stamps = prices.fetched_at()
     return DiscountTrackerResponse(
-        scanned_queries=len(targets),
-        total_discounts=len(discounted_items),
-        fetched_at=now_dt.isoformat(),
-        cached=False,
-        items=discounted_items,
+        known_type=not query or resolve_query(query).type is not None,
+        total_discounts=len(items),
+        fetched_at=min(stamps.values()).isoformat() if stamps else None,
+        refreshing=refreshing,
+        items=items[:limit],
     )

@@ -1,0 +1,455 @@
+[
+ {
+  "query": "blueberries",
+  "type": "blueberries",
+  "filters": [],
+  "default_filters": [
+   "fresh"
+  ],
+  "results": [
+   "rohlik:1317247",
+   "rohlik:1407560",
+   "kosik:712666",
+   "rohlik:1368467"
+  ],
+  "mixes": [
+   "rohlik:1474041",
+   "rohlik:1485600"
+  ]
+ },
+ {
+  "query": "borůvky",
+  "type": "blueberries",
+  "filters": [],
+  "default_filters": [
+   "fresh"
+  ],
+  "results": [
+   "rohlik:1317247",
+   "rohlik:1407560",
+   "kosik:712666",
+   "rohlik:1368467"
+  ],
+  "mixes": [
+   "rohlik:1474041",
+   "rohlik:1485600"
+  ]
+ },
+ {
+  "query": "frozen blueberries",
+  "type": "blueberries",
+  "filters": [
+   "frozen"
+  ],
+  "default_filters": [],
+  "results": [
+   "rohlik:1400878",
+   "kosik:609899",
+   "rohlik:1479673",
+   "kosik:408484",
+   "kosik:421419",
+   "rohlik:1485944"
+  ],
+  "mixes": []
+ },
+ {
+  "query": "mražené borůvky",
+  "type": "blueberries",
+  "filters": [
+   "frozen"
+  ],
+  "default_filters": [],
+  "results": [
+   "rohlik:1400878",
+   "kosik:609899",
+   "rohlik:1479673",
+   "kosik:408484",
+   "kosik:421419",
+   "rohlik:1485944"
+  ],
+  "mixes": []
+ },
+ {
+  "query": "freeze-dried blueberries",
+  "type": "blueberries",
+  "filters": [
+   "freeze_dried"
+  ],
+  "default_filters": [],
+  "results": [
+   "rohlik:1463389",
+   "kosik:796720"
+  ],
+  "mixes": [
+   "kosik:796728",
+   "rohlik:1344535",
+   "kosik:380244"
+  ]
+ },
+ {
+  "query": "bio blueberries",
+  "type": "blueberries",
+  "filters": [
+   "bio"
+  ],
+  "default_filters": [
+   "fresh"
+  ],
+  "results": [
+   "rohlik:1368467"
+  ],
+  "mixes": []
+ },
+ {
+  "query": "raspberries",
+  "type": "raspberries",
+  "filters": [],
+  "default_filters": [
+   "fresh"
+  ],
+  "results": [
+   "rohlik:799753",
+   "kosik:712742"
+  ],
+  "mixes": [
+   "rohlik:1474041",
+   "rohlik:1485600"
+  ]
+ },
+ {
+  "query": "frozen strawberries",
+  "type": "strawberries",
+  "filters": [
+   "frozen"
+  ],
+  "default_filters": [],
+  "results": [
+   "rohlik:1419922",
+   "rohlik:1400875"
+  ],
+  "mixes": []
+ },
+ {
+  "query": "blueberry jam",
+  "type": "jam",
+  "filters": [
+   "flavour:blueberry"
+  ],
+  "default_filters": [],
+  "results": [
+   "rohlik:1421654",
+   "rohlik:1456385",
+   "rohlik:1331879",
+   "kosik:259974",
+   "kosik:711532",
+   "rohlik:1360363",
+   "kosik:431975"
+  ],
+  "mixes": [
+   "rohlik:1343779",
+   "kosik:711876"
+  ]
+ },
+ {
+  "query": "blueberry jelly",
+  "type": "jam",
+  "filters": [
+   "flavour:blueberry"
+  ],
+  "default_filters": [],
+  "results": [
+   "rohlik:1421654",
+   "rohlik:1456385",
+   "rohlik:1331879",
+   "kosik:259974",
+   "kosik:711532",
+   "rohlik:1360363",
+   "kosik:431975"
+  ],
+  "mixes": [
+   "rohlik:1343779",
+   "kosik:711876"
+  ]
+ },
+ {
+  "query": "borůvkový džem",
+  "type": "jam",
+  "filters": [
+   "flavour:blueberry"
+  ],
+  "default_filters": [],
+  "results": [
+   "rohlik:1421654",
+   "rohlik:1456385",
+   "rohlik:1331879",
+   "kosik:259974",
+   "kosik:711532",
+   "rohlik:1360363",
+   "kosik:431975"
+  ],
+  "mixes": [
+   "rohlik:1343779",
+   "kosik:711876"
+  ]
+ },
+ {
+  "query": "blueberry yogurt",
+  "type": "yoghurt",
+  "filters": [
+   "flavour:blueberry"
+  ],
+  "default_filters": [],
+  "results": [
+   "rohlik:1297331",
+   "rohlik:1335261",
+   "kosik:12787",
+   "rohlik:1306557",
+   "rohlik:1478748",
+   "rohlik:1343541"
+  ],
+  "mixes": []
+ },
+ {
+  "query": "milk",
+  "type": "milk",
+  "filters": [],
+  "default_filters": [],
+  "results": [
+   "rohlik:1406260",
+   "rohlik:1456220",
+   "rohlik:1319891",
+   "kosik:15247",
+   "rohlik:712705",
+   "rohlik:1406203",
+   "kosik:250184",
+   "rohlik:1443104",
+   "rohlik:712707",
+   "rohlik:1441840",
+   "rohlik:1481945",
+   "rohlik:1441838",
+   "rohlik:1481946",
+   "rohlik:1300317",
+   "rohlik:1481947",
+   "rohlik:1461047",
+   "rohlik:1422152",
+   "rohlik:1323761",
+   "rohlik:1438650",
+   "rohlik:1376373",
+   "kosik:127527",
+   "rohlik:1319937"
+  ],
+  "mixes": [],
+  "groups": {
+   "fresh": [
+    "rohlik:1406260",
+    "rohlik:1456220",
+    "rohlik:1319891",
+    "kosik:15247",
+    "rohlik:712705",
+    "rohlik:1406203",
+    "kosik:250184",
+    "rohlik:1443104",
+    "rohlik:712707",
+    "rohlik:1438650",
+    "rohlik:1376373",
+    "kosik:127527"
+   ],
+   "long_life": [
+    "rohlik:1441840",
+    "rohlik:1481945",
+    "rohlik:1441838",
+    "rohlik:1481946",
+    "rohlik:1300317",
+    "rohlik:1481947",
+    "rohlik:1461047",
+    "rohlik:1422152",
+    "rohlik:1323761",
+    "rohlik:1319937"
+   ]
+  }
+ },
+ {
+  "query": "lactose free milk",
+  "type": "milk",
+  "filters": [
+   "lactose_free"
+  ],
+  "default_filters": [],
+  "results": [
+   "rohlik:1300317",
+   "rohlik:1481947",
+   "rohlik:1461047",
+   "rohlik:1422152",
+   "rohlik:1323761",
+   "rohlik:1438650"
+  ],
+  "mixes": [],
+  "groups": {
+   "fresh": [
+    "rohlik:1438650"
+   ],
+   "long_life": [
+    "rohlik:1300317",
+    "rohlik:1481947",
+    "rohlik:1461047",
+    "rohlik:1422152",
+    "rohlik:1323761"
+   ]
+  }
+ },
+ {
+  "query": "semi-skimmed milk",
+  "type": "milk",
+  "filters": [
+   "semi_skimmed"
+  ],
+  "default_filters": [],
+  "results": [
+   "rohlik:712705",
+   "rohlik:1406203",
+   "kosik:250184",
+   "rohlik:1441840",
+   "rohlik:1481945",
+   "rohlik:1300317",
+   "rohlik:1481947",
+   "rohlik:1461047"
+  ],
+  "mixes": [],
+  "groups": {
+   "fresh": [
+    "rohlik:712705",
+    "rohlik:1406203",
+    "kosik:250184"
+   ],
+   "long_life": [
+    "rohlik:1441840",
+    "rohlik:1481945",
+    "rohlik:1300317",
+    "rohlik:1481947",
+    "rohlik:1461047"
+   ]
+  }
+ },
+ {
+  "query": "oat milk",
+  "type": "oat_drink",
+  "filters": [],
+  "default_filters": [],
+  "results": [
+   "rohlik:1379277",
+   "kosik:648120",
+   "rohlik:1404355",
+   "kosik:648150",
+   "rohlik:1435405",
+   "kosik:648140",
+   "rohlik:1471862",
+   "kosik:648130"
+  ],
+  "mixes": []
+ },
+ {
+  "query": "tuna",
+  "type": "tuna",
+  "filters": [],
+  "default_filters": [
+   "canned"
+  ],
+  "results": [
+   "rohlik:1443719",
+   "rohlik:762689",
+   "kosik:5397",
+   "kosik:35547",
+   "rohlik:1443705",
+   "rohlik:725653",
+   "rohlik:1443722",
+   "kosik:179595",
+   "rohlik:1305641",
+   "kosik:179605"
+  ],
+  "mixes": []
+ },
+ {
+  "query": "fresh tuna",
+  "type": "tuna",
+  "filters": [
+   "fresh"
+  ],
+  "default_filters": [],
+  "results": [
+   "rohlik:1354047",
+   "kosik:133337",
+   "kosik:714138"
+  ],
+  "mixes": []
+ },
+ {
+  "query": "tuna in olive oil",
+  "type": "tuna",
+  "filters": [
+   "olive_oil"
+  ],
+  "default_filters": [
+   "canned"
+  ],
+  "results": [
+   "rohlik:1443705",
+   "rohlik:725653"
+  ],
+  "mixes": []
+ },
+ {
+  "query": "shampoo",
+  "type": "shampoo",
+  "filters": [],
+  "default_filters": [],
+  "results": [
+   "rohlik:1442047",
+   "rohlik:1417632",
+   "kosik:337314",
+   "rohlik:1376225",
+   "rohlik:1448098",
+   "kosik:124117",
+   "kosik:304464",
+   "rohlik:1298363",
+   "rohlik:1299615",
+   "rohlik:1361149",
+   "kosik:197215"
+  ],
+  "mixes": ["kosik:662648"]
+ },
+ {
+  "query": "anti-dandruff shampoo",
+  "type": "shampoo",
+  "filters": [
+   "anti_dandruff"
+  ],
+  "default_filters": [],
+  "results": [
+   "rohlik:1376225",
+   "rohlik:1448098",
+   "kosik:124117",
+   "kosik:304464"
+  ],
+  "mixes": []
+ },
+ {
+  "query": "dry shampoo",
+  "type": "dry_shampoo",
+  "filters": [],
+  "default_filters": [],
+  "results": [
+   "rohlik:1410886",
+   "rohlik:1410887",
+   "rohlik:1472055"
+  ],
+  "mixes": []
+ },
+ {
+  "query": "blueberry pancakes",
+  "type": null,
+  "filters": [],
+  "default_filters": [],
+  "results": [],
+  "mixes": []
+ }
+]

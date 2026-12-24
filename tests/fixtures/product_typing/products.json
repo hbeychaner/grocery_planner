@@ -1,0 +1,2895 @@
+[
+ {
+  "store": "rohlik",
+  "id": "1317247",
+  "name": "Borůvky, balení",
+  "brand": null,
+  "category": [
+   "Ovoce a zelenina",
+   "Ovoce",
+   "Jahody a lesní plody"
+  ],
+  "ingredients": "Borůvky",
+  "flags": [],
+  "amount": "125 g",
+  "expected": {
+   "type": "blueberries",
+   "labels": [
+    "fresh"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1407560",
+  "name": "Borůvky kanadské XXL balení, bedýnka",
+  "brand": null,
+  "category": [
+   "Ovoce a zelenina",
+   "Ovoce",
+   "Jahody a lesní plody"
+  ],
+  "ingredients": null,
+  "flags": [],
+  "amount": "1 kg",
+  "expected": {
+   "type": "blueberries",
+   "labels": [
+    "fresh"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "712666",
+  "name": "Borůvky kanadské, vanička",
+  "brand": null,
+  "category": [
+   "Ovoce a zelenina",
+   "Ovoce",
+   "Jahody a bobuloviny"
+  ],
+  "ingredients": null,
+  "flags": [],
+  "amount": "125.0",
+  "expected": {
+   "type": "blueberries",
+   "labels": [
+    "fresh"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1368467",
+  "name": "BIO borůvky, vanička",
+  "brand": null,
+  "category": [
+   "Ovoce a zelenina",
+   "Ovoce",
+   "Jahody a lesní plody"
+  ],
+  "ingredients": null,
+  "flags": [
+   "bio"
+  ],
+  "amount": "125 g",
+  "expected": {
+   "type": "blueberries",
+   "labels": [
+    "fresh",
+    "bio"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1400878",
+  "name": "Alnatura BIO Borůvky",
+  "brand": "Alnatura",
+  "category": [
+   "Mražené",
+   "Ovoce a zelenina",
+   "Ovoce",
+   "Jednodruhové"
+  ],
+  "ingredients": "Borůvky z ekologického zemědělství",
+  "flags": [
+   "bio"
+  ],
+  "amount": "300 g",
+  "expected": {
+   "type": "blueberries",
+   "labels": [
+    "frozen",
+    "bio"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "609899",
+  "name": "ALNATURA BIO Borůvky neslazené",
+  "brand": "ALNATURA",
+  "category": [
+   "Mražené",
+   "Ovoce a smoothie směsi",
+   "Jednodruhové ovoce"
+  ],
+  "ingredients": "Borůvky z ekologického zemědělství.",
+  "flags": [
+   "bio",
+   "frozen"
+  ],
+  "amount": "300.0",
+  "expected": {
+   "type": "blueberries",
+   "labels": [
+    "frozen",
+    "bio"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1479673",
+  "name": "Agro Jesenice Borůvky kanadské lesní",
+  "brand": "Agro Jesenice",
+  "category": [
+   "Mražené",
+   "Ovoce a zelenina",
+   "Ovoce",
+   "Jednodruhové"
+  ],
+  "ingredients": "borůvky kanadské lesní:",
+  "flags": [],
+  "amount": "200 g",
+  "expected": {
+   "type": "blueberries",
+   "labels": [
+    "frozen"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "408484",
+  "name": "Borůvky divoké",
+  "brand": null,
+  "category": [
+   "Mražené",
+   "Ovoce a smoothie směsi",
+   "Jednodruhové ovoce"
+  ],
+  "ingredients": "Borůvky divoké",
+  "flags": [
+   "frozen"
+  ],
+  "amount": "2.5",
+  "expected": {
+   "type": "blueberries",
+   "labels": [
+    "frozen"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "421419",
+  "name": "Metro Chef Borůvky",
+  "brand": "Metro Chef",
+  "category": [
+   "Mražené",
+   "Ovoce a smoothie směsi",
+   "Jednodruhové ovoce"
+  ],
+  "ingredients": "Borůvky",
+  "flags": [
+   "frozen"
+  ],
+  "amount": "1.0",
+  "expected": {
+   "type": "blueberries",
+   "labels": [
+    "frozen"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1485944",
+  "name": "Zorio Borůvky",
+  "brand": "Zorio",
+  "category": [
+   "Mražené",
+   "Ovoce a zelenina",
+   "Ovoce",
+   "Jednodruhové"
+  ],
+  "ingredients": "borůvky",
+  "flags": [],
+  "amount": "300 g",
+  "expected": {
+   "type": "blueberries",
+   "labels": [
+    "frozen"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1463389",
+  "name": "Šufan Borůvky lesní lyofilizované",
+  "brand": "Šufan",
+  "category": [
+   "Trvanlivé",
+   "Slané, snacky a ořechy",
+   "Ořechy, semínka a sušené ovoce",
+   "Sušené ovoce",
+   "Sušené mrazem"
+  ],
+  "ingredients": "Lesní borůvky lyofilizované 100 %.",
+  "flags": [],
+  "amount": "50 g",
+  "expected": {
+   "type": "blueberries",
+   "labels": [
+    "freeze_dried"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "796720",
+  "name": "BONITAS Borůvky celé ",
+  "brand": "BONITAS",
+  "category": [
+   "Trvanlivé",
+   "Ořechy, semínka a sušené ovoce",
+   "Sušené ovoce",
+   "Lyofilizované ovoce"
+  ],
+  "ingredients": "100% borůvky sušené mrazem celé.",
+  "flags": [],
+  "amount": "30.0",
+  "expected": {
+   "type": "blueberries",
+   "labels": [
+    "freeze_dried"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "799753",
+  "name": "Maliny čerstvé, vanička",
+  "brand": "EAT ME",
+  "category": [
+   "Ovoce a zelenina",
+   "Ovoce",
+   "Jahody a lesní plody"
+  ],
+  "ingredients": "Maliny",
+  "flags": [],
+  "amount": "125 g",
+  "expected": {
+   "type": "raspberries",
+   "labels": [
+    "fresh"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "712742",
+  "name": "Maliny, vanička",
+  "brand": null,
+  "category": [
+   "Ovoce a zelenina",
+   "Ovoce",
+   "Jahody a bobuloviny"
+  ],
+  "ingredients": null,
+  "flags": [],
+  "amount": "125.0",
+  "expected": {
+   "type": "raspberries",
+   "labels": [
+    "fresh"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1400881",
+  "name": "Alnatura BIO Maliny",
+  "brand": "Alnatura",
+  "category": [
+   "Mražené",
+   "Ovoce a zelenina",
+   "Ovoce",
+   "Jednodruhové"
+  ],
+  "ingredients": null,
+  "flags": [
+   "bio"
+  ],
+  "amount": "300 g",
+  "expected": {
+   "type": "raspberries",
+   "labels": [
+    "frozen",
+    "bio"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1419924",
+  "name": "Agro Jesenice Maliny",
+  "brand": "Agro Jesenice",
+  "category": [
+   "Mražené",
+   "Ovoce a zelenina",
+   "Ovoce",
+   "Jednodruhové"
+  ],
+  "ingredients": "Maliny",
+  "flags": [],
+  "amount": "200 g",
+  "expected": {
+   "type": "raspberries",
+   "labels": [
+    "frozen"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "376664",
+  "name": "Fine Life Maliny mražené",
+  "brand": "Fine Life",
+  "category": [
+   "Mražené",
+   "Ovoce a smoothie směsi",
+   "Jednodruhové ovoce"
+  ],
+  "ingredients": "Jednosložková potravina. Maliny.",
+  "flags": [
+   "frozen"
+  ],
+  "amount": "300.0",
+  "expected": {
+   "type": "raspberries",
+   "labels": [
+    "frozen"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "420229",
+  "name": "Metro Chef Maliny 18-22mm",
+  "brand": "Metro Chef",
+  "category": [
+   "Mražené",
+   "Ovoce a smoothie směsi",
+   "Jednodruhové ovoce"
+  ],
+  "ingredients": "maliny",
+  "flags": [
+   "frozen"
+  ],
+  "amount": "1.0",
+  "expected": {
+   "type": "raspberries",
+   "labels": [
+    "frozen"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1478836",
+  "name": "Yutto Maliny sušené mrazem",
+  "brand": "Yutto",
+  "category": [
+   "Trvanlivé",
+   "Slané, snacky a ořechy",
+   "Ořechy, semínka a sušené ovoce",
+   "Sušené ovoce",
+   "Sušené mrazem"
+  ],
+  "ingredients": "Maliny celé. Výrobek může obsahovat stopy obilovin obsahující lepek, arašídů, sóju, mléka, skořápkových plodů a sezamu.",
+  "flags": [],
+  "amount": "30 g",
+  "expected": {
+   "type": "raspberries",
+   "labels": [
+    "freeze_dried"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "768210",
+  "name": "BONITAS Maliny lyofilizované",
+  "brand": "BONITAS",
+  "category": [
+   "Trvanlivé",
+   "Ořechy, semínka a sušené ovoce",
+   "Sušené ovoce",
+   "Lyofilizované ovoce"
+  ],
+  "ingredients": "Maliny celé lyofilizované 100%.",
+  "flags": [],
+  "amount": "30.0",
+  "expected": {
+   "type": "raspberries",
+   "labels": [
+    "freeze_dried"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "731468",
+  "name": "Jahody, vanička",
+  "brand": null,
+  "category": [
+   "Ovoce a zelenina",
+   "Ovoce",
+   "Jahody a bobuloviny"
+  ],
+  "ingredients": null,
+  "flags": [],
+  "amount": "500.0",
+  "expected": {
+   "type": "strawberries",
+   "labels": [
+    "fresh"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1419922",
+  "name": "Agro Jesenice Jahody",
+  "brand": "Agro Jesenice",
+  "category": [
+   "Mražené",
+   "Ovoce a zelenina",
+   "Ovoce",
+   "Jednodruhové"
+  ],
+  "ingredients": "Jahody",
+  "flags": [],
+  "amount": "350 g",
+  "expected": {
+   "type": "strawberries",
+   "labels": [
+    "frozen"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1400875",
+  "name": "Alnatura BIO Jahody",
+  "brand": "Alnatura",
+  "category": [
+   "Mražené",
+   "Ovoce a zelenina",
+   "Ovoce",
+   "Jednodruhové"
+  ],
+  "ingredients": "Jahody z ekologického zemědělství",
+  "flags": [
+   "bio"
+  ],
+  "amount": "300 g",
+  "expected": {
+   "type": "strawberries",
+   "labels": [
+    "frozen",
+    "bio"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1466843",
+  "name": "Yutto Jahody sušené mrazem",
+  "brand": "Yutto",
+  "category": [
+   "Trvanlivé",
+   "Slané, snacky a ořechy",
+   "Ořechy, semínka a sušené ovoce",
+   "Sušené ovoce",
+   "Sušené mrazem"
+  ],
+  "ingredients": "Jahody – mrazem sušené plátky.",
+  "flags": [],
+  "amount": "30 g",
+  "expected": {
+   "type": "strawberries",
+   "labels": [
+    "freeze_dried"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1474041",
+  "name": "Kunratická stodola - duopack (maliny a borůvky), vanička",
+  "brand": "Kunratická stodola",
+  "category": [
+   "Ovoce a zelenina",
+   "Ovoce",
+   "Jahody a lesní plody"
+  ],
+  "ingredients": null,
+  "flags": [],
+  "amount": "250 g",
+  "expected": {
+   "type": "fruit_mix",
+   "labels": [
+    "fresh",
+    "mix",
+    "contains:raspberries",
+    "contains:blueberries"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1485600",
+  "name": "Duopack maliny a borůvky",
+  "brand": null,
+  "category": [
+   "Ovoce a zelenina",
+   "Ovoce",
+   "Jahody a lesní plody"
+  ],
+  "ingredients": null,
+  "flags": [],
+  "amount": "300 g",
+  "expected": {
+   "type": "fruit_mix",
+   "labels": [
+    "fresh",
+    "mix",
+    "contains:raspberries",
+    "contains:blueberries"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1400872",
+  "name": "Alnatura BIO Směs lesního ovoce",
+  "brand": "Alnatura",
+  "category": [
+   "Mražené",
+   "Ovoce a zelenina",
+   "Ovoce",
+   "Směsi"
+  ],
+  "ingredients": "Směs lesního ovoce z ekologického zemědělství v různém poměru",
+  "flags": [
+   "bio"
+  ],
+  "amount": "300 g",
+  "expected": {
+   "type": "fruit_mix",
+   "labels": [
+    "frozen",
+    "bio",
+    "mix"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "796728",
+  "name": "BONITAS Lyo Mix jahody, borůvky, broskve, višně",
+  "brand": "BONITAS",
+  "category": [
+   "Trvanlivé",
+   "Ořechy, semínka a sušené ovoce",
+   "Sušené ovoce",
+   "Lyofilizované ovoce"
+  ],
+  "ingredients": "50% lyo jahod, 25% lyo borůvek, 15% lyo broskví a 10% lyo višní.",
+  "flags": [],
+  "amount": "30.0",
+  "expected": {
+   "type": "fruit_mix",
+   "labels": [
+    "freeze_dried",
+    "mix",
+    "contains:strawberries",
+    "contains:blueberries",
+    "contains:peaches",
+    "contains:cherries"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1344535",
+  "name": "VitaCup Mix jahoda, banán a borůvka mrazem sušené",
+  "brand": "VitaCup",
+  "category": [
+   "Trvanlivé",
+   "Slané, snacky a ořechy",
+   "Ořechy, semínka a sušené ovoce",
+   "Sušené ovoce"
+  ],
+  "ingredients": "Jahoda, Banán, Borůvka",
+  "flags": [],
+  "amount": "35 g",
+  "expected": {
+   "type": "fruit_mix",
+   "labels": [
+    "freeze_dried",
+    "mix",
+    "contains:strawberries",
+    "contains:bananas",
+    "contains:blueberries"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "380244",
+  "name": "Natu Lyo mix borůvka & jahoda",
+  "brand": "Natu",
+  "category": [
+   "Trvanlivé",
+   "Ořechy, semínka a sušené ovoce",
+   "Směsi",
+   "Ovocné směsi"
+  ],
+  "ingredients": "lyofilizovaný banán, lyofilizované maliny, 23% lyofilizované borůvky, 23% lyofilizované jahody",
+  "flags": [
+   "raw",
+   "nonPalmOil"
+  ],
+  "amount": "35.0",
+  "expected": {
+   "type": "fruit_mix",
+   "labels": [
+    "freeze_dried",
+    "mix",
+    "contains:bananas",
+    "contains:raspberries",
+    "contains:blueberries",
+    "contains:strawberries"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1421654",
+  "name": "Marmelády s příběhem Borůvkový džem bez cukru výběrový",
+  "brand": "Marmelády s příběhem",
+  "category": [
+   "Trvanlivé",
+   "Džemy, medy, oříškové krémy, sladké pomazánky a sirupy",
+   "Džemy a marmelády",
+   "Borůvka"
+  ],
+  "ingredients": "Borůvky, Pektiny, Citronová šťáva",
+  "flags": [
+   "local-brand"
+  ],
+  "amount": "185 g",
+  "expected": {
+   "type": "jam",
+   "labels": [
+    "flavour:blueberry"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1456385",
+  "name": "Bonne Maman džem borůvkový",
+  "brand": "Bonne Maman",
+  "category": [
+   "Trvanlivé",
+   "Džemy, medy, oříškové krémy, sladké pomazánky a sirupy",
+   "Džemy a marmelády",
+   "Borůvka"
+  ],
+  "ingredients": "Divoké borůvky, Cukr, Hnědý třtinový cukr, Koncentrovaná citronová šťáva, Želírující látka, Vyrobeno z 50 g ovoce na 100 g hotového výrobku",
+  "flags": [],
+  "amount": "370 g",
+  "expected": {
+   "type": "jam",
+   "labels": [
+    "flavour:blueberry"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1331879",
+  "name": "Schwartau Extra borůvkový",
+  "brand": "Schwartau",
+  "category": [
+   "Trvanlivé",
+   "Džemy, medy, oříškové krémy, sladké pomazánky a sirupy",
+   "Džemy a marmelády",
+   "Borůvka"
+  ],
+  "ingredients": "borůvky 45 %, cukr, koncentrát citronové šťávy, želírující látka: pektin. Obsahuje kousky ovoce. Vhodné pro vegany. Alergeny: neobsahuje Energetická hodnota kcal 226/ kJ 959 Tuky g 0,3 z toho nasycené g 0 Sacharidy g 53,7 z toho cukry g 53,3 Bílkoviny g 0,3 Sůl g 0,01 E440(Pektiny), E440(i)(Pektin)",
+  "flags": [],
+  "amount": "340 g",
+  "expected": {
+   "type": "jam",
+   "labels": [
+    "flavour:blueberry"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "259974",
+  "name": "Darbo Džem tyrolský borůvkový",
+  "brand": "Darbo",
+  "category": [
+   "Trvanlivé",
+   "Džemy, medy a pomazánky",
+   "Džemy, marmelády a pomazánky",
+   "Borůvkové"
+  ],
+  "ingredients": "Borůvky, cukr, koncentrovaná citrónová šťáva, želírující látka: pektiny.",
+  "flags": [],
+  "amount": "450.0",
+  "expected": {
+   "type": "jam",
+   "labels": [
+    "flavour:blueberry"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "711532",
+  "name": "Paquito Borůvkový džem",
+  "brand": "Paquito",
+  "category": [
+   "Trvanlivé",
+   "Džemy, medy a pomazánky",
+   "Džemy, marmelády a pomazánky",
+   "Borůvkové"
+  ],
+  "ingredients": "Borůvky, cukr, hnědý třtinový cukr, želírující činidlo: pektiny, regulátor kyselosti: kyselina citronová. Na 100g hotového výrobku bylo použito 50 g ovoce.",
+  "flags": [],
+  "amount": "370.0",
+  "expected": {
+   "type": "jam",
+   "labels": [
+    "flavour:blueberry"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1360363",
+  "name": "Šafránka BIO Borůvky extra džem výběrový speciální",
+  "brand": "Šafránka",
+  "category": [
+   "Trvanlivé",
+   "Džemy, medy, oříškové krémy, sladké pomazánky a sirupy",
+   "Džemy a marmelády",
+   "Borůvka"
+  ],
+  "ingredients": "BIO borůvky lesní, Cukr, Citronová šťáva, Pektin",
+  "flags": [
+   "local-brand",
+   "bio"
+  ],
+  "amount": "300 g",
+  "expected": {
+   "type": "jam",
+   "labels": [
+    "flavour:blueberry",
+    "bio"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "431975",
+  "name": "Paquito BIO džem borůvkový 55%",
+  "brand": "Paquito",
+  "category": [
+   "Trvanlivé",
+   "Džemy, medy a pomazánky",
+   "Džemy, marmelády a pomazánky",
+   "Borůvkové"
+  ],
+  "ingredients": "Borůvky* 55%, třtinový cukr*, regulátor kyselosti: kyselina citronová*, želírující látky: pektin*. *BIO.",
+  "flags": [
+   "bio"
+  ],
+  "amount": "360.0",
+  "expected": {
+   "type": "jam",
+   "labels": [
+    "flavour:blueberry",
+    "bio"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1343779",
+  "name": "Hamé Ovocná pomazánka se sníženým obsahem cukru BORŮVKA & JABLKO",
+  "brand": "Hame",
+  "category": [
+   "Trvanlivé",
+   "Džemy, medy, oříškové krémy, sladké pomazánky a sirupy",
+   "Džemy a marmelády",
+   "Borůvka"
+  ],
+  "ingredients": "Cukr, Voda, Jablka, Borůvky, Želírující látka, Regulátory kyselosti, Stabilizátor, Vyrobeno ze 35 g ovoce na 100 g výrobku, Ve 100 g výrobku je obsaženo 39 g přírodních sladidel",
+  "flags": [],
+  "amount": "230 g",
+  "expected": {
+   "type": "jam",
+   "labels": [
+    "flavour:blueberry",
+    "flavour:apple",
+    "mix"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "711876",
+  "name": "ARO Džem jablečno-borůvkový",
+  "brand": "ARO",
+  "category": [
+   "Trvanlivé",
+   "Džemy, medy a pomazánky",
+   "Džemy, marmelády a pomazánky",
+   "Borůvkové"
+  ],
+  "ingredients": "Cukr, jablka (20 % hm.) (obsahují OXID SIŘIČITÝ), borůvky (15 % hm.), pitná voda, regulátor kyselosti: kyselina citrónová, želírující látka: pektin, aroma. Ve 100 g výrobku je obsaženo 60 g přírodních sladidel. Výrobek obsahuje zbytkový konzervant (OXID SIŘIČITÝ) ze suroviny.",
+  "flags": [],
+  "amount": "260.0",
+  "expected": {
+   "type": "jam",
+   "labels": [
+    "flavour:blueberry",
+    "flavour:apple",
+    "mix"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1311477",
+  "name": "Darbo Džem jahodový",
+  "brand": "Darbo",
+  "category": [
+   "Trvanlivé",
+   "Džemy, medy, oříškové krémy, sladké pomazánky a sirupy",
+   "Džemy a marmelády",
+   "Jahoda"
+  ],
+  "ingredients": "Jahody, Cukr, Citrónová šťáva koncentrovaná, Želírující látka, Vyrobeno z 50g ovoce na 100g konečného výrobku, Celkový obsah přírodních sladidel 57g ve 100g výrobku",
+  "flags": [],
+  "amount": "450 g",
+  "expected": {
+   "type": "jam",
+   "labels": [
+    "flavour:strawberry"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1361401",
+  "name": "Bonne Maman džem jahodový",
+  "brand": "Bonne Maman",
+  "category": [
+   "Trvanlivé",
+   "Džemy, medy, oříškové krémy, sladké pomazánky a sirupy",
+   "Džemy a marmelády",
+   "Jahoda"
+  ],
+  "ingredients": "Jahody, Cukr, Hnědý třtinový cukr, Koncentrovaná citronová šťáva, Želírující látka, Vyrobeno z 50 g ovoce na 100 g, Vyrobeno z 50 g ovoce na 100 g hotového výrobku",
+  "flags": [],
+  "amount": "370 g",
+  "expected": {
+   "type": "jam",
+   "labels": [
+    "flavour:strawberry"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1461970",
+  "name": "Darbo Džem malinový",
+  "brand": "Darbo",
+  "category": [
+   "Trvanlivé",
+   "Džemy, medy, oříškové krémy, sladké pomazánky a sirupy",
+   "Džemy a marmelády",
+   "Malina"
+  ],
+  "ingredients": "Maliny, Cukr, Koncentrovaná citronová šťáva, Želírující látka",
+  "flags": [],
+  "amount": "450 g",
+  "expected": {
+   "type": "jam",
+   "labels": [
+    "flavour:raspberry"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1476646",
+  "name": "Lázničkovo Borůvkový kompot",
+  "brand": "Lázničkovo",
+  "category": [
+   "Trvanlivé",
+   "Konzervy, hotovky a instantní pokrmy",
+   "Konzervované ovoce"
+  ],
+  "ingredients": "Ovoce zpracované ve sladkém nálevu. Složení: borůvky 55.5%, nálev (pitná voda 66.2%, cukr 33.1%, regulátor kyselosti: kyselina citronová 0.7%) 44.5%.",
+  "flags": [],
+  "amount": "150 g",
+  "expected": {
+   "type": "compote",
+   "labels": [
+    "flavour:blueberry"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1297331",
+  "name": "Hollandia Selský jogurt borůvka",
+  "brand": "Hollandia",
+  "category": [
+   "Mléčné a chlazené",
+   "Jogurty a mléčné dezerty",
+   "Ochucené",
+   "Středně tučné"
+  ],
+  "ingredients": "Mléko, Ovocná složka, Mléčná bílkovina, Jogurtová kultura, Jogurtová kultura Bifidobacterium BB12, Lactobacillus acidophilues LA 5",
+  "flags": [],
+  "amount": "200 g",
+  "expected": {
+   "type": "yoghurt",
+   "labels": [
+    "flavour:blueberry"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1335261",
+  "name": "Agrola Jogurt borůvka",
+  "brand": "Agrola",
+  "category": [
+   "Mléčné a chlazené",
+   "Jogurty a mléčné dezerty",
+   "Ochucené",
+   "Středně tučné"
+  ],
+  "ingredients": "Nehomogenizované plnotučné mléko, Sušené mléko, Mléčné kultury, Ovocná složka, Vápník Ca²⁺ (mg)",
+  "flags": [],
+  "amount": "200 g",
+  "expected": {
+   "type": "yoghurt",
+   "labels": [
+    "flavour:blueberry"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "12787",
+  "name": "Madeta Jihočeský jogurt tradiční borůvka",
+  "brand": "Madeta",
+  "category": [
+   "Mléčné a chlazené",
+   "Jogurty a mléčné dezerty",
+   "Ochucené jogurty"
+  ],
+  "ingredients": "MLÉKO, 15 % ovocné složky (borůvka, cukr, aroma) SUŠENÉ MLÉKO, JOGURTOVÁ KULTURA",
+  "flags": [],
+  "amount": "200.0",
+  "expected": {
+   "type": "yoghurt",
+   "labels": [
+    "flavour:blueberry"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1306557",
+  "name": "Milko Řecký jogurt 0 % borůvka",
+  "brand": "Milko",
+  "category": [
+   "Mléčné a chlazené",
+   "Jogurty a mléčné dezerty",
+   "Řecké, řeckého typu a skyry",
+   "Řecké a řeckého typu"
+  ],
+  "ingredients": "Jogurt odtučněný, Ochucovací složka",
+  "flags": [],
+  "amount": "140 g",
+  "expected": {
+   "type": "yoghurt",
+   "labels": [
+    "flavour:blueberry",
+    "greek"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1478748",
+  "name": "Miil Krémový jogurt borůvka bez laktózy",
+  "brand": "Miil",
+  "category": [
+   "Speciální výživa",
+   "Bezlaktózové výrobky",
+   "Jogurty a dezerty bez laktózy"
+  ],
+  "ingredients": "Mléko, ovocná směs 18 % (borůvky 50 %, cukr, modifikovaný škrob, stabilizátor: pektiny, přírodní aroma, regulátor kyselosti: citráty sodné, koncentráty šťávy z ibišku a černé mrkve), mléčné bílkoviny, enzym laktáza, jogurtová kultura, kultury Bifidobacterium a Lactobacillus acidophilus (10⁶/g) E407(Karagenan), E440(Pektiny)",
+  "flags": [],
+  "amount": "180 g",
+  "expected": {
+   "type": "yoghurt",
+   "labels": [
+    "flavour:blueberry",
+    "lactose_free"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1343541",
+  "name": "Hollandia Krémový jogurt borůvka bez laktózy",
+  "brand": "Hollandia",
+  "category": [
+   "Speciální výživa",
+   "Bezlaktózové výrobky",
+   "Jogurty a dezerty bez laktózy"
+  ],
+  "ingredients": "Mléko, Ovocná složka, Mléčná bílkovina, Enzym laktáza, Jogurtová kultura, Kultura ifidbacterium a Lactoacillues acidophilus",
+  "flags": [],
+  "amount": "180 g",
+  "expected": {
+   "type": "yoghurt",
+   "labels": [
+    "flavour:blueberry",
+    "lactose_free"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1480391",
+  "name": "Activia Kefír borůvka",
+  "brand": "Activia",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Mléčné a jogurtové nápoje"
+  ],
+  "ingredients": "Odstředěné mléko, smetana, cukr, borůvkové pyré (1 %), sušené odstředěné mléko, modifikovaný škrob, koncentrát mrkve, arónie a hroznového vína, přírodní aromata, koncentrovaná citronová šťáva, Bifidus ActiRegularis® CNCM I-2494 v počtu min. 4 x 10^9/porci, kefírové kultury a další mléčné kultury.",
+  "flags": [],
+  "amount": "280 g",
+  "expected": {
+   "type": "kefir",
+   "labels": [
+    "flavour:blueberry"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "155437",
+  "name": "Poctivý knedlík kynutý s borůvkami",
+  "brand": "Poctivý knedlík",
+  "category": [
+   "Uzeniny a lahůdky",
+   "Hotová jídla a přílohy",
+   "Hlavní jídla",
+   "Sladká"
+  ],
+  "ingredients": "Pšeničná mouka hrubá, borůvky (30%), voda, vejce, pekařské droždí, jedlá sůl. Může obsahovat stopy sezamu.",
+  "flags": [],
+  "amount": "480.0",
+  "expected": {
+   "type": "fruit_dumplings",
+   "labels": [
+    "flavour:blueberry"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1485716",
+  "name": "Zorio Tvarohové knedlíky borůvkové",
+  "brand": "Zorio",
+  "category": [
+   "Mražené",
+   "Hotová jídla",
+   "Taštičky a knedlíčky"
+  ],
+  "ingredients": "Těsto plněné borůvkovou náplní. Hluboce zmrazený polotovar. Složení: pitná voda, borůvková náplň 21 % (borůvky 72 %, cukr, modifikovaný kukuřičný škrob, pitná voda), pšeničná mouka, bramborové vločky, pšeničná krupice, syrovátkový tvaroh 3,6 % (pasterovaná syrovátka, regulátory kyselosti: kyselina citronová, hydroxid sodný; konzervant: sorban draselný), cukr, jedlá sůl s jódem (jedlá sůl, jodičnan draselný), vaječná melanž (vejce, regulátor kyselosti: kyselina citronová). Může obsahovat stopy arašídů, sóji, skořápkových plodů, celeru, hořčice a sezamu. E202(Sorban draselný), E524(Hydroxid sodný), E330(Kyselina citronová)",
+  "flags": [],
+  "amount": "0,6 kg",
+  "expected": {
+   "type": "fruit_dumplings",
+   "labels": [
+    "flavour:blueberry",
+    "frozen"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1315041",
+  "name": "Pekárna Kabát Moravský koláč borůvka",
+  "brand": "Pekárna Kabát",
+  "category": [
+   "Pekárna a cukrárna",
+   "Sladké pečivo",
+   "Koláče a šátečky"
+  ],
+  "ingredients": "Pšeničná mouka, máslo, cukr, droždí, vanilínový cukr, vejce, citropasta, přípravek zlepšující mouku (mouka pšeničná, Diasta, koncentrát, sůl), sůl, voda, tvaroh, instantní puding (cukr, sušené mléko plnotučné, sušená syrovátka), voda; náplň: borůvky; posyp: žmolenka (pšeničná mouka, máslo, cukr, vanilínový cukr).",
+  "flags": [],
+  "amount": "129 g",
+  "expected": {
+   "type": "cake_pastry",
+   "labels": [
+    "flavour:blueberry"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1294981",
+  "name": "Muffin borůvkový",
+  "brand": null,
+  "category": [
+   "Pekárna a cukrárna",
+   "Sladké pečivo",
+   "Buchty a muffiny"
+  ],
+  "ingredients": "Cukr, řepkový olej, PŠENIČNÁ mouka, VAJEČNÁ melanž, pitná voda, 9,29 % borůvky, směs na muffiny světlá (PŠENIČNÁ mouka, modifikovaný bramborový škrob (E1414), cukr, PŠENIČNÝ škrob, kypřicí látky (E450, E500), kokosový olej, sušená VEJCE, glukóza, zahušťovadlo (E415), sušená SYROVÁTKA, glukózový sirup, emulgátory (E472b, E475), sušené MLÉKO, LÉČNÁ bílkovina), PŠENIČNÁ mouka, MÁSLO, citrónové aroma (přírodní citrónový olej, přírodní citrónová šťáva, kukuřičná mouka, dextróza, kukuřičný škrob), zahušťovadlo (modifikované škroby: E1412, E1422, cukr, kukuřičný škrob, dextróza).",
+  "flags": [],
+  "amount": "110 g",
+  "expected": {
+   "type": "cake_pastry",
+   "labels": [
+    "flavour:blueberry"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1467997",
+  "name": "Pfanner Borůvka",
+  "brand": "Pfanner",
+  "category": [
+   "Nápoje",
+   "Džusy, ovocné nápoje a sirupy",
+   "Nektary a ovocné nápoje",
+   "Nektary"
+  ],
+  "ingredients": "Pitná voda, ovocná šťáva z několika druhů ovoce vyrobená z koncentrátů ovocných šťáv (borůvka 11 %, jablko, bezinky), cukr, regulátor kyselosti: kyselina citronová, vitamin C, aroma.",
+  "flags": [],
+  "amount": "1 l",
+  "expected": {
+   "type": "juice_nectar",
+   "labels": [
+    "flavour:blueberry"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1376247",
+  "name": "Farma Vraňany Jahodářův mošt 100% jablko-jahoda",
+  "brand": "Farma Vraňany",
+  "category": [
+   "Ovoce a zelenina",
+   "Ovoce",
+   "Jahody a lesní plody"
+  ],
+  "ingredients": "Jablečný mošt, Jahodový mošt",
+  "flags": [
+   "local-brand",
+   "farmer-product"
+  ],
+  "amount": "5 l",
+  "expected": {
+   "type": "juice_nectar",
+   "labels": [
+    "flavour:apple",
+    "flavour:strawberry",
+    "mix",
+    "juice_100"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1481199",
+  "name": "Hollandia BIO Jogurtová zmrzlina – borůvka",
+  "brand": "Hollandia",
+  "category": [
+   "Mražené",
+   "Zmrzlina a led",
+   "Nanuky a kornouty",
+   "Nanuky krémové"
+  ],
+  "ingredients": "30 % JOGURT bílý*, rekonstituované odstředěné MLÉKO*, borůvkový topping* min. 12 % (borůvkové pyré* 50 %, pitná voda, cukr*, kukuřičný škrob*, koncentrovaná citrónová šťáva, zahušťovadlo: karubin*, koncentrovaná šťáva z černé mrkve*), cukr*, SMETANA* min. 8 %, kokosový tuk* min. 3 %, glukózový sirup*, dextróza*, přírodní aroma, emulgátor: slunečnicový lecitin*, stabilizátory: guma guar*, karubin*, karagenan, regulátor kyselosti: kyselina citrónová. E407(Karagenan), E322(Lecitiny), E410(Karubin), E330(Kyselina citronová)",
+  "flags": [
+   "bio"
+  ],
+  "amount": "85 ml",
+  "expected": {
+   "type": "ice_cream",
+   "labels": [
+    "flavour:blueberry",
+    "frozen",
+    "bio"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1483184",
+  "name": "Hamánek Borůvka ovocná kapsička",
+  "brand": "Hamánek",
+  "category": [
+   "Dítě",
+   "Výživa",
+   "Kapsičky do ruky",
+   "Ovocné"
+  ],
+  "ingredients": "100% ovoce( jablka 85 %, borůvky 15 %), citronová šťáva z koncentrátu, vitamín C. E300(Kyselina L-askorbová)",
+  "flags": [],
+  "amount": "100 g",
+  "expected": {
+   "type": "baby_food",
+   "labels": [
+    "flavour:blueberry"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1468698",
+  "name": "Jojo Borůvky želé bonbóny s borůvkovou příchutí",
+  "brand": "Jojo",
+  "category": [
+   "Trvanlivé",
+   "Sladkosti",
+   "Bonbóny, žvýkačky a lízátka",
+   "Bonbóny",
+   "Želé a žvýkací"
+  ],
+  "ingredients": "Cukr, glukózový sirup, želírující látky (arabská guma, pektiny), kyselina (kyselina citronová), rostlinné barvicí koncentráty (mrkev, ibišek), aroma (borůvka), regulátor kyselosti (citronany sodné).",
+  "flags": [],
+  "amount": "80 g",
+  "expected": {
+   "type": "candy",
+   "labels": [
+    "flavour:blueberry"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1421456",
+  "name": "LEROS Borůvka čaj 20x1.5g",
+  "brand": "Leros",
+  "category": [
+   "Lékárna",
+   "Čaje a zdravá výživa",
+   "Bylinné čaje"
+  ],
+  "ingredients": "Nať borůvky (Myrtilli herba) 100 %. Dávkování: Jeden čajový sáček zalijte vařící vodou (250 ml) a vyluhujte v přikryté nádobě 5-10 minut. Čaj se připravuje vždy čerstvý. Jako doplněk stravy se pije 1 šálek denně. Kontraindikace: Nenahrazuje běžnou lékařsky indikovanou léčbu diabetu. Není určeno pro děti. Nepoužívejte při přecitlivělosti na borůvkovou nať. Odvar z listů borůvky není vhodné užívat dlouhodobě. Výrobce: Leros EAN: 8594740106440",
+  "flags": [],
+  "amount": "30 g",
+  "expected": {
+   "type": "tea",
+   "labels": [
+    "flavour:blueberry",
+    "herbal"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1297029",
+  "name": "Emco Mysli na Zdraví Křupavé Borůvky a maliny",
+  "brand": "Emco",
+  "category": [
+   "Trvanlivé",
+   "Müsli, cereálie, kaše a tyčinky",
+   "Müsli a Granola",
+   "Pečené müsli a granoly",
+   "Ovocné"
+  ],
+  "ingredients": "Celozrnné ovesné vločky, Řepkový olej, Kukuřično-pšeničný extrudát, Jedlá sůl, Pšeničný škrob, Kukuřično-pšeničná křupka, Maltózový sirup, Kousky mrazem sušených malin, Sušené a proslazené borůvky, Proslazená klikva velkoplodá, Přírodní aroma, Antioxidanty, Jedlá sůl",
+  "flags": [],
+  "amount": "0,75 kg",
+  "expected": {
+   "type": "muesli",
+   "labels": [
+    "flavour:blueberry",
+    "flavour:raspberry"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1330269",
+  "name": "Jupí Sirup malina",
+  "brand": "Jupí",
+  "category": [
+   "Nápoje",
+   "Džusy, ovocné nápoje a sirupy",
+   "Sirupy",
+   "Jahoda a malina"
+  ],
+  "ingredients": "glukózo-fruktózový sirup; cukr; voda; malinová štáva z koncentrátu (1 %); kyselina: kyselina citrónová; aroma; rostlinný koncentrát (mrkev); barvivo: amoniak-sulfitový karamel; vitamíny: vitamin C (kyselina L-askorbová), vitamin D (ergokalciferol), niacin - vitamin B3 (nikotinamid), vitamin B6 (pyridoxin-hydrochlorid); zinek (síran zinečnatý).",
+  "flags": [],
+  "amount": "0,7 l",
+  "expected": {
+   "type": "syrup",
+   "labels": [
+    "flavour:raspberry"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1358891",
+  "name": "Mattoni s příchutí malina",
+  "brand": "Mattoni",
+  "category": [
+   "Nápoje",
+   "Vody a minerálky",
+   "Ochucené",
+   "Jahoda a malina"
+  ],
+  "ingredients": "Přírodní minerální voda, Cukr, Oxid uhličitý, Kyselina, Malinová šťáva z koncentrátu, Aroma, Antioxidant, Regulátor kyselosti",
+  "flags": [],
+  "amount": "1,5 l",
+  "expected": {
+   "type": "flavoured_water",
+   "labels": [
+    "flavour:raspberry"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1406260",
+  "name": "Miil Selské čerstvé plnotučné mléko 3,8 % tuku",
+  "brand": "Miil",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Čerstvé"
+  ],
+  "ingredients": "Mléko",
+  "flags": [],
+  "amount": "1 l",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "fresh",
+    "whole"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1456220",
+  "name": "Miil Čerstvé mléko plnotučné 3,5%",
+  "brand": "Miil",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Čerstvé"
+  ],
+  "ingredients": "Mléko",
+  "flags": [],
+  "amount": "1 l",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "fresh",
+    "whole"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1319891",
+  "name": "Bohemilk Čerstvé mléko ve skle plnotučné 3,5%",
+  "brand": "Bohemilk",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Čerstvé"
+  ],
+  "ingredients": "Mléko",
+  "flags": [],
+  "amount": "0,75 l",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "fresh",
+    "whole"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "15247",
+  "name": "Mlékárna Kunín Selské mléko čerstvé 3,8%",
+  "brand": "Mlékárna Kunín",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Čerstvé mléko",
+   "Plnotučné"
+  ],
+  "ingredients": "MLÉKO",
+  "flags": [],
+  "amount": "1.0",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "fresh",
+    "whole"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "712705",
+  "name": "Olma Čerstvé mléko polotučné 1,5 %",
+  "brand": "Olma",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Čerstvé"
+  ],
+  "ingredients": "Mléko polotučné, Obsah tuku nejméně",
+  "flags": [],
+  "amount": "1 l",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "fresh",
+    "semi_skimmed"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1406203",
+  "name": "Miil Čerstvé mléko polotučné 1,5 % tuku",
+  "brand": "Miil",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Čerstvé"
+  ],
+  "ingredients": "Mléko",
+  "flags": [],
+  "amount": "1 l",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "fresh",
+    "semi_skimmed"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "250184",
+  "name": "Bohemilk Čerstvé mléko 1,5%",
+  "brand": "Bohemilk",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Čerstvé mléko",
+   "Polotučné"
+  ],
+  "ingredients": "Mléko.",
+  "flags": [],
+  "amount": "1.0",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "fresh",
+    "semi_skimmed"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1443104",
+  "name": "Miil BIO Čerstvé mléko plnotučné 3,6%",
+  "brand": "Miil",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Čerstvé"
+  ],
+  "ingredients": "BIO mléko plnotučné",
+  "flags": [
+   "bio"
+  ],
+  "amount": "1 l",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "fresh",
+    "whole",
+    "bio"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "712707",
+  "name": "Olma BIO Čerstvé mléko plnotučné 4 %",
+  "brand": "Olma",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Čerstvé"
+  ],
+  "ingredients": "Plnotučné bio mléko bez strandardizace",
+  "flags": [
+   "bio"
+  ],
+  "amount": "1 l",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "fresh",
+    "whole",
+    "bio"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1441840",
+  "name": "Miil Trvanlivé polotučné mléko 1,5%",
+  "brand": "Miil",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Trvanlivé"
+  ],
+  "ingredients": "Mléko",
+  "flags": [],
+  "amount": "1 l",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "long_life",
+    "semi_skimmed"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1481945",
+  "name": "Miil UHT trvanlivé mléko polotučné 1,5%",
+  "brand": "Miil",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Trvanlivé"
+  ],
+  "ingredients": "polotučné mléko",
+  "flags": [],
+  "amount": "1 l",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "long_life",
+    "semi_skimmed"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1441838",
+  "name": "Miil Trvanlivé plnotučné mléko 3,5%",
+  "brand": "Miil",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Trvanlivé"
+  ],
+  "ingredients": "Mléko",
+  "flags": [],
+  "amount": "1 l",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "long_life",
+    "whole"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1481946",
+  "name": "Miil UHT trvanlivé mléko plnotučné 3,5%",
+  "brand": "Miil",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Trvanlivé"
+  ],
+  "ingredients": "plnotučné mléko",
+  "flags": [],
+  "amount": "1 l",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "long_life",
+    "whole"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1300317",
+  "name": "Meggle Trvanlivé bezlaktózové mléko polotučné 1,5%",
+  "brand": "Meggle",
+  "category": [
+   "Speciální výživa",
+   "Bezlaktózové výrobky",
+   "Mléko a mléčné nápoje bez laktózy"
+  ],
+  "ingredients": "Mléko, Enzym laktáza",
+  "flags": [],
+  "amount": "1 l",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "long_life",
+    "semi_skimmed",
+    "lactose_free"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1481947",
+  "name": "Miil UHT trvanlivé mléko polotučné bez laktózy 1,5%",
+  "brand": "Miil",
+  "category": [
+   "Speciální výživa",
+   "Bezlaktózové výrobky",
+   "Mléko a mléčné nápoje bez laktózy"
+  ],
+  "ingredients": "polotučné mléko, enzym laktáza. Obsah laktózy max. <0,1 g / 100 ml. Ošetřeno UHT ohřevem. Homogenizováno. Obsah tuku 1,5 %.",
+  "flags": [],
+  "amount": "1 l",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "long_life",
+    "semi_skimmed",
+    "lactose_free"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1461047",
+  "name": "Miil Trvanlivé polotučné mléko 1,5%, bez laktózy",
+  "brand": "Miil",
+  "category": [
+   "Speciální výživa",
+   "Bezlaktózové výrobky",
+   "Mléko a mléčné nápoje bez laktózy"
+  ],
+  "ingredients": "Polotučné mléko, Enzym laktáza",
+  "flags": [],
+  "amount": "1 l",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "long_life",
+    "semi_skimmed",
+    "lactose_free"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1422152",
+  "name": "Pragolaktos Trvanlivé plnotučné mléko bez laktózy 3,5%",
+  "brand": "Pragolaktos",
+  "category": [
+   "Speciální výživa",
+   "Bezlaktózové výrobky",
+   "Mléko a mléčné nápoje bez laktózy"
+  ],
+  "ingredients": "Mléko, Enzym laktáza, Obsah laktózy <0,01g/100ml",
+  "flags": [
+   "local-brand"
+  ],
+  "amount": "1 l",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "long_life",
+    "whole",
+    "lactose_free"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1323761",
+  "name": "Meggle Trvanlivé bezlaktózové mléko plnotučné 3,5%",
+  "brand": "Meggle",
+  "category": [
+   "Speciální výživa",
+   "Bezlaktózové výrobky",
+   "Mléko a mléčné nápoje bez laktózy"
+  ],
+  "ingredients": "Mléko, Enzym laktáza",
+  "flags": [],
+  "amount": "1 l",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "long_life",
+    "whole",
+    "lactose_free"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1438650",
+  "name": "Berchtesgadener Land BIO Čerstvé alpské mléko bez laktózy plnotučné",
+  "brand": "Berchtesgadener Land",
+  "category": [
+   "Speciální výživa",
+   "Bezlaktózové výrobky",
+   "Mléko a mléčné nápoje bez laktózy"
+  ],
+  "ingredients": "Fair trade plnotučné mléko*, Enzym laktáza, *z kontrolovaného ekologického zemědělství",
+  "flags": [
+   "bio"
+  ],
+  "amount": "1 l",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "fresh",
+    "whole",
+    "lactose_free",
+    "bio"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1376373",
+  "name": "Bon Lait Kozí mléko čerstvé, nehomogenizované",
+  "brand": "Bon Lait",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Čerstvé"
+  ],
+  "ingredients": "Kozí mléko",
+  "flags": [
+   "farmer-product"
+  ],
+  "amount": "500 ml",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "fresh",
+    "goat"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "127527",
+  "name": "Biofarma DoRa Kozí mléko BIO (3,1%)",
+  "brand": "Biofarma DoRa",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Čerstvé mléko",
+   "Kozí"
+  ],
+  "ingredients": "Pasterované kozí BIO mléko.",
+  "flags": [
+   "bio"
+  ],
+  "amount": "450.0",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "fresh",
+    "goat",
+    "bio"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1319937",
+  "name": "Meggle Trvanlivé mléko Barista 3,5%",
+  "brand": "Meggle",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Trvanlivé"
+  ],
+  "ingredients": "Mléko",
+  "flags": [],
+  "amount": "1 l",
+  "expected": {
+   "type": "milk",
+   "labels": [
+    "long_life",
+    "whole",
+    "barista"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1472167",
+  "name": "Bohemilk Zahuštěné neslazené plnotučné mléko",
+  "brand": "Bohemilk",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Kondenzované"
+  ],
+  "ingredients": "mléko, stabilizátor E339",
+  "flags": [],
+  "amount": "310 g",
+  "expected": {
+   "type": "condensed_milk",
+   "labels": [
+    "whole"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "15437",
+  "name": "Mlékárna Kunín Acidofilní mléko malina (1,3%)",
+  "brand": "Mlékárna Kunín",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Kefíry a zákys"
+  ],
+  "ingredients": "MLÉKO , ochucující složka 12 % (cukr, malinový koncentrát 2,9 %, zahušťovadlo: pektiny; barvicí koncentráty z mrkve, černého rybízu a červené řepy; přírodní aroma), MLÉČNÉ kultury obsahující: Bifidobacterium (10⁶/g) a Lactobacillus acidophilus (10⁶/g).",
+  "flags": [],
+  "amount": "300.0",
+  "expected": {
+   "type": "acidophilus_milk",
+   "labels": [
+    "flavour:raspberry"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "15447",
+  "name": "Mlékárna Kunín Kefírové mléko 1,5%",
+  "brand": "Mlékárna Kunín",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Kefíry a zákys"
+  ],
+  "ingredients": "Mléko , kefírová kultura obsahující kvasinky (10²/ g) a bakterie mléčného kysání (10⁶/ g).",
+  "flags": [],
+  "amount": "300.0",
+  "expected": {
+   "type": "kefir",
+   "labels": []
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "18427",
+  "name": "Müllermilch Mléčný nápoj s jahodami",
+  "brand": "Müllermilch",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Mléčné nápoje"
+  ],
+  "ingredients": "Polotučné mléko , Podmáslí , Koncentrát laktózy , Dextróza, Cukr, Barvicí koncentrát z červené řepy, Koncentrát jahodové šťávy 0,04 %, Stabilizátor: karagenan, Aroma, Vitamíny (E, B1, B2, B6), Obsah tuku 1,3 %, Obsah mléčné složky min. 87 %",
+  "flags": [],
+  "amount": "400.0",
+  "expected": {
+   "type": "flavoured_milk",
+   "labels": [
+    "flavour:strawberry"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "246094",
+  "name": "Hochwald Eiskaffee Káva ledová",
+  "brand": "Hochwald",
+  "category": [
+   "Mléčné a chlazené",
+   "Mléko a mléčné nápoje",
+   "Ledové kávy a čokolády"
+  ],
+  "ingredients": "70% polotučné MLÉKO, 24% káva (voda, kávový extrakt), sirup z invertního cukru, karamelovocukerný sirup, jedlá sůl, stabilizátor: karagenan, aroma.",
+  "flags": [],
+  "amount": "1.0",
+  "expected": {
+   "type": "iced_coffee",
+   "labels": []
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1379277",
+  "name": "Oatly! Ovesný nápoj Barista Edition",
+  "brand": "OATLY",
+  "category": [
+   "Plant Based",
+   "Nápoje",
+   "Rostlinné nápoje",
+   "Pro baristy"
+  ],
+  "ingredients": "Ovesný základ, Řepkový olej, Regulátor kyselosti, Uhličitany vápenaté, Fosforečnany vápenaté, Jodovaná sůl, Vitamíny",
+  "flags": [],
+  "amount": "1 l",
+  "expected": {
+   "type": "oat_drink",
+   "labels": [
+    "plant_based",
+    "barista"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "648120",
+  "name": "OATLY Ovesný nápoj Barista",
+  "brand": "OATLY",
+  "category": [
+   "Zdraví a životní styl",
+   "Veggie",
+   "Nápoje a dezerty",
+   "Nápoje"
+  ],
+  "ingredients": "Voda, OVES 10 %, řepkový olej, regulátor kyselosti (hydrogenuhličitan draselný), minerální látky (uhličitan vápenatý, jodid draselný), jedlá sůl, vitamíny (D2, riboflavin, B12).",
+  "flags": [
+   "vegan",
+   "nonPalmOil"
+  ],
+  "amount": "1.0",
+  "expected": {
+   "type": "oat_drink",
+   "labels": [
+    "plant_based",
+    "barista"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1404355",
+  "name": "Alpro Ovesný nápoj neslazený",
+  "brand": "Alpro",
+  "category": [
+   "Plant Based",
+   "Nápoje",
+   "Rostlinné nápoje",
+   "Ovesné a pšeničné"
+  ],
+  "ingredients": "Ovesná složka, Slunečnicový olej, Rozpustná kukuřičná vláknina, Uhličitany vápenaté, Mořská sůl, Stabilizátor, Vitamíny",
+  "flags": [],
+  "amount": "1 l",
+  "expected": {
+   "type": "oat_drink",
+   "labels": [
+    "plant_based"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "648150",
+  "name": "OATLY Ovesný nápoj",
+  "brand": "OATLY",
+  "category": [
+   "Zdraví a životní styl",
+   "Veggie",
+   "Nápoje a dezerty",
+   "Nápoje"
+  ],
+  "ingredients": "Voda, OVES 10%, řepkový olej, regulátor kyselosti (hydrogenfosforečnan draselný), minerální látky (uhličitan vápenatý, jodid draselný), jedlá sůl, vitaminy (D2, riboflavin, B12). Neobsahuje MLEKO a SOJOVÉ BOBY.&nbsp;",
+  "flags": [
+   "vegan",
+   "nonPalmOil"
+  ],
+  "amount": "1.0",
+  "expected": {
+   "type": "oat_drink",
+   "labels": [
+    "plant_based"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1435405",
+  "name": "Yutto BIO Ovesný nápoj",
+  "brand": "Yutto",
+  "category": [
+   "Plant Based",
+   "Nápoje",
+   "Rostlinné nápoje",
+   "Ovesné a pšeničné"
+  ],
+  "ingredients": "Pitná voda, Oves*, Slunečnicový olej*, Jedlá sůl, *z ekologického zemědělství.",
+  "flags": [
+   "bio"
+  ],
+  "amount": "1 l",
+  "expected": {
+   "type": "oat_drink",
+   "labels": [
+    "plant_based",
+    "bio"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "648140",
+  "name": "OATLY BIO Ovesný nápoj",
+  "brand": "OATLY",
+  "category": [
+   "Zdraví a životní styl",
+   "Veggie",
+   "Nápoje a dezerty",
+   "Nápoje"
+  ],
+  "ingredients": "OVESNÝ základ (voda, OVES* 10 %), mořská sůl. *z ekologického zemědělství.",
+  "flags": [
+   "vegan",
+   "bio",
+   "nonPalmOil"
+  ],
+  "amount": "1.0",
+  "expected": {
+   "type": "oat_drink",
+   "labels": [
+    "plant_based",
+    "bio"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1471862",
+  "name": "Berief BIO Ovesný nápoj bez lepku",
+  "brand": "Berief",
+  "category": [
+   "Plant Based",
+   "Nápoje",
+   "Rostlinné nápoje",
+   "Ovesné a pšeničné"
+  ],
+  "ingredients": "voda, celozrnný oves* bez lepku 11 %, slunečnicový olej*, mořská sůl. Suroviny označené * pocházejí z kontrolovaného ekologického zemědělství.",
+  "flags": [
+   "bio"
+  ],
+  "amount": "1 l",
+  "expected": {
+   "type": "oat_drink",
+   "labels": [
+    "plant_based",
+    "bio",
+    "gluten_free"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "648130",
+  "name": "OATLY Ovesný nápoj s čokoládovou příchutí",
+  "brand": "OATLY",
+  "category": [
+   "Zdraví a životní styl",
+   "Veggie",
+   "Nápoje a dezerty",
+   "Nápoje"
+  ],
+  "ingredients": "Voda, OVES 10 %, cukr 3,5 %, kakao v prášku 1 %, řepkový olej, uhličitan vápenatý, fosforečnany vápenaté, jedlá sůl, aroma, vitamíny (D2, riboflavin, B12), jodid draselný.",
+  "flags": [
+   "vegan",
+   "nonPalmOil"
+  ],
+  "amount": "1.0",
+  "expected": {
+   "type": "oat_drink",
+   "labels": [
+    "plant_based",
+    "flavour:chocolate"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "809628",
+  "name": "Riso Scotti Scotti rýžový nápoj Soul",
+  "brand": "Riso Scotti",
+  "category": [
+   "Zdraví a životní styl",
+   "Veggie",
+   "Nápoje a dezerty",
+   "Nápoje"
+  ],
+  "ingredients": "Voda, rýže 12%, slunečnicový olej, trikalciumfosfát, stabilizátor: guma gellan; sůl, vitamín D a vitamín B12.",
+  "flags": [
+   "nonGlutinous",
+   "nonLactose",
+   "vegan"
+  ],
+  "amount": "1.0",
+  "expected": {
+   "type": "rice_drink",
+   "labels": [
+    "plant_based"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1443719",
+  "name": "Kitchin Tuňák celý v přírodním nálevu",
+  "brand": "Kitchin",
+  "category": [
+   "Trvanlivé",
+   "Konzervy, hotovky a instantní pokrmy",
+   "Ryby a mořské plody",
+   "Tuňák",
+   "Steak a drcený"
+  ],
+  "ingredients": "Tuňák pruhovaný, Pitná voda, Jedlá sůl",
+  "flags": [],
+  "amount": "150 g",
+  "expected": {
+   "type": "tuna",
+   "labels": [
+    "canned",
+    "own_juice"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "762689",
+  "name": "Rio Mare Tuňák ve vlastní šťávě",
+  "brand": "Rio mare",
+  "category": [
+   "Trvanlivé",
+   "Konzervy, hotovky a instantní pokrmy",
+   "Ryby a mořské plody",
+   "Tuňák",
+   "Steak a drcený"
+  ],
+  "ingredients": "Tuňák pruhovaný, Pitná voda, Jedlá sůl, Přírodní aroma celeru, Přírodní aroma cibule",
+  "flags": [],
+  "amount": "112 g",
+  "expected": {
+   "type": "tuna",
+   "labels": [
+    "canned",
+    "own_juice"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "5397",
+  "name": "Rio Mare Tuňák ve vlastní šťávě 3x80g",
+  "brand": "Rio Mare",
+  "category": [
+   "Trvanlivé",
+   "Konzervované potraviny",
+   "Ryby",
+   "Tuňák",
+   "Ve vlastní šťávě"
+  ],
+  "ingredients": "Tuňák pruhovaný - Euthynnus (Katsuwonus) pelamis, pitná voda, jedlá sůl, přírodní aroma celeru a cibule.",
+  "flags": [],
+  "amount": "240.0",
+  "expected": {
+   "type": "tuna",
+   "labels": [
+    "canned",
+    "own_juice"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "35547",
+  "name": "Giana Tuňák kousky ve vlastní šťávě",
+  "brand": "Giana",
+  "category": [
+   "Trvanlivé",
+   "Konzervované potraviny",
+   "Ryby",
+   "Tuňák",
+   "Ve vlastní šťávě"
+  ],
+  "ingredients": "Tuňák pruhovaný (Katsuwonus pelamis), pitná voda, jedlá sůl.",
+  "flags": [],
+  "amount": "80.0",
+  "expected": {
+   "type": "tuna",
+   "labels": [
+    "canned",
+    "own_juice"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1443705",
+  "name": "Kitchin Tuňák celý v extra panenském olivovém oleji",
+  "brand": "Kitchin",
+  "category": [
+   "Trvanlivé",
+   "Konzervy, hotovky a instantní pokrmy",
+   "Ryby a mořské plody",
+   "Tuňák",
+   "Steak a drcený"
+  ],
+  "ingredients": "Tuňák, Extra panenský olivový olej, Jedlá sůl",
+  "flags": [],
+  "amount": "140 g",
+  "expected": {
+   "type": "tuna",
+   "labels": [
+    "canned",
+    "olive_oil"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "725653",
+  "name": "Rio Mare Tuňák v olivovém oleji",
+  "brand": "Rio mare",
+  "category": [
+   "Trvanlivé",
+   "Konzervy, hotovky a instantní pokrmy",
+   "Ryby a mořské plody",
+   "Tuňák",
+   "Steak a drcený"
+  ],
+  "ingredients": "Tuňák pruhovaný, Olivový olej, Jedlá sůl",
+  "flags": [],
+  "amount": "104 g",
+  "expected": {
+   "type": "tuna",
+   "labels": [
+    "canned",
+    "olive_oil"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1443722",
+  "name": "Kitchin Tuňák celý ve slunečnicovém oleji",
+  "brand": "Kitchin",
+  "category": [
+   "Trvanlivé",
+   "Konzervy, hotovky a instantní pokrmy",
+   "Ryby a mořské plody",
+   "Tuňák",
+   "Steak a drcený"
+  ],
+  "ingredients": "Tuňák pruhovaný, Slunečnicový olej, Jedlá sůl",
+  "flags": [],
+  "amount": "195 g",
+  "expected": {
+   "type": "tuna",
+   "labels": [
+    "canned",
+    "sunflower_oil"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "179595",
+  "name": "Giana Tuňák kousky ve slunečnicovém oleji 3x80g",
+  "brand": "Giana",
+  "category": [
+   "Trvanlivé",
+   "Konzervované potraviny",
+   "Ryby",
+   "Tuňák",
+   "V rostlinném oleji"
+  ],
+  "ingredients": "Tuňák pruhovaný (Katsuwonus pelamis), slunečnicový olej, jedlá sůl",
+  "flags": [],
+  "amount": "240.0",
+  "expected": {
+   "type": "tuna",
+   "labels": [
+    "canned",
+    "sunflower_oil"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1305641",
+  "name": "Giana Tuňák kousky v tomatě Pack",
+  "brand": "Giana",
+  "category": [
+   "Trvanlivé",
+   "Konzervy, hotovky a instantní pokrmy",
+   "Ryby a mořské plody",
+   "Tuňák",
+   "Steak a drcený"
+  ],
+  "ingredients": "Tuňák pruhovaný, Rajčatová omáčka",
+  "flags": [],
+  "amount": "240 g",
+  "expected": {
+   "type": "tuna",
+   "labels": [
+    "canned",
+    "tomato_sauce"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "179605",
+  "name": "Giana Tuňák kousky v rajčatové omáčce tripack 3x80g",
+  "brand": "Giana",
+  "category": [
+   "Trvanlivé",
+   "Konzervované potraviny",
+   "Ryby",
+   "Tuňák",
+   "Ochucený a v dresinku"
+  ],
+  "ingredients": "Tuňák pruhovaný (Katsuwonus pelamis), pitná voda, rajčatový protlak, slunečnicový olej, cukr, jedlá sůl, zahušťovadlo: xanthan, koření.",
+  "flags": [],
+  "amount": "240.0",
+  "expected": {
+   "type": "tuna",
+   "labels": [
+    "canned",
+    "tomato_sauce"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1354047",
+  "name": "Tuňák steak",
+  "brand": "Nowaco",
+  "category": [
+   "Maso a ryby",
+   "Ryby a mořské plody",
+   "Filety",
+   "Tuňák"
+  ],
+  "ingredients": "Tuňák žlutoploutvý",
+  "flags": [],
+  "amount": "cca 260 g",
+  "expected": {
+   "type": "tuna",
+   "labels": [
+    "fresh"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "133337",
+  "name": "Rybářství Chlumec Tuňák steak bez kůže rozmrazený chlazený",
+  "brand": "Rybářství Chlumec",
+  "category": [
+   "Maso a ryby",
+   "Ryby a mořské plody",
+   "Rybí filety a porce",
+   "Mořské ryby",
+   "Tuňák"
+  ],
+  "ingredients": "Tuňák (RYBY).",
+  "flags": [],
+  "amount": "240.0",
+  "expected": {
+   "type": "tuna",
+   "labels": [
+    "fresh",
+    "thawed"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "714138",
+  "name": "Nowaco Tuňák steak",
+  "brand": "Nowaco",
+  "category": [
+   "Maso a ryby",
+   "Ryby a mořské plody",
+   "Rybí filety a porce",
+   "Mořské ryby",
+   "Tuňák"
+  ],
+  "ingredients": "Tuňák žlutoploutvý defrostovaný.",
+  "flags": [],
+  "amount": "280.0",
+  "expected": {
+   "type": "tuna",
+   "labels": [
+    "fresh",
+    "thawed"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "762677",
+  "name": "Rio Mare Insalatissime Tuňákový salát Mexico",
+  "brand": "Rio mare",
+  "category": [
+   "Trvanlivé",
+   "Konzervy, hotovky a instantní pokrmy",
+   "Ryby a mořské plody",
+   "Tuňák",
+   "Salát"
+  ],
+  "ingredients": "Tuňák pruhovaný, Červené fazole, Kukuřice, Kukuřičný olej, Mrkev, Paprika, Jedlá sůl, Aromata",
+  "flags": [],
+  "amount": "160 g",
+  "expected": {
+   "type": "tuna_salad",
+   "labels": [
+    "canned"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1296375",
+  "name": "Rio Mare Insalatissime Tuňákový salát s kukuřicí",
+  "brand": "Rio mare",
+  "category": [
+   "Trvanlivé",
+   "Konzervy, hotovky a instantní pokrmy",
+   "Ryby a mořské plody",
+   "Tuňák",
+   "Salát"
+  ],
+  "ingredients": "Kukuřice, Tuňák pstruhovaný, Mrkev, Hrášek, Černé olivy, Citronová šťáva, Jedlá sůl",
+  "flags": [],
+  "amount": "160 g",
+  "expected": {
+   "type": "tuna_salad",
+   "labels": [
+    "canned"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1290473",
+  "name": "Rio Mare Paté Tuňákový krém v tubě",
+  "brand": "Rio mare",
+  "category": [
+   "Trvanlivé",
+   "Konzervy, hotovky a instantní pokrmy",
+   "Ryby a mořské plody",
+   "Krémy"
+  ],
+  "ingredients": "Tuňák pruhovaný, Pitná voda, Jedlý olej, Olej kukuřičný, Rýžový škrob, Aroma, Jedlá sůl",
+  "flags": [],
+  "amount": "100 g",
+  "expected": {
+   "type": "fish_spread",
+   "labels": [
+    "flavour:tuna"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1470522",
+  "name": "Oceans Losos a tuňák sashimi plátky (porce na sushi)",
+  "brand": "Oceans",
+  "category": [
+   "Maso a ryby",
+   "Ryby a mořské plody",
+   "Filety",
+   "Losos obecný a divoký"
+  ],
+  "ingredients": "Losos, Tuňák",
+  "flags": [],
+  "amount": "cca 210 g",
+  "expected": {
+   "type": "mixed_fish",
+   "labels": [
+    "fresh"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1442047",
+  "name": "Pantene Intensive Repair šampon",
+  "brand": "Pantene",
+  "category": [
+   "Kosmetika",
+   "Vlasová péče",
+   "Šampony",
+   "Šampony",
+   "Pro ženy"
+  ],
+  "ingredients": "Aqua, Sodium Laureth Sulfate, Sodium Citrate, Cocamidopropyl Betaine, Sodium Xylenesulfonate, Sodium Chloride, Stearyl Alcohol, Cocamide MEA, Glycol Distearate, Parfum, Sodium Benzoate, Glycerin, Citric Acid, Cetyl Alcohol, Sodium Salicylate, Guar Hydroxypropyltrimonium Chloride, Trihydroxystearin, Sodium Hydroxide, Panthenol, Polyquaternium-6, Tetrasodium EDTA, Histidine, Hexyl Cinnamal",
+  "flags": [],
+  "amount": "90 ml",
+  "expected": {
+   "type": "shampoo",
+   "labels": []
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1417632",
+  "name": "Nivea Volume care šampon na vlasy",
+  "brand": "Nivea",
+  "category": [
+   "Kosmetika",
+   "Vlasová péče",
+   "Šampony",
+   "Šampony",
+   "Pro ženy"
+  ],
+  "ingredients": "Aqua, Sodium laureth sulfate, Cocamidopropyl betaine, Bambusa vulgaris shoot extract, Sodium citrate, Citric acid, Guar hydroxypropyltrimonium chloride, Glycerin, Propylene glycol, Butylene glycol, PEG-40 hydrogenated castor oil, Sodium chloride, Sodium hydroxide, Sodium benzoate, Benzyl alcohol, Citronellol, Alpha-isomethyl ionone, Parfum",
+  "flags": [],
+  "amount": "400 ml",
+  "expected": {
+   "type": "shampoo",
+   "labels": []
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "337314",
+  "name": "Pantene Intensive Repair šampón",
+  "brand": "Pantene",
+  "category": [
+   "Drogerie a kosmetika",
+   "Péče o vlasy",
+   "Šampony",
+   "Dámské"
+  ],
+  "ingredients": "Aqua, Sodium Laureth Sulfate, Sodium Citrate, Cocamidopropyl Betaine, Sodium Xylenesulfonate, Stearyl Alcohol, Sodium Lauryl Sulfate, Sodium Chloride, Cetyl Alcohol, Parfum, Citric Acid, Sodium Benzoate, Polyquaternium-6, Guar Hydroxypropyltrimonium Chloride, Tetrasodium EDTA, Sodium Hydroxide, Trihydroxystearin, Panthenol, Panthenyl Ethyl Ether, Hexyl Cinnamal, Hydroxycitronellal, Histidine, Magnesium Nitrate, Methylchloroisothiazolinone, Magnesium Chloride, Methylisothiazolinone",
+  "flags": [],
+  "amount": "400.0",
+  "expected": {
+   "type": "shampoo",
+   "labels": []
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1376225",
+  "name": "Head & Shoulders Classic Clean šampon proti lupům",
+  "brand": "Head&Shoulders",
+  "category": [
+   "Kosmetika",
+   "Vlasová péče",
+   "Šampony",
+   "Šampony",
+   "Pro ženy"
+  ],
+  "ingredients": null,
+  "flags": [],
+  "amount": "0,8 l",
+  "expected": {
+   "type": "shampoo",
+   "labels": [
+    "anti_dandruff"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1448098",
+  "name": "ISANA Šampon proti lupům",
+  "brand": "ISANA",
+  "category": [
+   "Kosmetika",
+   "Vlasová péče",
+   "Šampony",
+   "Šampony",
+   "Pro ženy"
+  ],
+  "ingredients": "Aqua, Sodium Laureth Sulfate, Cocamidopropyl Betaine, Sodium Chloride, Panthenol, Pantolactone, Niacinamide, Hydrolyzed Wheat Protein, Camellia Sinensis Leaf Extract, Mentha Aquatica Leaf Extract, Piroctone Olamine, Coco-Glucoside, Glyceryl Oleate, Tocopherol, Hydrogenated Palm Glycerides Citrate, PEG-3 Distearate, Hydroxypropyl Guar Hydroxypropyltrimonium Chloride, Glycerin, Tetrasodium EDTA, Propylene Glycol, Glucose, Parfum, Benzyl Alcohol, Hexyl Cinnamal, Limonene, Sodium Benzoate, Potassium Sorbate, Benzoic Acid, Phenoxyethanol, Citric Acid, Lactic Acid, Sodium Hydroxide",
+  "flags": [],
+  "amount": "300 ml",
+  "expected": {
+   "type": "shampoo",
+   "labels": [
+    "anti_dandruff"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "124117",
+  "name": "Head & Shoulders Extra Volume šampón proti lupům",
+  "brand": "Head & Shoulders",
+  "category": [
+   "Drogerie a kosmetika",
+   "Péče o vlasy",
+   "Šampony",
+   "Proti lupům"
+  ],
+  "ingredients": "Aqua, Sodium lauryl sulfate, Sodium laureth sulfate, Glycol distearate, Zinc carbonate, Sodium chloride, Sodium xylenesulfonate, Zinc pyrithione, Cocamidopropyl betaine, Dimethicone, Parfum, Sodium benzoate, Guar hydroxypropyltrimonium chloride, Hydrochloric acid, Hexyl cinnamal, Linalool, Magnesium carbonate hydroxide, Magnesium nitrate, Sodium polyphthalenesulfonate, Methylchloroisothiazolinone, Magnesium chloride, CI 42090, Mehylisothiazolinone, CI 17200.",
+  "flags": [],
+  "amount": "400.0",
+  "expected": {
+   "type": "shampoo",
+   "labels": [
+    "anti_dandruff"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "304464",
+  "name": "Syoss Intense Anti-Dandruff šampon proti lupům",
+  "brand": "Syoss",
+  "category": [
+   "Drogerie a kosmetika",
+   "Péče o vlasy",
+   "Šampony",
+   "Dámské"
+  ],
+  "ingredients": "Aqua (water, eau), Sodium laureth sulfate, Cocamidopropyl betaine, PEG-7 glyceryl cocoate, Centella asiatica leaf extract, Glycine, Lysine HCl, Piroctone olamine, Disodium cocoamphodiacetate, Cocamide MEA, Citric acid, Sodium benzoate, Sodium chloride, Parfum (fragrance), Glycol distearate, Polyquaternium-10, Laureth-4, Hydrogenated castor oil, Sodium hydroxide, Glycerin, Hexyl cinnamal, Linalool, Limonene, Benzyl salicylate, Butylene glycol, Lactic acid, Propylene glycol, Benzyl alcohol.",
+  "flags": [],
+  "amount": "440.0",
+  "expected": {
+   "type": "shampoo",
+   "labels": [
+    "anti_dandruff"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1298363",
+  "name": "Schauma Men Classic šampon pro muže",
+  "brand": "Schauma",
+  "category": [
+   "Kosmetika",
+   "Vlasová péče",
+   "Šampony",
+   "Šampony",
+   "Pro muže"
+  ],
+  "ingredients": "Aqua, Sodium Laureth Sulfate, Cocamidopropyl Betaine, Sodium Chloride, Panthenol, Hydrolyzed Keratin, Simmondsia Chinensis Seed Oil, Humulus Lupulus Cone Extract, Disodium Cocoamphodiacetate, Glycol Distearate, PEG-7 Glyceryl Cocoate, Sodium Benzoate, Cocamide MEA, Citric Acid, Laureth-4, Parfum, Hydrogenated Castor Oil, PEG-40 Hydrogenated Castor Oil, Polyquaternium-10, Propylene Glycol, Ethoxydiglycol, Hexyl Cinnamal, Glycerin, Limonene, Linalool",
+  "flags": [],
+  "amount": "400 ml",
+  "expected": {
+   "type": "shampoo",
+   "labels": [
+    "for_men"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1299615",
+  "name": "Syoss Men Intense Power šampon pro muže",
+  "brand": "Syoss",
+  "category": [
+   "Kosmetika",
+   "Vlasová péče",
+   "Šampony",
+   "Šampony",
+   "Pro muže"
+  ],
+  "ingredients": "Aqua, Sodium Laureth Sulfate, Cocamidopropyl Betaine, PEG-7 Glyceryl Cocoate, Hydrolyzed Keratin, Nymphaea Alba Root Extract, Panthenol, Prunus Armeniaca Kernel Oil, Sodium Chloride, Disodium Cocoamphodiacetate, Cocamide MEA, Glycol Distearate, Sodium Benzoate, Citric Acid, Laureth-4, PEG-40 Hydrogenated Castor Oil, Parfum, Hydrogenated Castor Oil, Propylene Glycol, PEG-120 Methyl Glucose Dioleate, Polyquaternium-10, Hexyl Cinnamal, Glycerin, Sorbitol, Hexyl Salicylate, Benzyl Salicylate, Linalool, Formic Acid, Phenoxyethanol, Potassium Sorbate, Mica, CI 77891",
+  "flags": [],
+  "amount": "440 ml",
+  "expected": {
+   "type": "shampoo",
+   "labels": [
+    "for_men"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1361149",
+  "name": "Bione cosmetics BIO Vlasový šampon kopřiva a panthenol",
+  "brand": "BIONE COSMETICS",
+  "category": [
+   "Kosmetika",
+   "Vlasová péče",
+   "Šampony",
+   "Šampony",
+   "Pro ženy"
+  ],
+  "ingredients": "AQUA, SODIUM C14-16 OLEFIN SULFONATE, COCAMINE OXIDE, SODIUM COCOYL GLUTAMATE, COCAMIDOPROPYL BETAINE, LECITHIN, SODIUM CHLORIDE, LACTIC ACID, PANTHENOL, PARFUM, INOSITOL, URTICA DIOICA EXTRACT, LAURYL GLUCOSIDE, PHENOXYETHANOL, C.I. 42 051, C.I. 19140.",
+  "flags": [
+   "local-brand",
+   "bio"
+  ],
+  "amount": "260 ml",
+  "expected": {
+   "type": "shampoo",
+   "labels": [
+    "bio"
+   ]
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "197215",
+  "name": "laSaponaria BIO Šampon se šalvějí a citrónem",
+  "brand": "laSaponaria",
+  "category": [
+   "Drogerie a kosmetika",
+   "Drogerie EKO a šetrná k přírodě",
+   "Péče o vlasy",
+   "Šampony",
+   "Normální a mastné vlasy"
+  ],
+  "ingredients": "Aqua, Salvia Officinalis Leaf Water*, Coco-Glucoside, Sodium Coco-Sulfate, Linum Usitatissimum Seed Extract*, Urtica Dioica Leaf Extract*, Moringa Pterygosperma Seed Extract, Glyceryl Oleate, Saccharide Isomerate, Salvia Officinalis Oil*, Citrus Limon Peel Oil*, Potassium Undecylenoyl Hydrolyzed Wheat Protein, Glycerin, Limonene, Sodium Benzoate, Benzyl Alcohol, Sodium Dehydroacetate, Potassium Sorbate, Sodium Phytate, Maltodextrin, Sodium Citrate, Citric Acid, Sodium Chloride. * ingredience z ekologického zemědělství",
+  "flags": [
+   "vegan",
+   "bio",
+   "eko"
+  ],
+  "amount": "200.0",
+  "expected": {
+   "type": "shampoo",
+   "labels": [
+    "bio"
+   ]
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1410886",
+  "name": "Batiste Cherry Suchý šampon",
+  "brand": "Batiste",
+  "category": [
+   "Kosmetika",
+   "Vlasová péče",
+   "Šampony",
+   "Suché šampony"
+  ],
+  "ingredients": "\"Butane Isobutane Propane Oryza Sativa (Rice) Starch Alcohol Denat. Parfum (fragrance) Cetrimonium Chloride Distearyldimonium Chloride Limonene Linalool \"",
+  "flags": [],
+  "amount": "200 ml",
+  "expected": {
+   "type": "dry_shampoo",
+   "labels": []
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1410887",
+  "name": "Batiste Fresh Suchý šampon",
+  "brand": "Batiste",
+  "category": [
+   "Kosmetika",
+   "Vlasová péče",
+   "Šampony",
+   "Suché šampony"
+  ],
+  "ingredients": "BUTANE, ISOBUTANE, PROPANE, ORYZA SATIVA (RICE) STARCH, ALCOHOL DENAT., PARFUM (FRAGRANCE), CETRIMONIUM CHLORIDE, DISTEARYLDIMONIUM CHLORIDE, BENZYL CALCYLATE, HEXYL CINNAMAL, HYDROXYCITRONELLAL, LIMONENE, LINALOOL.",
+  "flags": [],
+  "amount": "200 ml",
+  "expected": {
+   "type": "dry_shampoo",
+   "labels": []
+  }
+ },
+ {
+  "store": "rohlik",
+  "id": "1472055",
+  "name": "Batiste Original suchý šampon",
+  "brand": "Batiste",
+  "category": [
+   "Kosmetika",
+   "Vlasová péče",
+   "Šampony",
+   "Suché šampony"
+  ],
+  "ingredients": "Butane, Isobutane, Propane, Oryza Sativa (Rice) Starch, Alcohol Denat., Parfum (Frangrance), Cetrimonium Chloride, Distearyldimonium Chloride, Alpha-Isomethyl Ionene, Benzyl Benzoate, Benzyl Salicylate, Citral, Geraniol, Limonene, Linalool.",
+  "flags": [],
+  "amount": "50 ml",
+  "expected": {
+   "type": "dry_shampoo",
+   "labels": []
+  }
+ },
+ {
+  "store": "kosik",
+  "id": "662648",
+  "name": "laSaponaria BIO Sprchový gel a šampon po opalování",
+  "brand": "laSaponaria",
+  "category": [
+   "Drogerie a kosmetika",
+   "Drogerie EKO a šetrná k přírodě",
+   "Sprchové gely, mýdla, pěny",
+   "Sprchové gely a krémy"
+  ],
+  "ingredients": "Aqua, Aloe Barbadensis, Leaf Juice*, Coco-Glucoside, Sodium Coco-Glucoside Tartrate, Glyceryl Oleate, Sodium Pca, Citrus Aurantifolia Peel Oil Distilled, Glycerin, Mentha Spicata Herb Oil*, Ocimum Basilicum Oil*, Calendula Officinalis Flower Extract*, Citric Acid, Xanthan Gum, Sodium Benzoate, Potassium Sorbate, Sodium Phytate, Benzyl Alcohol, Sodium Dehydroacetate, Limonene, Linalool, Citral (*Z ekologického zemědělství)",
+  "flags": [
+   "vegan",
+   "bio",
+   "eko"
+  ],
+  "amount": "150.0",
+  "expected": {
+   "type": "body_wash",
+   "labels": [
+    "also:shampoo",
+    "bio",
+    "hair_and_body",
+    "vegan"
+   ]
+  }
+ }
+]

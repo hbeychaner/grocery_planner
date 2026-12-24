@@ -1,0 +1,1655 @@
+# Product type and label rules (see PRODUCT_TYPING_PLAN.md).
+#
+# All patterns are regular expressions matched against lower-case text with
+# Czech accents removed: "borůvky" is written "boruvk".
+#
+# After editing, preview what would move:
+#   .venv/bin/python -m scripts.classify_catalog --dry-run
+
+# Fruits recognised in names and ingredient lists. `plural` names the berry type
+# and the `contains:` label of a mix; the key names the `flavour:` label.
+fruits:
+  blueberry:   {plural: blueberries, pattern: 'blueberr|boruv', aliases: [blueberry, boruvkovy, boruvkova]}
+  raspberry:   {plural: raspberries, pattern: 'raspberr|malin', aliases: [raspberry, malinovy, malinova]}
+  strawberry:  {plural: strawberries, pattern: 'strawberr|jahod|jahud', aliases: [strawberry, jahodovy, jahodova]}
+  blackberry:  {plural: blackberries, pattern: 'blackberr|ostruzin', aliases: [blackberry]}
+  cranberry:   {plural: cranberries, pattern: 'cranberr|brusin|klikv', aliases: [cranberry, brusinkovy]}
+  currant:     {plural: currants, pattern: 'currant|rybiz', aliases: [currant, rybizovy]}
+  mulberry:    {plural: mulberries, pattern: 'morus', aliases: [mulberry]}
+  apple:       {plural: apples, pattern: '\bapples?\b|(?<!granatove )(?<!granatova )(?<!granatoveho )(?<!granatovych )(jablk|jablec|jablon|jablek)', aliases: [apple, jablecny]}
+  banana:      {plural: bananas, pattern: 'banan', aliases: [banana]}
+  peach:       {plural: peaches, pattern: '\bpeach|broskv|broskev', aliases: [peach]}
+  apricot:     {plural: apricots, pattern: 'apricot|merun', aliases: [apricot, merunkovy]}
+  cherry:      {plural: cherries, pattern: 'cherry|cherries|visn|visen|tresn|tresen', aliases: [cherry, visnovy]}
+  plum:        {plural: plums, pattern: '\bplum\b|svest|povidl|\bblum', aliases: [plum, svestkovy]}
+  pear:        {plural: pears, pattern: '\bpears?\b|hrusk|hrusek', aliases: [pear]}
+  mango:       {plural: mangos, pattern: 'mango', aliases: [mango]}
+  pineapple:   {plural: pineapples, pattern: 'pineapple|ananas', aliases: [pineapple]}
+  kiwi:        {plural: kiwis, pattern: 'kiwi', aliases: [kiwi]}
+  dragon_fruit: {plural: dragon_fruits, pattern: 'draci ovoce|pitahaj', aliases: [dragon fruit]}
+  fig:         {plural: figs, pattern: '\bfik', aliases: [fig]}
+  date:        {plural: dates, pattern: '\bdatl(?!ea)', aliases: [date]}
+  orange:      {plural: oranges, pattern: '\borange\b|pomeranc', aliases: [orange]}
+  mandarin:    {plural: mandarins, pattern: 'mandarin', aliases: [mandarin]}
+  lemon:       {plural: lemons, pattern: '\blemon\b|\bcitron', aliases: [lemon]}
+  rosehip:     {plural: rosehips, pattern: 'sipk', aliases: [rosehip]}
+  gooseberry:  {plural: gooseberries, pattern: 'angrest', aliases: [gooseberry]}
+  raisin:      {plural: raisins, pattern: 'rozink', aliases: [raisin]}
+  papaya:      {plural: papayas, pattern: 'papaj|papaya', aliases: [papaya]}
+  physalis:    {plural: physalis, pattern: 'physalis|mochyn', aliases: [physalis]}
+  passion_fruit: {plural: passion_fruits, pattern: 'passion ?fruit|marakuj|maracuj', aliases: [passion fruit]}
+
+# Types a plain fruit can have.
+berry_types: [blueberries, raspberries, strawberries, blackberries, cranberries, currants, mulberries, apples, bananas, peaches, apricots, cherries, plums, pears, mangos, pineapples, kiwis, dragon_fruits, figs, dates, oranges, mandarins, lemons, rosehips, gooseberries, raisins, papayas, passion_fruits, physalis]
+
+# What a search may be called, and the form shown when none is asked for.
+types:
+  blueberries:  {aliases: [blueberries, blueberry, boruvky], default: fresh}
+  raspberries:  {aliases: [raspberries, raspberry, maliny], default: fresh}
+  strawberries: {aliases: [strawberries, strawberry, jahody], default: fresh}
+  # `split` lists the results in groups, in this order
+  milk:         {aliases: [milk, mleko], split: [fresh, long_life]}
+  oat_drink:    {aliases: [oat milk, oat drink, ovesne mleko, ovesny napoj]}
+  tuna:         {aliases: [tuna, tunak], default: canned}
+  shampoo:      {aliases: [shampoo, sampon]}
+  body_wash:    {aliases: [body wash, shower gel, sprchovy gel]}
+  dry_shampoo:  {aliases: [dry shampoo, suchy sampon]}
+  jam:          {aliases: [jam, jelly, dzem, marmelada], flavoured: true}
+  yoghurt:      {aliases: [yogurt, yoghurt, jogurt], flavoured: true}
+  blackberries:   {aliases: [blackberries, blackberry, ostruziny], default: fresh}
+  cranberries:    {aliases: [cranberries, cranberry, brusinky, klikva], default: fresh}
+  currants:       {aliases: [currants, currant, rybiz], default: fresh}
+  mulberries:     {aliases: [mulberries, mulberry, moruse], default: fresh}
+  apples:         {aliases: [apples, apple, jablka], default: fresh}
+  bananas:        {aliases: [bananas, banana, banany], default: fresh}
+  peaches:        {aliases: [peaches, peach, broskve], default: fresh}
+  apricots:       {aliases: [apricots, apricot, merunky], default: fresh}
+  cherries:       {aliases: [cherries, cherry, visne, tresne], default: fresh}
+  plums:          {aliases: [plums, plum, svestky], default: fresh}
+  pears:          {aliases: [pears, pear, hrusky], default: fresh}
+  mangos:         {aliases: [mangos, mango], default: fresh}
+  pineapples:     {aliases: [pineapples, pineapple, ananas], default: fresh}
+  kiwis:          {aliases: [kiwis, kiwi], default: fresh}
+  dragon_fruits:  {aliases: [dragon fruits, dragon fruit, draci ovoce], default: fresh}
+  figs:           {aliases: [figs, fig, fiky], default: fresh}
+  dates:          {aliases: [dates, date, datle], default: dried}
+  oranges:        {aliases: [oranges, orange, pomerance], default: fresh}
+  mandarins:      {aliases: [mandarins, mandarin, mandarinky], default: fresh}
+  lemons:         {aliases: [lemons, lemon, citrony], default: fresh}
+  rosehips:       {aliases: [rosehips, rosehip, sipky], default: fresh}
+  gooseberries:   {aliases: [gooseberries, gooseberry, angrest], default: fresh}
+  raisins:        {aliases: [raisins, raisin, rozinky], default: dried}
+  papayas:        {aliases: [papayas, papaya, papaja], default: fresh}
+  passion_fruits: {aliases: [passion fruits, passion fruit, maracuja], default: fresh}
+  physalis:       {aliases: [physalis, mochyne], default: fresh}
+  face_wash:    {aliases: [face wash, cistici gel]}
+  granola:      {aliases: [granola], flavoured: true}
+  muesli:       {aliases: [muesli, musli], flavoured: true}
+  porridge:     {aliases: [porridge, kase], flavoured: true}
+  oats:         {aliases: [oats, oat flakes, ovesne vlocky]}
+  flakes:       {aliases: [flakes, vlocky]}
+  cereal:       {aliases: [cereal, cereals, cerealie], flavoured: true}
+  meal_drink:   {aliases: [meal drink, meal replacement, drinkable meal], flavoured: true}
+  meal_powder:  {aliases: [meal powder], flavoured: true}
+  smoothie:     {aliases: [smoothie], flavoured: true}
+  beer:               {aliases: [beer, pivo], default: alcoholic}
+  radler:             {aliases: [radler], default: alcoholic, flavoured: true}
+  malt_drink:         {aliases: [malt drink], default: alcoholic}
+  cider:              {aliases: [cider], default: alcoholic, flavoured: true}
+  wine:               {aliases: [wine, vino], default: alcoholic}
+  sparkling_wine:     {aliases: [sparkling wine, prosecco, champagne, sekt, sumive vino], default: alcoholic}
+  flavoured_wine:     {aliases: [flavoured wine, fruit wine, ovocne vino], default: alcoholic, flavoured: true}
+  mulled_wine:        {aliases: [mulled wine, svarene vino, svarak], default: alcoholic}
+  fortified_wine:     {aliases: [fortified wine, port wine, sherry, portske vino]}
+  vermouth:           {aliases: [vermouth, vermut], default: alcoholic}
+  sangria:            {aliases: [sangria]}
+  sake:               {aliases: [sake]}
+  premixed_cocktail:  {aliases: [premixed cocktail, cocktail, koktejl], default: alcoholic}
+  aperitif:           {aliases: [aperitif, aperitiv], default: alcoholic}
+  vodka:              {aliases: [vodka], default: alcoholic}
+  gin:                {aliases: [gin], default: alcoholic}
+  rum:                {aliases: [rum], default: alcoholic}
+  tuzemak:            {aliases: [tuzemak, tuzemsky]}
+  whisky:             {aliases: [whisky, whiskey, bourbon], default: alcoholic}
+  brandy:             {aliases: [brandy, cognac, konak]}
+  tequila:            {aliases: [tequila]}
+  absinthe:           {aliases: [absinthe, absinth]}
+  fruit_brandy:       {aliases: [fruit brandy, palenka, slivovice]}
+  liqueur:            {aliases: [liqueur, liker], default: alcoholic, flavoured: true}
+  mead:               {aliases: [mead, medovina]}
+  multivitamin:       {aliases: [multivitamin, multivitamins]}
+  vitamin_c:          {aliases: [vitamin c]}
+  vitamin_d:          {aliases: [vitamin d]}
+  b_vitamins:         {aliases: [b vitamins, vitamin b, b-komplex]}
+  magnesium:          {aliases: [magnesium, horcik]}
+  zinc:               {aliases: [zinc, zinek]}
+  iron:               {aliases: [iron, zelezo]}
+  calcium:            {aliases: [calcium, vapnik]}
+  omega_3:            {aliases: [omega 3, omega-3, fish oil, rybi olej]}
+  probiotics:         {aliases: [probiotics, probiotika]}
+  collagen:           {aliases: [collagen, kolagen]}
+  fibre:              {aliases: [fibre, fiber, psyllium, vlaknina]}
+  protein_powder:     {aliases: [protein powder, whey protein, whey], flavoured: true}
+  creatine:           {aliases: [creatine, kreatin], flavoured: true}
+  amino_acids:        {aliases: [amino acids, bcaa, aminokyseliny]}
+  pre_workout:        {aliases: [pre-workout, preworkout]}
+  electrolytes:       {aliases: [electrolytes, elektrolyty], flavoured: true}
+  sports_drink:       {aliases: [sports drink, isotonic drink, iontovy napoj], flavoured: true}
+  energy_drink:       {aliases: [energy drink, energeticky napoj], flavoured: true}
+  energy_gel:         {aliases: [energy gel], flavoured: true}
+  superfood_powder:   {aliases: [superfood powder]}
+  joint_support:      {aliases: [joint support]}
+  sleep_support:      {aliases: [sleep support]}
+  protein_bar:        {aliases: [protein bar, proteinova tycinka], flavoured: true}
+  protein_dessert:    {aliases: [protein pudding, protein dessert], flavoured: true}
+  potatoes: {aliases: [potatoes, potato, brambory], default: fresh}
+  sweet_potatoes: {aliases: [sweet potatoes, sweet potato, bataty], default: fresh}
+  onions: {aliases: [onions, onion, cibule], default: fresh}
+  spring_onions: {aliases: [spring onions, spring onion, jarni cibulka], default: fresh}
+  shallots: {aliases: [shallots, salotka], default: fresh}
+  garlic: {aliases: [garlic, cesnek], default: fresh}
+  leek: {aliases: [leek, leeks, porek], default: fresh}
+  tomatoes: {aliases: [tomatoes, tomato, rajcata], default: fresh}
+  cucumbers: {aliases: [cucumber, cucumbers, okurka, okurka hadovka], default: fresh}
+  zucchini: {aliases: [zucchini, courgette, cuketa], default: fresh}
+  eggplant: {aliases: [eggplant, aubergine, lilek], default: fresh}
+  bell_peppers: {aliases: [pepper, peppers, bell pepper, bell peppers, paprika], default: fresh}
+  chilli_peppers: {aliases: [chilli peppers, chili peppers, chilli papricky], default: fresh}
+  carrots: {aliases: [carrots, carrot, mrkev], default: fresh}
+  celery: {aliases: [celery, celeriac, celer], default: fresh}
+  radishes: {aliases: [radish, radishes, redkvicky], default: fresh}
+  beetroot: {aliases: [beetroot, cervena repa], default: fresh}
+  parsley_root: {aliases: [parsley root, petrzel], default: fresh}
+  cabbage: {aliases: [cabbage, zeli], default: fresh}
+  chinese_cabbage: {aliases: [chinese cabbage, cinske zeli], default: fresh}
+  broccoli: {aliases: [broccoli, brokolice], default: fresh}
+  cauliflower: {aliases: [cauliflower, kvetak], default: fresh}
+  spinach: {aliases: [spinach, spenat], default: fresh}
+  arugula: {aliases: [arugula, rocket, rukola], default: fresh}
+  iceberg_lettuce: {aliases: [iceberg lettuce, ledovy salat], default: fresh}
+  lettuce: {aliases: [lettuce, salat], default: fresh}
+  mushrooms: {aliases: [mushrooms, mushroom, zampiony], default: fresh}
+  green_beans: {aliases: [green beans, zelene fazolky], default: fresh}
+  peas: {aliases: [peas, hrasek], default: fresh}
+  sweetcorn: {aliases: [sweetcorn, corn, kukurice], default: fresh}
+  pumpkin: {aliases: [pumpkin, dyne], default: fresh}
+  ginger: {aliases: [ginger, zazvor], default: fresh}
+  limes: {aliases: [limes, lime, limetka, limetky], default: fresh}
+  grapefruits: {aliases: [grapefruit, grapefruits, grep], default: fresh}
+  pomegranates: {aliases: [pomegranate, pomegranates, granatove jablko], default: fresh}
+  watermelon: {aliases: [watermelon, vodni meloun], default: fresh}
+  melon: {aliases: [melon, meloun], default: fresh}
+  avocados: {aliases: [avocado, avocados, avokado], default: fresh}
+  grapes: {aliases: [grapes, grape, hroznove vino], default: fresh}
+  salmon: {aliases: [salmon, losos], default: fresh}
+  cod: {aliases: [cod, treska], default: fresh}
+  oregano: {aliases: [oregano], default: dried}
+  basil: {aliases: [basil, bazalka], default: dried}
+  thyme: {aliases: [thyme, tymian], default: dried}
+  rosemary: {aliases: [rosemary, rozmaryn], default: dried}
+  bay_leaf: {aliases: [bay leaf, bay leaves, bobkovy list], default: dried}
+  turmeric: {aliases: [turmeric, kurkuma], default: dried}
+  lentils: {aliases: [lentils, cocka], default: dried}
+  chickpeas: {aliases: [chickpeas, cizrna], default: dried}
+  kidney_beans: {aliases: [kidney beans, cervene fazole], default: canned}
+  butter: {aliases: [butter, maslo]}
+  ghee: {aliases: [ghee, ghi, prepustene maslo]}
+  margarine: {aliases: [margarine, margarin]}
+  butter_spread: {aliases: [spreadable butter, pomazankove maslo]}
+  lard: {aliases: [lard, sadlo]}
+  whipping_cream: {aliases: [heavy cream, whipping cream, smetana ke slehani]}
+  cooking_cream: {aliases: [cooking cream, smetana na vareni]}
+  sour_cream: {aliases: [sour cream, zakysana smetana]}
+  spray_cream: {aliases: [whipped cream, slehacka]}
+  coffee_cream: {aliases: [coffee cream, smetana do kavy]}
+  eggs: {aliases: [eggs, egg, vejce]}
+  quail_eggs: {aliases: [quail eggs, krepelci vejce]}
+  yeast: {aliases: [yeast, drozdi]}
+  skyr: {aliases: [skyr]}
+  quark: {aliases: [quark, tvaroh]}
+  kefir: {aliases: [kefir]}
+  buttermilk: {aliases: [buttermilk, podmasli]}
+  pudding: {aliases: [pudding, pudink]}
+  rice_pudding: {aliases: [rice pudding, mlecna ryze]}
+  pudding_powder: {aliases: [pudding powder]}
+  mozzarella: {aliases: [mozzarella]}
+  burrata: {aliases: [burrata]}
+  ricotta: {aliases: [ricotta]}
+  mascarpone: {aliases: [mascarpone]}
+  parmesan: {aliases: [parmesan, parmazan, parmigiano reggiano]}
+  grana_padano: {aliases: [grana padano]}
+  pecorino: {aliases: [pecorino]}
+  cottage_cheese: {aliases: [cottage cheese, cottage, cottage syr]}
+  cream_cheese: {aliases: [cream cheese, lucina]}
+  processed_cheese: {aliases: [processed cheese, taveny syr]}
+  brie: {aliases: [brie]}
+  camembert: {aliases: [camembert, hermelin]}
+  blue_cheese: {aliases: [blue cheese, niva]}
+  feta: {aliases: [feta, feta cheese]}
+  balkan_cheese: {aliases: [balkan cheese, balkansky syr]}
+  halloumi: {aliases: [halloumi]}
+  cheddar: {aliases: [cheddar, cedar]}
+  gouda: {aliases: [gouda]}
+  eidam: {aliases: [eidam, eidam cheese, edam]}
+  emmental: {aliases: [emmental, ementaler]}
+  goat_cheese: {aliases: [goat cheese, kozi syr]}
+  sheep_cheese: {aliases: [sheep cheese, ovci syr]}
+  raclette: {aliases: [raclette]}
+  plant_cheese: {aliases: [plant cheese, vegan cheese]}
+  bread: {aliases: [bread, chleb]}
+  sandwich_bread: {aliases: [toast bread, sandwich bread, toustovy chleb]}
+  roll: {aliases: [roll, rolls, rohlik, rohliky]}
+  bun: {aliases: [bun, houska, kaiserka]}
+  baguette: {aliases: [baguette, bageta]}
+  croissant: {aliases: [croissant, croissants]}
+  tortilla: {aliases: [tortilla, tortillas, tortilla wraps]}
+  flatbread: {aliases: [flatbread, pita]}
+  breadcrumbs: {aliases: [breadcrumbs, strouhanka]}
+  burger_bun: {aliases: [burger buns, burger bun]}
+  tiramisu: {aliases: [tiramisu]}
+  chicken_breast: {aliases: [chicken breast, chicken breasts, kureci prsa]}
+  chicken_thighs: {aliases: [chicken thighs, chicken thigh, kureci stehna]}
+  chicken_wings: {aliases: [chicken wings, kureci kridla]}
+  whole_chicken: {aliases: [whole chicken, cele kure]}
+  turkey_breast: {aliases: [turkey breast, kruti prsa]}
+  minced_beef: {aliases: [minced beef, ground beef, mlete hovezi maso]}
+  minced_pork: {aliases: [minced pork, mlete veprove maso]}
+  pork_tenderloin: {aliases: [pork tenderloin, veprova panenka]}
+  pork_neck: {aliases: [pork neck, veprova krkovice]}
+  pork_belly: {aliases: [pork belly, veprovy bok]}
+  pork_ribs: {aliases: [pork ribs, veprova zebra]}
+  pork_chops: {aliases: [pork chops, veprova kotleta]}
+  beef_steak: {aliases: [beef steak, hovezi steak]}
+  beef_tenderloin: {aliases: [beef tenderloin, hovezi svickova]}
+  ham: {aliases: [ham, sunka]}
+  bacon: {aliases: [bacon, slanina]}
+  prosciutto: {aliases: [prosciutto]}
+  shrimp: {aliases: [shrimp, shrimps, prawns, krevety]}
+  burgers: {aliases: [burger patties]}
+  flour: {aliases: [flour, mouka]}
+  almond_flour: {aliases: [almond flour, mandlova mouka]}
+  semolina: {aliases: [semolina, krupice]}
+  sugar: {aliases: [sugar, cukr]}
+  powdered_sugar: {aliases: [powdered sugar, icing sugar, cukr moucka]}
+  vanilla_sugar: {aliases: [vanilla sugar, vanilkovy cukr]}
+  maple_syrup: {aliases: [maple syrup, javorovy sirup]}
+  baking_powder: {aliases: [baking powder, kyprici prasek]}
+  baking_soda: {aliases: [baking soda, jedla soda]}
+  cocoa_powder: {aliases: [cocoa powder, cocoa, kakao]}
+  cornstarch: {aliases: [cornstarch, corn starch, kukuricny skrob]}
+  honey: {aliases: [honey, med]}
+  peanut_butter: {aliases: [peanut butter, arasidove maslo]}
+  chocolate_spread: {aliases: [chocolate spread]}
+  rice: {aliases: [rice, ryze]}
+  pasta: {aliases: [pasta, testoviny]}
+  gnocchi: {aliases: [gnocchi]}
+  couscous: {aliases: [couscous, kuskus]}
+  bulgur: {aliases: [bulgur]}
+  quinoa: {aliases: [quinoa]}
+  buckwheat: {aliases: [buckwheat, pohanka]}
+  millet: {aliases: [millet, jahly]}
+  barley: {aliases: [barley, kroupy]}
+  salt: {aliases: [salt, sul]}
+  black_pepper: {aliases: [black pepper, cerny pepr]}
+  sweet_paprika: {aliases: [sweet paprika, sladka paprika]}
+  smoked_paprika: {aliases: [smoked paprika, uzena paprika]}
+  hot_paprika: {aliases: [hot paprika, paliva paprika]}
+  cumin: {aliases: [cumin, rimsky kmin]}
+  caraway: {aliases: [caraway, kmin]}
+  cinnamon: {aliases: [cinnamon, skorice]}
+  nutmeg: {aliases: [nutmeg, muskatovy orisek]}
+  curry_powder: {aliases: [curry powder, kari koreni]}
+  chilli_flakes: {aliases: [chili flakes, chilli flakes, chilli vlocky]}
+  garlic_powder: {aliases: [garlic powder, suseny cesnek]}
+  cardamom: {aliases: [cardamom, kardamom]}
+  cloves: {aliases: [cloves, hrebicek]}
+  olive_oil: {aliases: [olive oil, olivovy olej]}
+  sunflower_oil: {aliases: [sunflower oil, slunecnicovy olej]}
+  rapeseed_oil: {aliases: [rapeseed oil, canola oil, repkovy olej]}
+  coconut_oil: {aliases: [coconut oil, kokosovy olej]}
+  balsamic_vinegar: {aliases: [balsamic vinegar, balzamikovy ocet]}
+  apple_cider_vinegar: {aliases: [apple cider vinegar, jablecny ocet]}
+  soy_sauce: {aliases: [soy sauce, sojova omacka]}
+  ketchup: {aliases: [ketchup, kecup]}
+  mustard: {aliases: [mustard, horcice]}
+  mayonnaise: {aliases: [mayonnaise, mayo, majoneza]}
+  pesto: {aliases: [pesto]}
+  canned_tomatoes: {aliases: [canned tomatoes, loupana rajcata]}
+  tomato_paste: {aliases: [tomato paste, rajcatovy protlak]}
+  sauerkraut: {aliases: [sauerkraut, kysane zeli]}
+  pickled_gherkins: {aliases: [pickles, gherkins]}
+  chocolate: {aliases: [chocolate, cokolada]}
+  biscuit: {aliases: [biscuits, cookies, susenky]}
+  wafer: {aliases: [wafers, oplatky]}
+  water: {aliases: [water, voda]}
+  cola: {aliases: [cola, kola]}
+  lemonade: {aliases: [lemonade, limonada]}
+  tonic: {aliases: [tonic]}
+  coffee: {aliases: [coffee, kava]}
+  coconut_milk: {aliases: [coconut milk, kokosove mleko]}
+  almond_drink: {aliases: [almond milk, almond drink, mandlove mleko]}
+  soy_drink: {aliases: [soy milk, soy drink, sojove mleko]}
+  rice_drink: {aliases: [rice milk, rice drink, ryzove mleko]}
+  baked_beans: {aliases: [baked beans, fazole v tomate]}
+  trail_mix: {aliases: [trail mix, nut mix, studentska smes]}
+  kimchi: {aliases: [kimchi]}
+  tvaruzky: {aliases: [olomouc cheese, tvaruzky, olomoucke tvaruzky]}
+  bryndza: {aliases: [bryndza]}
+  seaweed: {aliases: [seaweed, nori]}
+  toothpaste: {aliases: [toothpaste, zubni pasta]}
+  hand_soap_liquid: {aliases: [liquid hand soap, liquid soap, tekute mydlo]}
+  hand_soap_bar: {aliases: [bar soap, tuhe mydlo]}
+  laundry_detergent: {aliases: [laundry detergent, praci prasek, praci gel]}
+  hand_dishwash: {aliases: [dish soap, prostredek na nadobi]}
+  dishwasher_detergent: {aliases: [dishwasher tablets, tablety do mycky]}
+  toilet_paper: {aliases: [toilet paper, toaletni papir]}
+  paper_towels: {aliases: [paper towels, kuchynske uterky]}
+  trash_bags: {aliases: [trash bags, pytle na odpadky]}
+  deodorant: {aliases: [deodorant, antiperspirant]}
+  fabric_softener: {aliases: [fabric softener, avivaz]}
+  ice_cream: {aliases: [ice cream, zmrzlina], flavoured: true}
+  juice_nectar: {aliases: [juice, dzus], flavoured: true, default: juice_100}
+  tea: {aliases: [tea, caj], flavoured: true}
+  syrup: {aliases: [syrup, sirup], flavoured: true}
+  iced_tea: {aliases: [iced tea, ledovy caj], flavoured: true}
+  flavoured_water: {aliases: [flavoured water, ochucena voda], flavoured: true}
+
+# Searches that cover several types. All of them are shown.
+groups:
+  fruit: {aliases: [fruit, ovoce], default: fresh, types: [blueberries, raspberries, strawberries, blackberries, cranberries, currants, mulberries, apples, bananas, peaches, apricots, cherries, plums, pears, mangos, pineapples, kiwis, dragon_fruits, figs, dates, oranges, mandarins, lemons, rosehips, gooseberries, raisins, papayas, passion_fruits, physalis, fruit_mix]}
+  cheese: {aliases: [cheese, syr], types: [gouda, eidam, cheddar, emmental, mozzarella, burrata, ricotta, mascarpone, parmesan, grana_padano, pecorino, cottage_cheese, cream_cheese, processed_cheese, brie, camembert, blue_cheese, feta, balkan_cheese, halloumi, grill_cheese, steamed_cheese, goat_cheese, sheep_cheese, bryndza, raclette, tvaruzky, cheese_mix, other_cheese]}
+  chicken: {aliases: [chicken, kure, kureci maso], types: [chicken_breast, chicken_thighs, chicken_wings, whole_chicken, chicken_minced, chicken_other]}
+  turkey: {aliases: [turkey, kruta, kruti maso], types: [turkey_breast, turkey_minced, turkey_other]}
+  beef: {aliases: [beef, hovezi, hovezi maso], types: [beef_steak, beef_tenderloin, beef_loin, beef_shank, beef_ribs, beef_brisket, beef_shoulder, beef_round, beef_tartare, beef_other, minced_beef]}
+  pork: {aliases: [pork, veprove, veprove maso], types: [pork_tenderloin, pork_neck, pork_chops, pork_ribs, pork_belly, pork_shoulder, pork_knuckle, pork_leg, pork_other, minced_pork]}
+  minced_meat: {aliases: [minced meat, ground meat, mlete maso], types: [minced_beef, minced_pork, minced_mix, chicken_minced, turkey_minced]}
+  cream_group: {aliases: [cream, smetana], types: [cream, whipping_cream, cooking_cream, sour_cream, coffee_cream]}
+  oil: {aliases: [oil, olej], types: [sunflower_oil, rapeseed_oil, olive_oil, coconut_oil, frying_oil, other_oil]}
+
+# Searches that mean a type plus labels, when the words alone do not say so.
+phrases:
+  dry yeast: [yeast, dried]
+  white yogurt: [yoghurt, plain]
+  white yoghurt: [yoghurt, plain]
+  bily jogurt: [yoghurt, plain]
+  greek yogurt: [yoghurt, greek]
+  greek yoghurt: [yoghurt, greek]
+  recky jogurt: [yoghurt, greek]
+  pilsner: [beer, lager]
+  pilsner urquell: [beer, 'brand:pilsner_urquell']
+  coke: [cola, 'brand:coca_cola']
+  coca-cola: [cola, 'brand:coca_cola']
+  nutella: [chocolate_spread, 'brand:nutella']
+  rama margarine: [margarine, 'brand:rama']
+  rama: [margarine, 'brand:rama']
+  flora margarine: [margarine, 'brand:flora']
+  flora: [margarine, 'brand:flora']
+  baking margarine: [margarine, for_baking]
+  hera: [margarine, for_baking]
+  free range eggs: [eggs, free_range]
+  vejce z volneho chovu: [eggs, free_range]
+  sourdough bread: [bread, sourdough]
+  kvaskovy chleb: [bread, sourdough]
+  plain flour: [flour, fine]
+  hladka mouka: [flour, fine]
+  semi-coarse flour: [flour, semi_coarse]
+  polohruba mouka: [flour, semi_coarse]
+  coarse flour: [flour, coarse]
+  hruba mouka: [flour, coarse]
+  whole wheat flour: [flour, wholegrain, wheat]
+  celozrnna psenicna mouka: [flour, wholegrain, wheat]
+  celozrnna mouka: [flour, wholegrain]
+  rye flour: [flour, rye]
+  zitna mouka: [flour, rye]
+  brown sugar: [sugar, cane]
+  trtinovy cukr: [sugar, cane]
+  basmati rice: [rice, basmati]
+  jasmine rice: [rice, jasmine]
+  arborio rice: [rice, arborio]
+  brown rice: [rice, brown]
+  parboiled rice: [rice, parboiled]
+  sushi rice: [rice, sushi]
+  spaghetti: [pasta, spaghetti]
+  spagety: [pasta, spaghetti]
+  penne: [pasta, penne]
+  fusilli: [pasta, fusilli]
+  sea salt: [salt, sea]
+  dark chocolate: [chocolate, dark]
+  milk chocolate: [chocolate, milk]
+  white chocolate: [chocolate, white]
+  butter cookies: [biscuit, butter]
+  coffee beans: [coffee, beans]
+  ground coffee: [coffee, ground]
+  instant coffee: [coffee, instant]
+  black tea: [tea, black]
+  green tea: [tea, green]
+  sparkling water: [water, sparkling]
+  perliva voda: [water, sparkling]
+  still water: [water, still]
+  neperliva voda: [water, still]
+  mineral water: [water, mineral]
+  cherry tomatoes: [tomatoes, cherry]
+  vine tomatoes: [tomatoes, vine]
+  beefsteak tomatoes: [tomatoes, beefsteak]
+  salad potatoes: [potatoes, salad]
+  gala apples: [apples, gala]
+  golden delicious apples: [apples, golden_delicious]
+  granny smith apples: [apples, granny_smith]
+  pink lady apples: [apples, pink_lady]
+  idared apples: [apples, idared]
+  jonagold apples: [apples, jonagold]
+  conference pears: [pears, conference]
+  abate fetel pears: [pears, abate_fetel]
+  hass avocado: [avocados, hass]
+  greenskin avocado: [avocados, greenskin]
+  eating oranges: [oranges, for_eating]
+  juicing oranges: [oranges, for_juicing]
+
+# Words in a search that become filters. Longer phrases are matched first.
+query_labels:
+  frozen: [frozen, mrazene, mrazeny, mrazena]
+  freeze_dried: [freeze-dried, freeze dried, lyofilizovane, susene mrazem]
+  dried: [dried, susene, suseny]
+  fresh: [fresh, cerstve, cerstvy]
+  canned: [canned, v konzerve]
+  long_life: [long-life, long life, uht, trvanlive]
+  bio: [bio, organic]
+  lactose_free: [lactose free, lactose-free, bez laktozy, bezlaktozove]
+  gluten_free: [gluten free, gluten-free, bez lepku]
+  semi_skimmed: [semi-skimmed, semi skimmed, polotucne]
+  whole: [whole, full fat, plnotucne]
+  skimmed: [skimmed, skim, odtucnene]
+  olive_oil: [in olive oil, v olivovem oleji]
+  sunflower_oil: [in sunflower oil, ve slunecnicovem oleji]
+  own_juice: [in own juice, in brine, ve vlastni stave]
+  anti_dandruff: [anti-dandruff, anti dandruff, proti lupum]
+  hair_and_body: [hair and body, na vlasy a telo]
+  alcohol_free: [alcohol-free, alcohol free, non-alcoholic, nealkoholicke, nealkoholicky, nealko]
+  red: [red, cervene, cervena]
+  white: [white, bile, bila]
+  rose: [rose, ruzove]
+  yellow: [yellow, zluta, zlute]
+  green: [green, zelena, zelene]
+  capsules: [capsules, kapsle]
+  tablets: [tablets, tablety]
+form_labels: [alcoholic, alcohol_free, fresh, frozen, freeze_dried, dried, canned, long_life]
+
+# Each section applies to the store categories its `category` pattern matches.
+# Within a section the first matching rule wins. If two sections give different
+# answers the product goes to review. A rule with `type: null` means "not tracked".
+# `$fruit` picks the berry type or fruit mix from the fruits found.
+sections:
+  - name: milk and milk drinks
+    category: 'mleko a mlecne napoje|> mleko( >|$)|> cerstve mleko|> trvanlive mleko|vyrobky z a2|otoc obal > mlecne'
+    rules:
+      - {type: baby_food, name: 'kojeneck|pocatecni|pokracovaci|batol'}
+      - {type: kefir, name: 'kefir'}
+      - {type: acidophilus_milk, name: 'acidofil'}
+      - {type: milk_powder, name: 'susene \w*\s?mleko|susene mleko|mleko \w*\s?susene'}
+      - {type: coffee_milk, name: 'mleko do kavy'}
+      - {type: fermented_milk, name: 'zakys|kyska|ayran|probiotick\w* napoj'}
+      - {type: whey, name: 'syrovatk'}
+      - {type: cream, name: 'smetana'}
+      - {type: buttermilk, name: 'podmasli'}
+      - {type: condensed_milk, name: 'zahusten|kondenz|salko|pikao|piknik|mleko slazene|kravik'}
+      - {type: iced_coffee, name: 'kava|coffee|kaffee|latte|cappuccino'}
+      - {type: plant_milk_other, name: 'kokos'}
+      - {type: yoghurt, name: 'jogurt(?!ov\w* napoj)', category: 'otoc obal'}
+      - {type: yoghurt_drink, name: 'jogurt|yopro|activia|actimel'}
+      - {type: milk, name: 'double milk'}
+      - {type: flavoured_milk, name: 'mullermilch|shake|kakao|cokolad|choco|vanil|jahod|malin|banan|boruv|ochucen|mlecny napoj|protein|drink|s medem'}
+      - {type: milk, name: '\bmleko\b'}
+      - {type: yoghurt_drink, name: 'skyr'}
+
+  - name: plant drinks
+    category: 'rostlinne napoje|veggie > napoje'
+    rules:
+      - {type: null, name: 'meal|shake|pudink|dezert'}
+      - {type: iced_coffee, name: 'iced|ledov|\bkava\b'}
+      - {type: sports_drink, name: 'energetick|sportovni'}
+      - {type: plant_drink_mix, name: '(oves|ovsa).*(soj|mandl|ryz)|(soj|mandl|ryz).*(oves|ovsa)|soj\w*-ryz|kokos\w*-soj'}
+      - {type: oat_drink, name: 'oves|ovsa|ovsanek|\boat'}
+      - {type: rice_drink, name: 'ryz|\brice'}
+      - {type: soy_drink, name: 'soj|\bsoy'}
+      - {type: almond_drink, name: 'mandl|almond'}
+      - {type: coconut_drink, name: 'kokos|coco'}
+      - {type: nut_drink, name: 'liskoori|liskov|kesu|pistaci|hazelnut'}
+      - {type: pea_drink, name: 'hrach|\bpea\b|sproud'}
+
+  - name: tuna and fish
+    category: 'tunak|ryby'
+    rules:
+      - {type: mixed_fish, name: 'losos.*tunak|tunak.*losos'}
+      - {type: tuna_salad, name: 'tunak.*salat|salat.*tunak|insalat'}
+      - {type: tuna_meal, name: 'meal|majonez|tunak.*(s (cernou )?(fazol|cock|kuskus|quino)|se zeleninou a|mexicana|exotic)'}
+      - {type: fish_spread, name: '(pate|pastika|pomazanka|krem).*tun|tun.*(pate|pastika|pomazanka|krem)'}
+      - {type: tuna, name: 'tunak|tuna'}
+
+  # A wash for hair and body is both a shampoo and a body wash
+  - name: shampoo and body wash
+    category: 'sampon|sprchove gely|myci gely'
+    rules:
+      - {type: dry_shampoo, name: 'such(y|e) sampon|sampon such(y|e)|dry shampoo', category: 'sampon'}
+      - {type: dry_shampoo, category: 'suche sampon'}
+      - {type: hair_care_other, name: 'maska|\bsada\b|darkov|\s\+\s'}
+      - {type: '$hair_and_body', name: '^(?=.*(sampon|shampoo|vlas))(?=.*(sprch|shower|\btel(o|a|ove)\b|body|koupel|myci|mydlo))'}
+      - {type: '$hair_and_body', name: '\b2 ?(v|in) ?1\b', category: 'sprchove gely', description: 'vlas'}
+      - {type: body_wash, name: 'sprchov'}
+      - {type: hair_care_other, name: 'kondicioner|balzam na vlasy'}
+      - {type: shampoo, name: 'sampon|shampoo'}
+
+  - name: jam and spreads
+    category: 'dzemy|marmelad'
+    rules:
+      - {type: null, name: 'darkov|krabicka|\bsada\b'}
+      - {type: fruit_sauce, name: 'coulis'}
+      - {type: peanut_butter, name: 'arasid(?!.*malin)'}
+      - {type: other_nut_butter, name: 'orech|mandl|kesu|pistac'}
+      - {type: jam, name: 'dzem|marmelad|povidl|zavarenin|pomazank|extra|jam\b'}
+      - {type: jam, fruit: true}
+      - {type: jam, name: 'linecka|ovocna smes'}
+
+  - name: breakfast cereals
+    category: 'musli|cerealie|kase|vlocky'
+    rules:
+      - {type: protein_bar, name: 'protein.*tycin|tycin.*protein'}
+      - {type: null, name: 'darkov|\bsada\b'}
+      - {type: protein_bar, name: 'protein', category: 'energy tycinky'}
+      - {type: cereal_bar, category: 'energy tycinky'}
+      - {type: cereal_bar, name: 'tycink|flapjack|\bbar\b'}
+      - {type: baby_food, category: 'detsk|dite|deti'}
+      - {type: porridge, name: 'kase|porridge|overnight|oatmeal|snidanova smes'}
+      - {type: granola, name: 'granol'}
+      - {type: muesli, name: 'musli|mysli|muesli'}
+      - {type: oats, name: '(oves|ovsa|ovesn).*vlock|vlock.*(oves|ovsa|ovesn)'}
+      - {type: flakes, name: 'vlock'}
+      - {type: cereal, name: 'cerealie|cerealni|krouzky|lupink|hvezdick|srdick|polstark|flakes|hrudky'}
+      - {type: porridge, category: '> kase( >|$)'}
+      - {type: flakes, category: '> vlocky( >|$)'}
+      - {type: granola, category: 'pecene musli a granoly'}
+      - {type: muesli, category: '> (sypane )?musli( >|$)'}
+      - {type: cereal, category: '> cerealie( a lupinky)?( >|$)'}
+
+  - name: meal replacements
+    category: 'alternativni strava'
+    rules:
+      - {type: cereal_bar, name: 'tycink|flapjack|\bbar\b'}
+      - {type: porridge, name: 'kase|porridge'}
+      - {type: iced_coffee, name: 'kava|coffee|latte|cappuccino|macchiato'}
+      - {type: protein_drink, name: 'protein'}
+      - {type: meal_powder, name: 'prasek|powder|v prasku'}
+      - {type: meal_drink, name: 'drink|napoj|meal to go|foodie|shake|yfood|kompletni jidlo'}
+      - {type: meal_powder, name: '^mana '}
+
+  # Beer, wine and spirits. Alcohol-free versions keep the type and get a label.
+  - name: alcohol
+    category: 'napoje > (piv|cider|vin[ao]|lihovin|vychlazeno|poctive piti)|> vina( >|$)|alkoholicke napoje|marks & spencer > napoje|upcyklace > napoje|darkove kose'
+    rules:
+      - {type: null, name: 'robby bubble|kidibul|gimber|samurai shot'}
+      - {type: null, category: 'vinne doplnky|doplnky k napojum|(?<!koktejly a )prislusenstvi$'}
+      - {type: alcohol_set, name: 'degustacn|darkovy set|expedice|truhla|\bset\b|pivni sada|kolekce|collezione 99|budicky|sadarska edice|mix karton'}
+      - {type: iced_coffee, name: 'moka drink'}
+      - {type: radler, name: 'radler|refresh'}
+      - {type: malt_drink, name: 'frisco'}
+      - {type: cider, name: 'cider|cidre'}
+      - {type: cider, category: 'cidery a sladove napoje >'}
+      - {type: beer, category: '> piva( >|$)|piva a cidery'}
+      - {type: beer, name: '\bpivo\b|lezak|stout|\bipa\b', category: 'vychlazeno|poctive piti|upcyklace|pivo'}
+      - {type: sake, name: '\bsake\b(?! spritz)'}
+      - {type: sake, category: '> sake'}
+      - {type: sparkling_tea, name: 'sparkling tea|tea infusion'}
+      - {type: mulled_wine, name: 'svaren|svarak|gluhwein|punc', category: '> vin[ao]( |,|$)'}
+      - {type: sangria, name: 'sangria'}
+      - {type: premixed_cocktail, name: 'kamikaze|sex on the beach|spritz|sprizz|bellini|kapkou vina|cocktail|koktejl|mojito|cuba libre|tonic|g&t|daiquiri|negroni|nealko drink|campari soda'}
+      - {type: premixed_cocktail, category: 'ready to drink|hard seltzer|michane napoje'}
+      - {type: vermouth, name: 'vermut|cinzano|martini (bianco|rosso|extra|fiero)|bianco vinny aromat|lillet'}
+      - {type: aperitif, name: 'aperiti|aperol|campari|crodino|martini vibrante'}
+      - {type: aperitif, category: '> aperitivy'}
+      - {type: fortified_wine, name: 'sherry|portsk|\bporto\b|oporto|old porter|likerove vino', category: '> vin[ao]( |,|$)'}
+      - {type: fortified_wine, category: 'portsk'}
+      - {type: flavoured_wine, name: 'prichut|mango|pomelo|jahod|merun|rybiz|nachmelen|peach', category: '> vin[ao]( |,|$)'}
+      - {type: flavoured_wine, category: '> ovocna( >|$)'}
+      - {type: sparkling_wine, name: 'sekt|prosec|champagne|\bcava\b|cremant|frizz|frizant|sparkling|sumiv|spum|perliv|\bbrut\b|bublinky|nozeco|mionetto|freixenet', category: '> vin[ao]( |,|$)'}
+      - {type: sparkling_wine, category: 'sumiva|> champagne'}
+      - {type: wine, category: '> vin[ao]( |,|$)'}
+      - {type: brandy, name: 'metaxa|alexandrion'}
+      - {type: sparkling_wine, name: 'perlive vino'}
+      - {type: liqueur, name: 'landcraft.*liker'}
+      - {type: fruit_brandy, name: 'landcraft circular'}
+      - {type: absinthe, name: 'absint'}
+      - {type: tequila, name: 'tequila|mezcal|mexicana'}
+      - {type: tequila, category: 'tequila'}
+      - {type: tuzemak, name: 'tuzem|bozkov (original|tradicni|na peceni)|klasik tradicni'}
+      - {type: other_spirit, name: 'cachaca|ouzo|borovick|pommeau|orechovk'}
+      - {type: vodka, name: 'vodka', category: 'lihoviny|ostatni napoje'}
+      - {type: vodka, category: '> vodka'}
+      - {type: liqueur, name: 'liker|liqueur|limoncello', category: 'lihoviny|ostatni napoje'}
+      - {type: gin, name: '\bgin\b|beefeater'}
+      - {type: gin, category: '> gin'}
+      - {type: rum, name: '\brum\b'}
+      - {type: rum, category: '> rum'}
+      - {type: whisky, name: 'whisk'}
+      - {type: whisky, category: '> whisk'}
+      - {type: brandy, name: 'brandy|cognac'}
+      - {type: brandy, category: '> brandy'}
+      - {type: mead, name: 'medovin'}
+      - {type: liqueur, category: '> liker'}
+      - {type: fruit_brandy, category: 'ovocne palenky'}
+      - {type: spirit_alternative, category: 'lihoviny > nealko'}
+      - {type: other_spirit, category: 'lihoviny'}
+
+  - name: supplements and sports nutrition
+    category: 'doplnky stravy|fitness vyziva'
+    rules:
+      - {type: tuna, name: 'tunak', category: 'konzervovane'}
+      - {type: null, name: 'cockove chlebicky'}
+      - {type: meal_powder, name: 'slim.fit shake'}
+      - {type: null, category: 'zvire|testoviny|vareni a peceni|jerky|fitness prislusenstvi|konzervovane|pekarna'}
+      - {type: null, name: 'darkov|\bset\b|box 3 mix'}
+      - {type: cereal_bar, name: 'energy ba(r|ll)|oat & fruits'}
+      - {type: protein_bar, category: 'tycinky a (susenky|cookies)'}
+      - {type: protein_bar, name: 'tycink|\bbar\b|flapjack|cookie'}
+      - {type: protein_crisps, category: '> snacky'}
+      - {type: granola, name: 'granol'}
+      - {type: oats, name: 'ovesne vlock'}
+      - {type: porridge, name: '\bkase\b|breakfast|protein food'}
+      - {type: meal_drink, name: 'yfood'}
+      - {type: iced_coffee, name: 'iced coffee'}
+      - {type: protein_drink, name: 'protein (soda|milkshake|(creatine )?(drink|napoj))|cocofir'}
+      - {type: yoghurt, name: 'joghurt|jogurt'}
+      - {type: pre_workout, name: 'pre-?workout|predtrenink|stimulant|agrezz|trainox|riptek|prodigy'}
+      - {type: creatine, name: '[ck]reatin|crea mono'}
+      - {type: protein_powder, name: '\bprotein|\bwhey'}
+      - {type: protein_powder, category: '> proteiny( >|$)'}
+      - {type: energy_gel, name: 'energy gel|endurosnack|energy shot'}
+      - {type: energy_drink, name: 'energy.*drink|energetick|moxy'}
+      - {type: electrolytes, name: 'hydration.*powder'}
+      - {type: sports_drink, name: 'isotonic|izotonick|(electrolyte|hydration|bcaa) drink|fueride|carnifresh|carnitin'}
+      - {type: amino_acids, name: 'bcaa|glutamin|amino(?!kysel)'}
+      - {type: electrolytes, name: 'elektrolyt|electrolyt|hydrat|iontov|iontex'}
+      - {type: collagen, name: 'kolagen|collag|beauty shot'}
+      - {type: multivitamin, name: 'multiv'}
+      - {type: omega_3, name: 'omega|rybi olej|krilov'}
+      - {type: probiotics, name: 'probio|synbio'}
+      - {type: iron, name: 'zelezo'}
+      - {type: magnesium, name: 'magne[sz]|horcik|magnite'}
+      - {type: calcium, name: 'vapnik|calcium'}
+      - {type: vitamin_c, name: 'vitamin c\b'}
+      - {type: vitamin_d, name: '\bd3\b|vitamin d\b'}
+      - {type: b_vitamins, name: 'b[- ]?(komplex|complex)|\bb12\b'}
+      - {type: zinc, name: 'zinek|zinc'}
+      - {type: fibre, name: 'psyllium|vlaknin'}
+      - {type: superfood_powder, category: 'superpotraviny'}
+      - {type: joint_support, category: 'kloubni'}
+      - {type: sleep_support, name: 'sleep|spani'}
+      - {type: other_supplement, category: 'doplnky stravy|aminokyseliny|spalovace|kreatin'}
+
+  # Fresh, frozen and prepared fruit and vegetables. Fruit in the `fruits` list is typed by `$fruit`.
+  - name: produce
+    category: '^ovoce a zelenina|farmarske > (ovoce|zelenina)|mrazene > (ovoce a zelenina > zelenina|zelenina)|marks & spencer > mrazene > ovoce a zelenina'
+    rules:
+      - {type: null, name: 'kucharsky box|substrat|bedynk\w* mix|kyslik|kvetin(?!ac)|drevit'}
+      - {type: null, category: 'kvetiny'}
+      - {type: kimchi, name: 'kim ?chi'}
+      - {type: sauerkraut, name: 'zeli.*(kysan|kvasen|steriliz)|(kysan|kvasen|steriliz)\w* .*zeli'}
+      - {type: pickled_vegetables, category: 'kysane zeli a nakladana|sterilovane a kysane|kimchi a kvasena'}
+      - {type: salad_mix, name: 'zelny salat|coleslaw'}
+      - {type: microgreens, category: 'microgreens|klicky', name: 'klick|vyhonk|microgreen|kresa|reris|mungo'}
+      - {type: microgreens, category: '> microgreens'}
+      - {type: microgreens, name: 'mikrobylink'}
+      - {type: other_sauce, name: '\bpasta\b'}
+      - {type: dried_mushrooms, category: '> susene'}
+      - {type: other_mushrooms, name: 'smes hub'}
+      - {type: other_vegetable, name: '(brokol|kvetak)\w* ryze'}
+      - {type: other_mushrooms, category: '> houby', name: 'hliv|shiitake|\benoki|shimeji|portobell|eryngii|hrib|lisk|smes|mix|kralovsk|jidasov|smrz|lanyz'}
+      - {type: vegetable_mix, name: 'zelenina s'}
+      - {type: mushrooms, name: 'zampion|champignon|(?<!ceske )houby'}
+      - {type: vegetable_mix, name: 'smes(?!.*salat)|\bmix\b.*zelenin|zelenin.*\bmix\b|polevov\w* zelenin|zelenina (na|do|se|s|po|pod)\b|ratatouille|wok|minestrone|jardiniere'}
+      - {type: vegetable_mix, category: '> (zeleninove )?smesi'}
+      # Herbs and spices
+      - {type: basil, name: 'bazalk'}
+      - {type: oregano, name: 'oregano'}
+      - {type: thyme, name: 'tymian'}
+      - {type: rosemary, name: 'rozmaryn'}
+      - {type: bay_leaf, name: 'bobkov'}
+      - {type: turmeric, name: 'kurkum'}
+      - {type: ginger, name: 'zazvor'}
+      - {type: other_herb, category: '(?<!zelenina, )bylink'}
+      # Vegetables
+      - {type: sweet_potatoes, name: 'batat|sladk\w* brambor'}
+      - {type: potatoes, name: 'brambor|rohlicky'}
+      - {type: spring_onions, name: 'jarni cibul|cibulk\w* (jarni|lahudkov)|lahudkov\w* cibul'}
+      - {type: shallots, name: 'salotk'}
+      - {type: garlic, name: 'cesnek'}
+      - {type: onions, name: 'cibul'}
+      - {type: leek, name: '\bpor(ek|ku|)\b'}
+      - {type: vegetable_mix, name: 'mrkev .*(hrasek|petrzel|celer)|hrasek .*(mrkev|mrkvi|karotk|kukuric)'}
+      - {type: tomatoes, name: 'rajc'}
+      - {type: cucumbers, name: 'okur'}
+      - {type: zucchini, name: 'cuket'}
+      - {type: eggplant, name: 'lilek|lilk'}
+      - {type: chilli_peppers, name: 'chil+i|feferon|jalape|habaner|padron|pimient|beran|paprik\w* paliv'}
+      - {type: bell_peppers, name: 'paprik|\bkapi'}
+      - {type: carrots, name: 'mrkev|karotk|mrkvick'}
+      - {type: celery, name: 'celer'}
+      - {type: radishes, name: 'redkvi[cč]|daikon|redkev'}
+      - {type: beetroot, name: '\brep[ay]\b'}
+      - {type: parsley_root, name: 'petrzel'}
+      - {type: other_vegetable, name: 'pastinak|kren|kedlub|chrest|artyc|topinamb|mangold|rebarbor|\bpak ?choi|okra|fenykl|ruzickov|kapust|romanesco|maniok|yuca|taro|tapinamb|cekank'}
+      - {type: chinese_cabbage, name: '(cinsk|pekingsk)\w* zeli|zeli (cinsk|pekingsk)'}
+      - {type: cabbage, name: '\bzeli\b'}
+      - {type: broccoli, name: 'brokol'}
+      - {type: cauliflower, name: 'kvetak'}
+      - {type: spinach, name: 'spenat'}
+      - {type: arugula, name: 'rukol'}
+      - {type: iceberg_lettuce, name: 'ledov\w* salat|salat ledov'}
+      - {type: green_beans, name: 'fazol'}
+      - {type: edamame, name: 'edamame'}
+      - {type: peas, name: 'hrasek|hrach'}
+      - {type: sweetcorn, name: 'kukuric'}
+      - {type: pumpkin, name: 'dyne|\bdyn'}
+      - {type: lettuce, name: 'salat|polnic|romain|rimsk|lollo|radicchio|frise|endiv|locik'}
+      - {type: lettuce, category: '> salaty'}
+      # Fruit that is not in the `fruits` list
+      - {type: limes, name: 'limet|\blimes?\b'}
+      - {type: grapefruits, name: 'grep\b|grapefruit|pomelo|sweetie'}
+      - {type: pomegranates, name: 'granatov'}
+      - {type: watermelon, name: 'meloun.*vodni|vodni meloun'}
+      - {type: melon, name: 'meloun|melon'}
+      - {type: avocados, name: 'avokad'}
+      - {type: grapes, name: 'hrozn|\bhrozen'}
+      - {type: coconut, name: 'kokos'}
+      - {type: chestnuts, name: 'kastan'}
+      - {type: nuts, category: 'orechy a kastany'}
+      - {type: other_fruit, name: 'mangostan'}
+      - {type: '$fruit', fruit: true, category: 'ovoce'}
+      - {type: plums, name: '\bblum'}
+      - {type: other_fruit, category: '> ovoce( >|$)'}
+      - {type: other_vegetable, category: 'zelenina'}
+
+  - name: meat and fish
+    category: '^maso|farmarske > maso|mrazene > (maso|ryby)|> uzene ryby|marks & spencer > mrazene > file'
+    rules:
+      - {type: null, name: 'darkov|marinad\w* \d|koreni$|krmiv'}
+      # Fish and seafood. Tuna has its own section.
+      - {type: breaded_fish, name: 'obal(ov|en)|rybi prst|\bprsty|nugg?et\w* z|krupav|strouhan|tempur|fish ?& ?chips|v testicku'}
+      - {type: shrimp, name: 'krevet|prawn'}
+      - {type: other_fish, name: 'pstruh'}
+      - {type: cod, name: 'tresk|tresc'}
+      - {type: salmon, name: 'losos'}
+      - {type: salmon, category: '> losos'}
+      - {type: tuna, name: 'tunak'}
+      - {type: seafood, name: 'musle|slavk|kalamar|chobot|sepie|ustric|surimi|hrebenat|\brac|humr|\bkrab|plody more|mořské plody|morske plody|langust'}
+      - {type: other_fish, name: 'kapr|kapri|pstruh|candat|stik|sumec|pangas|platys|halibut|prazm|morsky vlk|okoun|mecoun|makrel|sled|sardin|ancov|uhor|siven|amur|\bfile\b|filety z alj|rybi|tilap|hejk|mahi'}
+      - {type: other_fish, category: 'ryby a morske plody >|uzene ryby'}
+      # Ready-made
+      - {type: burgers, name: '^(?!.*(melnen|mlet)\w* maso).*(burger|cevapcic|karbanat)'}
+      - {type: breaded_meat, name: 'nuget|nugget|stripsy|\bstrips|cordon|obalen|smazen|v tempu'}
+      - {type: pet_food, category: 'barf'}
+      # Offal, bones and stock mixes are never a plain cut
+      - {type: offal, name: '\bjatr|srdc|srdic|zalud|ledvin|jazyk|drzk|drstk|mozec|vnitrnost|oh[aá]nk'}
+      - {type: soup_bones, name: '^(?!.*\b(prsa|stehn)).*((?<!bez )(?<!\bs )\bkosti\b|polevkov|skelet|morkov|\bhlava|\bkrky\b)'}
+      - {type: lard, name: '\bsadlo|skvark'}
+      # Poultry
+      - {type: turkey_breast, name: '(krut|kruti).*\bprs|\bprs\w* .*krut'}
+      - {type: turkey_minced, name: 'krut.*mlet|mlet.*krut'}
+      - {type: turkey_other, name: '\bkrut'}
+      - {type: duck, name: '\bkach'}
+      - {type: goose, name: '\bhus[aií]'}
+      - {type: chicken_minced, name: 'kurec.*(mlet|sekan)|mlet.*kurec'}
+      - {type: chicken_other, name: 'kurec.*(spiz|rolad|zavit)'}
+      - {type: chicken_thighs, name: 'kurec.*stehenn\w* rizk'}
+      - {type: chicken_breast, name: '(kure|kurec|kukuricn).*\bprs|\bprs\w* .*kure|supreme|kureci (rizk|platk|filet|nudlick|kostk)'}
+      - {type: chicken_thighs, name: '(kure|kurec|kukuricn).*(stehn|stehen|stehyn|palic|ctvrt)|(stehn|palic)\w* .*kure'}
+      - {type: chicken_breast, name: '\bprs', category: '> kure > prsa'}
+      - {type: chicken_wings, name: 'kridl|kridelk'}
+      - {type: whole_chicken, name: '(?<!vodnanske )\bkure\b|vodnanske kure( (cele|chlaz|bez|\d)|$)|kuratk|1/2 kukur|pul\w* kure'}
+      - {type: chicken_other, name: 'kurec|\bkure|kohout|slepic'}
+      - {type: other_poultry, name: 'perlic|krepel|bazant|kapoun'}
+      # Minced
+      - {type: minced_mix, name: '(hovez.*vepr|vepr.*hovez|\bmix).*(mlet|melnen)|(mlet|melnen).*(hovez.*vepr|vepr.*hovez|\bmix\b|michan)'}
+      - {type: veal, name: '\btelec'}
+      - {type: lamb, name: 'jehnec|jehne|skopov|beran'}
+      - {type: game, name: 'jelen|srnc|danc|divoc|divok|zverin|bizon|klokan|kanec|muflon|zajic'}
+      - {type: rabbit, name: 'kralik|kralic'}
+      - {type: beef_tartare, name: 'tatar'}
+      - {type: minced_beef, name: '(hovez|wagyu|angus).*(mlet|melnen)|(mlet|melnen).*(hovez|wagyu|angus)'}
+      - {type: minced_pork, name: 'vepr.*(mlet|melnen)|(mlet|melnen).*vepr'}
+      # Pork
+      - {type: smoked_pork, name: '\buzen|zauzen', category: 'vepr'}
+      - {type: pork_other, name: '\bspiz'}
+      - {type: pork_tenderloin, name: 'panenk|panensk', category: 'vepr|uzen|gril'}
+      - {type: pork_tenderloin, name: 'vepr.*panenk'}
+      - {type: pork_neck, name: 'krkovic|krkovick'}
+      - {type: pork_ribs, name: 'zebr|zebirk|\bribs', category: 'vepr'}
+      - {type: pork_chops, name: 'kotlet|pecen|karé', category: 'vepr|gril'}
+      - {type: pork_ribs, name: 'zebr|zebirk', category: 'vepr'}
+      - {type: pork_belly, name: '\bbo(k|cek|ck)', category: 'vepr|gril'}
+      - {type: pork_shoulder, name: '\bplec', category: 'vepr'}
+      - {type: pork_knuckle, name: 'kolen|kolink|noz[ik]', category: 'vepr'}
+      - {type: pork_leg, name: '\bkyt|rizk', category: 'vepr'}
+      - {type: pork_other, name: 'vepr'}
+      - {type: pork_other, category: '> vepr'}
+      # Beef
+      - {type: beef_shoulder, name: 'falesn', category: 'hovez'}
+      - {type: beef_tenderloin, name: '(?<!na )svickov', category: 'hovez'}
+      - {type: beef_steak, name: 'steak|rib ?eye|rump|t-?bone|entrecote|striploin|tomahawk|flank|roast ?beef|picanha|medailon'}
+      - {type: beef_loin, name: 'rosten', category: 'hovez'}
+      - {type: beef_shank, name: 'klizk|ossobuc|karabac', category: 'hovez'}
+      - {type: beef_ribs, name: 'zebr|zebirk', category: 'hovez'}
+      - {type: beef_brisket, name: 'hrud', category: 'hovez'}
+      - {type: beef_shoulder, name: '\bplec|falesn|predni', category: 'hovez'}
+      - {type: beef_round, name: 'zadni|\bkyt|orech|valecek|spicka', category: 'hovez'}
+      - {type: beef_other, name: 'hovez|wagyu'}
+      - {type: beef_other, category: '> hovez'}
+      - {type: other_meat, category: '.'}
+
+  - name: ham and bacon
+    category: '> (sunky|slaniny|sunky a slaniny)( >|$)'
+    rules:
+      - {type: prosciutto, name: 'prosciut|prsut|parmsk|serrano|iberic|jamon|\bspeck|schwarzwald|cerny les|susen|san daniele|bresaol|coppa'}
+      - {type: bacon, name: 'slanin|bacon|pancett|guancial|anglick|spek\b|\bbucek'}
+      - {type: bacon, category: '> slaniny'}
+      - {type: ham, name: '^(?!.*uzene sunkove koleno).*sunk|prosciutto cotto|\bham\b|\bprs'}
+      - {type: salami, name: '\bsalam|salamk'}
+      - {type: sausage, name: 'salsicc|klobas|parek|parky'}
+      - {type: ham, name: 'schinken'}
+      - {type: cold_cuts, category: 'sunky'}
+
+  - name: cheese
+    category: '> syry( >|$)|syry bez laktozy|syry z cerstveho pultu|rostlinne (alternativy )?syr|syry, kremy a tuky'
+    rules:
+      - {type: coconut_milk, name: 'kokosov\w* krem'}
+      - {type: plant_cheese, category: 'rostlin|veggie|plant based'}
+      - {type: null, name: 'darkov|\bsada\b|prkenk|\bnuz\b'}
+      - {type: cheese_mix, name: '\bmix\b|vyber|selection|trio|tapas|fondue|foundue|smes (syr|sýr)|3 syry|4 syry|mlsn'}
+      - {type: butter_spread, name: 'pomazankove maslo'}
+      - {type: cottage_cheese, name: 'cottage'}
+      - {type: mascarpone, name: 'mascarpone'}
+      - {type: ricotta, name: 'ricott'}
+      - {type: processed_cheese, category: '> tavene( >|$)'}
+      - {type: processed_cheese, name: 'taven|apetito|veselá krava|vesela krava|smetanito'}
+      - {type: cream_cheese, name: 'lucin|philadelphia|gervais|zervé|zerve|smetanov\w* syr|termizov|cerstvy syr|krem\w* syr|cream cheese|boursin|tartare|palouc|pomazank'}
+      - {type: cream_cheese, category: '> smetanove( a termizovane)?( >|$)'}
+      - {type: burrata, name: 'burrat|stracciatell'}
+      - {type: mozzarella, name: 'mozzar|zottarell|galbani s\b|bocconc'}
+      - {type: feta, name: '\bfeta\b'}
+      - {type: halloumi, name: 'hall?oumi|holemi|haloumi'}
+      - {type: balkan_cheese, name: 'balkan|akawi|jadel|salatov|reck\w* (typ|syr)|salakis|telemes'}
+      - {type: balkan_cheese, category: 'salatove syry'}
+      - {type: raclette, name: 'raclett'}
+      - {type: grill_cheese, category: 'na gril|grilovaci', name: 'gril|pan(ev|vi)|obalen'}
+      - {type: steamed_cheese, name: 'paren|korbac|ostiep|ostep|nitk|jadern|uzen\w* (syr|nit|niti)|provolon|scamorz|cecil|tyck'}
+      - {type: steamed_cheese, category: '> parene( >|$)'}
+      - {type: grana_padano, name: 'grana'}
+      - {type: parmesan, name: 'parmig|parmez|parmesan'}
+      - {type: parmesan, category: 'parmazanoveho typu'}
+      - {type: pecorino, name: 'pecorin'}
+      - {type: brie, name: '\bbrie'}
+      - {type: camembert, name: 'camembert|hermel|hermadur|coulommiers|kral syru|bily plisn|encian|plesniv'}
+      - {type: blue_cheese, name: 'niva|gorgonz|roquefort|modr\w* (plisn|syr)|plisn.*modr|stilton|bleu|blue|saint agur|castello|cambozol|danablu|modra'}
+      - {type: blue_cheese, name: '^(?!.*morbier)', category: 's modrou plisni'}
+      - {type: tvaruzky, name: 'tvaruz'}
+      - {type: cheddar, name: 'cheddar|cedar'}
+      - {type: gouda, name: 'gouda|goudsk'}
+      - {type: eidam, name: 'eidam|edam|cihl'}
+      - {type: emmental, name: 'e(m|n)?mm?ent|maasdam|madeland|leerdam|moravsky bochnik|primator|jarlsberg'}
+      - {type: goat_cheese, name: 'kozi|chevre'}
+      - {type: bryndza, name: 'brynd?z'}
+      - {type: sheep_cheese, name: 'ovci|manchego|brebis'}
+      - {type: goat_cheese, category: '> kozi( >|$)'}
+      - {type: other_cheese, category: '.'}
+
+  - name: yoghurt, quark and desserts
+    category: 'jogurty a mlecne dezerty|napoje a dezerty > dezerty|jogurty a dezerty bez laktozy|> tvarohy( >|$)|fitness vyziva > jogurty|high protein jogurty|bez laktozy > jogurty'
+    rules:
+      - {type: null, name: 'granko'}
+      - {type: tiramisu, name: 'tiramisu(?!.*(jogurt|puding))'}
+      - {type: soy_drink, name: 'soj.*napoj', category: 'veggie'}
+      - {type: plant_dessert, category: 'rostlin|veggie'}
+      - {type: kefir, name: 'kefir'}
+      - {type: skyr, name: 'skyr'}
+      - {type: protein_drink, name: 'protein.*(drink|napoj|milkshake)|creatine drink'}
+      - {type: yoghurt_drink, name: '(jogurt\w*|probiotick\w*|protein\w*) (napoj|drink)|\bdrink\b|actimel|k piti|napoj'}
+      - {type: rice_pudding, name: 'mlecna ryze|\briso\b|krupic|ryzov'}
+      - {type: protein_dessert, name: 'protein.*(pud|mousse|dezert|krem|dessert)|(pud|mousse|dezert).*protein'}
+      - {type: pudding, name: 'pudin|puding'}
+      - {type: quark_dessert, name: 'termix|tvaroh(ov|ac|ack)|pribinac|lipanek|mila rez|milk ?slice|lipan|kapsik|tvaroh.*(vanil|cokol|kakao|jahod|ovoc|boruv)'}
+      - {type: quark_dessert, name: '(jahod|boruv|vanil|malin|merun|visn)\w* tvaroh'}
+      - {type: quark_spread, category: 'ochucene zelenin'}
+      - {type: quark_spread, name: 'tvaroh.*(pazit|rajc|redkv|bylin|cesnek)|zelenin\w* tvaroh'}
+      - {type: quark, name: 'tvaroh'}
+      - {type: yoghurt, name: 'jogurt|yog'}
+      - {type: quark_dessert, category: 'tvarohov|tycinky a rezy|> termix'}
+      - {type: quark, category: '> tvarohy( >|$)'}
+      - {type: milk_dessert, category: 'dezert(y|u)( |$)(?!.*>)|pudin'}
+      - {type: milk_dessert, name: 'dezert|mousse|monte|krem|panna|pena|brulee|smetanov'}
+      - {type: yoghurt, category: '> (ochucen|bile|recke|rodinna|nizkotucn|bio a farmarske|proteinove|kozi|ovci)'}
+      - {type: milk_dessert, category: 'dezert'}
+
+  - name: butter, cream, eggs and yeast
+    category: '> maslo(?!v)|> smetany|> vejce a drozdi|tuky bez laktozy|rostlinne (tuky|smetan)|> kyprici|syry, kremy a tuky > (kremy|tuky)|> vejce( >|$)|> alternativni mlecne'
+    rules:
+      - {type: coconut_milk, name: 'kokosov\w* krem'}
+      - {type: yeast, name: 'drozd|kvasnic'}
+      - {type: baking_soda, name: 'jedla soda|natron|bikarb|\bsoda\b'}
+      - {type: baking_powder, name: 'prasek do|kypric|prasek na|kyprici prasek'}
+      - {type: plant_cream, category: 'rostlinne smetan|alternativy smetan|a tuky > kremy'}
+      - {type: butter_spread, name: 'pomazankov|\btradicni( pomazan)?\b.*(pazitk|natur)|tradicni pomazan'}
+      - {type: butter_spread, category: '> pomazankove'}
+      - {type: ghee, name: 'ghee|\bghi\b|prepusten'}
+      - {type: plant_cream, name: 'rama crem|rostlinn\w* .*(slehan|vareni)'}
+      - {type: margarine, name: 'margarin|\brama\b|\bflora\b|\bhera\b|perla|proactiv|alsan|lando|becel|rostlinn|stella'}
+      - {type: margarine, category: 'rostlinne tuky'}
+      - {type: lard, name: 'sadlo|skvark'}
+      - {type: cooking_fat, name: 'ceres|\btuk\b'}
+      - {type: flavoured_butter, name: '(bylin|cesnek|lanyz)\w* masl|masl\w* .*(bylin|cesnek|lanyz|chil)'}
+      - {type: butter, name: 'maslo|butter|\bmasl'}
+      - {type: butter, category: '> maslo( >|$)'}
+      - {type: sour_cream, name: 'zakys|creme fraiche|kysan\w* smetan|smetana.*kysan|crème fra'}
+      - {type: sour_cream, category: '> zakysan'}
+      - {type: spray_cream, name: 'spray|sprej|slehack|slehan[ae]|nasleh'}
+      - {type: spray_cream, category: 've spreji|naslehane'}
+      - {type: coffee_cream, name: 'do kavy'}
+      - {type: coffee_cream, category: '> (smetany )?do kavy'}
+      - {type: whipping_cream, name: 'slehan|3[0-9]([.,]\d+)? ?%|slehacka|40 ?%'}
+      - {type: whipping_cream, category: 'ke slehani'}
+      - {type: cooking_cream, name: 'vareni|1[0-9]([.,]\d+)? ?%|2[0-9]([.,]\d+)? ?%'}
+      - {type: cooking_cream, category: 'na vareni'}
+      - {type: other_sauce, name: 'besciamel|bechamel'}
+      - {type: cream, name: 'smetan|cream'}
+      - {type: quail_eggs, name: 'krepel'}
+      - {type: egg_product, name: 'bilk|bilek|zloutk|vajec\w* (smes|melan|hmot)|varen|tekut|barv'}
+      - {type: eggs, name: 'vejc|vajec|vejce'}
+      - {type: eggs, category: 'slepici'}
+      - {type: other_baking, category: 'kyprici'}
+
+  - name: mayonnaise, ketchup, mustard and sauces
+    category: 'kecupy|horcice|> omacky|omacky a dresingy|dresingy, pesta|sojove (a |omacky)|worchest|majonez'
+    rules:
+      - {type: dressing, name: 'dresink|dressing|dresing|zaliv'}
+      - {type: tartar_sauce, name: 'tatarsk'}
+      - {type: mayonnaise, name: 'majonez|\bmayo'}
+      - {type: ketchup, name: 'kecup|ketchup'}
+      - {type: other_sauce, name: 'omack.*horcic'}
+      - {type: mustard, name: 'horcic|dijon|mustard'}
+      - {type: soy_sauce, name: 'soj|tamari|shoyu|kikkoman'}
+      - {type: soy_sauce, category: '> sojove'}
+      - {type: pesto, name: 'pest[oa]\b'}
+      - {type: ajvar, name: 'ajvar|ljuten|pindjur'}
+      - {type: pasta_sauce, category: 'k testovin'}
+      - {type: pasta_sauce, name: 'bolon|bologn|arrabb|napolet|passat|sugo|na testoviny|carbonar'}
+      - {type: other_sauce, category: '.'}
+
+  - name: bakery
+    category: '^pekarna a cukrarna|bez lepku > pekarna|bezlepkova pekarna|mrazene > (pecivo|kolace)|pecivo a sladkosti bez|plant based > pekarna'
+    rules:
+      - {type: tiramisu, name: 'tiramis'}
+      - {type: fruit_dumplings, name: 'knedl.*(ovoc|jahod|boruv|merun|svest|malin|visn)|(ovoc|jahod|boruv|merun|svest|malin|visn)\w* .*knedl'}
+      - {type: breadcrumbs, name: 'strouhank|panko'}
+      - {type: croutons, name: 'kruton|crouton|hranolk'}
+      - {type: coating_mix, name: 'obalovan|krupave kure|tempura'}
+      - {type: bread_mix, category: 'smesi'}
+      - {type: tortilla, name: 'tortil|\bwrap|tacos?\b'}
+      - {type: flatbread, name: 'pita|naan|placky|placka|focacc|lavas|chapati|roti|piadin|langos|flat ?bread'}
+      - {type: flatbread, category: '> (placky|pita)'}
+      - {type: crispbread, category: 'racio|knackebrot|pufovan|krehke|suchar'}
+      - {type: pizza_base, name: 'pizz(?!a nuova)'}
+      - {type: croissant, name: 'croi?s+ant|kroasan|loupak|loupac'}
+      - {type: savoury_pastry, name: 'pare?k v '}
+      - {type: sweet_pastry, name: 'rohlic', category: 'cukrov|sladke|cukrarna >|kolace, rohlic'}
+      - {type: burger_bun, name: 'hamburger|burger|hot ?dog|bulk'}
+      - {type: sandwich_bread, name: 'toust|\btoast|sandwich|sendvic'}
+      - {type: sandwich_bread, category: 'toustov'}
+      - {type: baguette, name: 'baget|ciabat'}
+      - {type: sweet_pastry, name: 'cok\w* rohlik'}
+      - {type: roll, name: '\brohli(k|ky|cek|cky|ku)\b(?!\.cz)|loupak'}
+      - {type: bun, name: 'housk|kaiser|zeml|dalaman|veka|kostka|pletynk|raze?nk|\bbulka|houstick|bochanek|pletenk|makovk'}
+      - {type: savoury_pastry, category: 'slane pecivo'}
+      - {type: savoury_pastry, category: 'mrazene pecivo > slan'}
+      - {type: cake_pastry, name: 'kolac|muffin|\bsatek|satec|cheesecake|zakusek|kobli(h|z)|\bdort'}
+      - {type: biscuit, name: 'susenk|cookie|galetk'}
+      - {type: sweet_pastry, category: 'sladke pecivo|cukrovi|susenky'}
+      - {type: cake_pastry, category: 'dorty|cukrarna$|zakusk|kolace|dezert|cukrarna >.*(roladi|rolady)'}
+      - {type: bread, name: 'chleb|bochnik|kvasov|\bpecen|sumav|chleba|\bbread'}
+      - {type: bread, category: '> chleb'}
+      - {type: sweet_pastry, name: 'kolac|buchta|zavin|kobli|muffin|brownie|vafl|wafl|waffe|perni|donut|vanock|babovk|susenk'}
+      - {type: other_bakery, category: '.'}
+
+  - name: flour, sugar and baking
+    category: 'prisady na (peceni|vareni)|peceni a prisady|cukr, sladidla|> mouky|mouky a krupice|pudingy, zelatin|peceni a vareni > pudingy|marks & spencer > peceni|orechove mouky|otoc obal > trvanliv|ochucovadla a sladid|jisky a skrob|> sladke sirupy|^(?!napoje).*> kakao|umela sladidla|bez lepku > peceni|bezlepkove vyrobky > peceni a vareni > (mouk|prisad|smesi)|kakao a karob|snizenym obsahem cukru > trvanlive > ostatni|snizenym obsahem cukru$'
+    rules:
+      - {type: '$fruit', fruit: true, category: 'otoc obal'}
+      - {type: rice, name: 'ryze', category: 'otoc obal'}
+      - {type: millet, name: 'jahl', category: 'otoc obal'}
+      - {type: buckwheat, name: 'pohank', category: 'otoc obal'}
+      - {type: chickpeas, name: 'cizrn', category: 'otoc obal'}
+      - {type: lentils, name: 'cock', category: 'otoc obal'}
+      - {type: oats, name: 'ovesn', category: 'otoc obal'}
+      - {type: nuts, name: 'orech|mandl|kesu', category: 'otoc obal'}
+      - {type: muesli, name: 'musli'}
+      - {type: null, name: 'kyselina|nakladaci|deko\b|barvi|sada|perly'}
+      - {type: baking_mix, name: '\bsmes\b'}
+      - {type: cornstarch, name: 'kukuricn\w* skrob|skrob kukuricn|maizen|solamyl kukur'}
+      - {type: starch, name: 'skrob|solamyl'}
+      - {type: roux, name: 'jisk'}
+      - {type: semolina, name: '(?<!cukr )(krupic(e|ka|ov)(?!.*mouka)|\bkrup)(?!.*cukr)'}
+      - {type: almond_flour, name: 'mandl\w* mouk|mouk\w* .*mandl'}
+      - {type: polenta, name: 'polent'}
+      - {type: flour, name: 'mouk'}
+      - {type: flour, category: '> mouk'}
+      - {type: vanilla_sugar, name: 'vanil\w* cuk|vanilin|cukr.*vanil'}
+      - {type: flavoured_sugar, name: 'skoric\w* cuk|cukr.*(skoric|citron|pernik)|citron\w* cuk'}
+      - {type: maple_syrup, name: 'javorov'}
+      - {type: sweet_syrup, name: 'sirup'}
+      - {type: other_sugar, name: 'kokosov\w* cuk|cukr kokos'}
+      - {type: sweetener, name: 'sladid|aspart|glukopur|sacharin|stevi|xylit|erythrit|erytrit|cekank|brez'}
+      - {type: powdered_sugar, name: 'mouck'}
+      - {type: sugar, name: 'cukr|panela|melas'}
+      - {type: baking_powder, name: 'kyprici|prasek do'}
+      - {type: baking_soda, name: 'jedla soda|soda'}
+      - {type: yeast, name: 'drozd'}
+      - {type: pudding_powder, name: 'pud|zlaty klas|krem'}
+      - {type: gelatine, name: 'zelatin|agar|ztuzov|zele'}
+      - {type: cooking_chocolate, name: 'cokol|poleva|choco|pecicky'}
+      - {type: hot_chocolate, name: 'granko|napoj|horka cok'}
+      - {type: other_baking, name: 'kakaove maslo'}
+      - {type: cocoa_powder, name: 'kakao|cacao|karob'}
+      - {type: nuts, name: 'orech|mandl|kokos'}
+      - {type: other_baking, category: '.'}
+
+  - name: household
+    category: '^drogerie|uklidove (potreby|pomucky)|^kosmetika|detska kosmetika|setrne prani'
+    rules:
+      - {type: hair_care_other, name: 'kondicion|rozcesav'}
+      - {type: null, name: 'darkov|\bsada\b|\bset\b'}
+      - {type: moist_toilet_paper, name: 'vlhcen\w* .*toal|toal.*vlhcen'}
+      - {type: toilet_paper, name: 'toaletni papir'}
+      - {type: paper_towels, name: 'kuchyn\w* (papirov\w* )?uterk|uterky papir|papirov\w* uterk'}
+      - {type: paper_towels, category: '> kuchynske uterky'}
+      - {type: fabric_softener, name: 'avivaz'}
+      - {type: laundry_detergent, name: 'prostredek praci'}
+      - {type: wipes, name: 'vlhcen|ubrousky (na|dezin)'}
+      - {type: napkins, name: 'ubrousk', category: 'papir'}
+      - {type: trash_bags, name: '(pytl|sack|sacky).*|taska', category: 'na odpad'}
+      - {type: trash_bags, category: 'pytle na odpad'}
+      - {type: paper_hand_towels, name: 'rucnik', category: 'papir'}
+      - {type: tooth_care_other, name: 'kartac|ustni voda|\bnit\b|\brinse|pena', category: 'zubni|ustni'}
+      - {type: toothpaste, name: 'zubni (gel|past|krem)|zubn.*past|toothpaste|past[ay]'}
+      - {type: toothpaste, category: 'zubni pasty'}
+      - {type: tooth_care_other, category: 'zubni hygiena|ustni hygiena'}
+      - {type: perfume, category: '> parfemy >|> parfemy$', name: 'toaletni voda|parfemovan|telovy sprej|\bedt|\bedp|mist'}
+      - {type: deodorant, category: 'deodorant'}
+      - {type: stain_remover, category: 'odstranovac'}
+      - {type: hand_dishwash, name: 'nadobi', category: '(rucni myti|prostredky na rucni)'}
+      - {type: hand_dishwash, category: 'prostredky na rucni myti|> rucni myti'}
+      - {type: dishwasher_care, name: 'cistic|osvezov|lestid|sul do|leskla|vune', category: 'nadobi|mycky'}
+      - {type: dishwasher_detergent, name: 'mycky|kapsl|tablet', category: 'nadobi|mycky'}
+      - {type: dishwasher_detergent, category: 'do mycky'}
+      - {type: laundry_detergent, name: 'prac\w* (gel|prasek|prostredek|kapsl)|prostredek prac'}
+      - {type: perfume, category: 'toaletni a parfemove vody'}
+      - {type: perfume, name: 'parfem\w* voda|toaletni voda'}
+      - {type: body_wash, name: 'pena na myti'}
+      - {type: hand_soap_bar, name: 'tuhe mydlo', category: 'mydl'}
+      - {type: laundry_soap, name: 'mydl', category: 'praci|prani'}
+      - {type: hand_soap_liquid, name: 'tekut\w* .*mydl|mydl\w* .*tekut|pen\w* mydl|napln|davkovac|na ruce|pump', category: 'mydl'}
+      - {type: hand_soap_bar, category: '> mydla|tuha mydla'}
+      - {type: hand_soap_liquid, category: 'tekuta mydla|nahradni naplne'}
+      - {type: fabric_softener, name: '^(?!.*prac\w* (gel|prasek)).*(avivaz|machadlo|silan)'}
+      - {type: laundry_scent, name: 'parfem|perlick|vonn|vune'}
+      - {type: laundry_other, name: 'dezinfekc|zmekcovac|calgon|cistic|skrob|ubrousk|snura|koule|micek|kolick|pohlc|odstranovac|bedn'}
+      - {type: laundry_detergent, name: '\bprac|\bprani|gel|kapsl|discs|pods|prasek|persil|ariel|waschkonig|wasche meister|perwoll|woolite'}
+      - {type: laundry_other, category: 'praci prostred'}
+      - {type: hand_soap_liquid, name: 'tekut\w* mydl'}
+      - {type: body_wash, category: '> sprchove gely'}
+      - {type: body_wash, name: 'sprch|\bmyc|koupel', category: 'sprchov|mydl'}
+      - {type: null, category: '^drogerie|uklidov|darkov|plenk|damska hyg'}
+
+  - name: spices and salt
+    category: '^trvanlive > koreni|> jednodruhove koreni|koreni a ochucovadla|bylinky a koreni > koreni|koreni, ochucovadla'
+    rules:
+      - {type: olive_oil, name: 'olivov\w* olej'}
+      - {type: balsamic_vinegar, name: 'balzam|balsam'}
+      - {type: soy_sauce, name: 'sojov|tamari|shoyu|kikkoman'}
+      - {type: other_sauce, name: 'omack|\bpasta\b|worchest|worcest'}
+      - {type: other_sauce, category: 'tekuta koreni|sojove|marinad|rybi a ustric'}
+      - {type: bouillon, name: 'bujon|vyvar'}
+      - {type: spice_mix, name: 'duopack|krabick|sada|cesnekov\w* sul|sul.*(byl|cesn|celer|smes)|bylinkov\w* sul'}
+      - {type: salt, category: '> sul( >|$)'}
+      - {type: salt, name: '\bsul\b'}
+      - {type: curry_powder, name: '\bkari\b|\bcurry\b'}
+      - {type: spice_mix, category: 'korenici smes|do salat|> smesi'}
+      - {type: curry_powder, name: '\bk(a|u)r+(i|y)\b|curry'}
+      - {type: smoked_paprika, name: 'paprik.*uzen|uzen.*paprik'}
+      - {type: sweet_paprika, name: 'paprik.*(sladk|lahudk)|sladk.*paprik'}
+      - {type: hot_paprika, name: 'paprik.*(paliv|ostr)|paliv.*paprik'}
+      - {type: sweet_paprika, name: 'paprik'}
+      - {type: chilli_flakes, name: 'chil+i.*(vlock|drc|krupic)|(vlock|drc)\w* chil|pul biber|peperoncin'}
+      - {type: chilli_spice, name: 'chil|kayen|cayen|jalape|habaner|chipotl|birds eye'}
+      - {type: allspice, name: 'nove koreni'}
+      - {type: black_pepper, name: 'pepr.*cern|cern.*pepr'}
+      - {type: other_pepper, name: '\bpepr'}
+      - {type: cumin, name: 'rimsk\w* kmin|kmin\w* rimsk|cumin'}
+      - {type: caraway, name: 'kmin'}
+      - {type: oregano, name: 'oregan|dobromysl'}
+      - {type: basil, name: 'bazal'}
+      - {type: thyme, name: 'tym'}
+      - {type: rosemary, name: 'rozmar'}
+      - {type: bay_leaf, name: 'bobk'}
+      - {type: cinnamon, name: 'skoric'}
+      - {type: other_spice, name: 'muskat\w* kvet'}
+      - {type: nutmeg, name: 'muskat'}
+      - {type: turmeric, name: 'kurkum'}
+      - {type: spice_mix, name: '\bsmes\b'}
+      - {type: garlic_powder, name: '(?<!medvedi )cesnek(?!.*semin)'}
+      - {type: cardamom, name: 'kardam'}
+      - {type: cloves, name: 'hrebic'}
+      - {type: ginger_powder, name: 'zazv'}
+      - {type: other_spice, category: '.'}
+
+  - name: pasta, rice and legumes
+    category: 'testoviny|ryze, lusteniny|> ryze|> lusteniny|bulgur, pohanka|obiloviny|bez lepku > prilohy|snizeny obsah bilkovin'
+    rules:
+      - {type: baked_beans, name: 'fazol\w*( \w+)? v (rajc|tomat|rajsk)'}
+      - {type: null, name: 'hotov\w* jidl|v tomat|bez nalevu a'}
+      - {type: sweetcorn, name: 'zlata kukuric|kukuric\w* v '}
+      - {type: ready_meal, name: 'kurec|\bkrut|testo na', category: 'hotova jidla'}
+      - {type: croutons, name: 'kruton'}
+      - {type: pasta_sauce, name: '\bsugo\b'}
+      - {type: legume_mix, name: 'polevkov\w* smes'}
+      - {type: gnocchi, name: 'gnocch|noky\b|halusk'}
+      - {type: ready_pasta, name: 'instant|smazen\w* nudl|rychlou pripravu|maggi|dobry hostinec'}
+      - {type: asian_noodles, name: 'nudle.*(ryz|sklen|udon|soba|ramen|asij|wok|chow|mie)|(ryzov|sklen)\w* nudl|udon|soba|ramen|vermicelli ryz|rice noodle|pad thai|ryzovy papir|konjac|shirataki'}
+      - {type: asian_noodles, category: 'asij'}
+      - {type: couscous, name: 'kuskus|cous ?cous'}
+      - {type: filled_pasta, name: 'tortellin|raviol|tortelon|cappellett|plnen'}
+      - {type: pasta, category: 'testoviny(?!, ryze)(?! a kuskus$)'}
+      - {type: pasta, name: 'testovin|spag|penne|fusil|farfal|makaron|tagliat|linguin|lasagn|vreten|kolink|nudl|orzo|rigat|fettuc|semolin|pappard|conchig|maccher|flicky|pisment|musl|rice$'}
+      - {type: bulgur, name: 'bulgur'}
+      - {type: quinoa, name: 'quino|chino'}
+      - {type: buckwheat, name: 'pohank'}
+      - {type: millet, name: 'jahl|\bproso'}
+      - {type: barley, name: 'kroup|jecn|jecm|trhank'}
+      - {type: porridge, name: 'ryzov\w* kase'}
+      - {type: rice, name: '\bryze\b.*smes'}
+      - {type: legume_mix, name: 'smes'}
+      - {type: lentils, name: 'cock'}
+      - {type: chickpeas, name: 'cizrn'}
+      - {type: kidney_beans, name: 'fazol.*(cerven|kidney)|(cerven|kidney).*fazol|kidney'}
+      - {type: other_beans, name: 'fazol|fava|\bbob|beans'}
+      - {type: peas, name: 'hrach|hras'}
+      - {type: sweetcorn, name: 'kukuric(?!.*(krup|kase|polent))'}
+      - {type: polenta, name: 'polent|kukuric'}
+      - {type: soya, name: 'soj|tofu|tvp'}
+      - {type: rice, name: 'ryze|ryz|rizot|risot'}
+      - {type: other_grain, category: '.'}
+
+  - name: canned vegetables
+    category: 'sterilovana zelenina(?!.*> lusteniny)|konzervovane potraviny > (zelenina|houby)|marks & spencer > konzervovane'
+    rules:
+      - {type: kimchi, name: 'kimchi'}
+      - {type: dried_tomatoes, name: 'susen\w* rajc|rajc\w* susen'}
+      - {type: tomato_paste, name: 'protlak|rajc\w* koncentr|pasta.*rajc|rajc.*pasta'}
+      - {type: canned_tomatoes, name: 'rajc|pomodor|passat|pelat|polpa'}
+      - {type: canned_mushrooms, name: 'zampion|houb|hrib|hliv'}
+      - {type: sauerkraut, name: '\bzeli'}
+      - {type: pickled_gherkins, name: 'okur'}
+      - {type: sweetcorn, name: 'kukuric'}
+      - {type: peas, name: 'hras'}
+      - {type: pickled_vegetables, category: '.'}
+
+  - name: oils and vinegars
+    category: 'oleje a octy'
+    rules:
+      - {type: apple_cider_vinegar, name: '(jablecn|jabl).*oc(e)?t|oc(e)?t.*jable'}
+      - {type: balsamic_vinegar, name: 'balsam|balzam'}
+      - {type: other_vinegar, name: '\bocet|\bocta|vinegar'}
+      - {type: other_vinegar, category: '> octy|balsam'}
+      - {type: frying_oil, name: 'frit|smazen'}
+      - {type: olive_oil, name: 'oliv(?!.*(slunecn|repk))'}
+      - {type: coconut_oil, name: 'kokos'}
+      - {type: sunflower_oil, name: 'slunecn'}
+      - {type: rapeseed_oil, name: 'repk'}
+      - {type: olive_oil, category: '> olivov'}
+      - {type: sunflower_oil, category: '> slunecnic'}
+      - {type: rapeseed_oil, category: '> repkov'}
+      - {type: other_oil, category: '.'}
+
+  - name: honey and nut spreads
+    category: '> medy|orechove kremy|orisk\w* kremy|sladke pomazank|sladke a slane pomazank|proteinove pomazank|medy a sladke|topingy a kremy'
+    rules:
+      - {type: jam, name: 'dzem|marmelad|curd'}
+      - {type: honey, name: '\bmed\b|medu|medov|vcel', category: '> medy|authentic medy|medy a sladke'}
+      - {type: honey, category: '> medy( >|$)'}
+      - {type: peanut_butter, name: '(arasid|peanut)(?!.*(liskoor|kakaov\w* krem))'}
+      - {type: other_nut_butter, name: '(z|ze) (kesu|mandl|orech)|(mandl|kesu|liskov|orech|pistac|orisk|makadam|sezam|tahin).*(100|krem|masl|pasta)|100 ?%|tahin'}
+      - {type: chocolate_spread, name: 'nutell|kakao|cokol|liskoor|nocciol|nugat|proteinell|choco|mixitell|pistac|nugeta'}
+      - {type: other_nut_butter, category: '> 100% orech|orechove kremy|topingy a kremy'}
+      - {type: jam, category: 'dzemy(,| a) m\w+.*> (dzemy|marmel)'}
+      - {type: other_sweet_spread, category: 'pomazank|kremy'}
+
+  - name: chocolate, biscuits and pralines
+    category: '> cokolady|bonbonier|oplatky|> susenky|piskot|sladkosti > (susenky|cokolad)|cokoladove tycinky|sladkosti bez laktozy|trvanlive > sladkosti|bezlepkove vyrobky > sladkosti|sladke > (cokol|bonb|plnene|sladke tyc|mikulas)|bez lepku > sladkosti'
+    rules:
+      - {type: baby_food, category: '^dite|^deti'}
+      - {type: biscuit, name: 'jemn\w* peciv'}
+      - {type: protein_bar, name: 'protein.*(oplat|tycin|\bbar\b|cookie|susenk)'}
+      - {type: cereal_bar, category: 'musli, protein|musli a cereal'}
+      - {type: chocolate, category: '> (horka|mlecna|bila) cokolada'}
+      - {type: biscuit, category: 'plnene jemne pecivo'}
+      - {type: chocolate_bar, category: '> sladke tycinky'}
+      - {type: pralines, name: 'bonbonier|pralin(?!k\w* \d)|lanyz|after eight|merci|raffael|ferrero|toffifee|rocher'}
+      - {type: pralines, category: 'bonbonier'}
+      - {type: chocolate_bar, category: 'cokoladove tycinky'}
+      - {type: chocolate_bar, name: 'tycink', category: 'cokol'}
+      - {type: chocolate, category: '> cokolady|sladkosti > cokolad'}
+      - {type: biscuit, category: 'susenky a cookies|> susenky|piskot|pernik|cookies'}
+      - {type: wafer, name: 'oplat|\brez|trubic|fidork|wafer|vafl|kolonad|tatrank|horalk|mila\b'}
+      - {type: wafer, category: '> oplatky( >|$)|trubic'}
+      - {type: biscuit, name: 'susen|cooki|pernic|piskot|keks|biscuit|digestiv|galet'}
+      - {type: chocolate, name: 'cokol'}
+      - {type: candy, category: '.'}
+
+  - name: ice cream
+    category: 'zmrzlin'
+    rules:
+      - {type: null, name: 'led(ov)?\w* (kost|kou)|ice cup|barov|\bled\b'}
+      - {type: null, category: 'topping|> led( >|$)'}
+      - {type: ice_cream, category: '.'}
+
+  - name: water and soft drinks
+    category: 'vody a mineralk|energy, funkcni|> vody( >|$)|limonad|> dzusy|> kohoutk|kojenecke vody|neochucene|marks & spencer > napoje > (vod|limon|sirup)|> sirupy(?! a oleje)'
+    rules:
+      - {type: juice_nectar, name: '\bmost\b|\bdzus'}
+      - {type: baby_water, name: 'kojenec|\bbaby\b'}
+      - {type: spa_water, category: 'lazensk'}
+      - {type: coconut_drink, name: 'kokosov\w* vod'}
+      - {type: smoothie, name: 'smoothie'}
+      - {type: juice_shot, name: '\bshot'}
+      - {type: syrup, name: 'sirup|syrob|sodastream|waterdrop|(?<!z )koncentr|k priprav'}
+      - {type: syrup, category: '> sirup|sodastream'}
+      - {type: energy_drink, name: 'energy|energetick'}
+      - {type: energy_drink, category: 'energy napoje|> energetick'}
+      - {type: kombucha, name: 'kombuch|fermentov|kefirov'}
+      - {type: kombucha, category: 'ferment|kombuch'}
+      - {type: iced_tea, name: 'ledov\w* caj|ice ?tea|cold brew|nestea|fuze|matcha'}
+      - {type: iced_tea, category: 'ledove caje$'}
+      - {type: cola, name: '\bcol[au]\b|pepsi|kofola'}
+      - {type: cola, category: 'kolove'}
+      - {type: tonic, name: '\btonic|ginger ?ale|ginger beer|tonik'}
+      - {type: tonic, category: 'tonik'}
+      - {type: lemonade, name: 'robby bubble'}
+      - {type: juice_nectar, name: 'kidibul'}
+      - {type: lemonade, category: '> limonady'}
+      - {type: juice_nectar, category: 'dzus|nektar|most|ovocne napoje|juice'}
+      - {type: functional_water, category: 'sportovni|vitaminov|> iontove'}
+      - {type: functional_water, name: 'vitamin|kofein|activ|sport drink|magnesia go|kolagen'}
+      - {type: flavoured_water, category: '> ochucen'}
+      - {type: flavoured_water, name: 'prichut|esence|limet|citron|jahod|malin|pomeranc|grep|grapefruit|jablk|mango|broskev|hrusk|okurk|bezin|ochucen|visen|visn|zazvor|tresn|mata\b'}
+      - {type: water, category: 'vod'}
+
+  - name: coffee, tea and cocoa
+    category: 'horke napoje|> kava|> caj|napoje > kakao|marks & spencer > napoje > (kava|caj)|kojici caj'
+    rules:
+      - {type: hot_chocolate, name: 'horka cok|horke cok|cokol\w* napoj|hot choc|granko|kakaovy napoj|instantni kaka'}
+      - {type: cocoa_powder, name: 'kakao|cacao', category: 'kaka'}
+      - {type: other_hot_drink, name: 'matcha'}
+      - {type: hot_chocolate, category: 'kaka|instantni napoje'}
+      - {type: milk_powder, category: 'susen\w* mlek'}
+      - {type: coffee_substitute, name: 'melta|cikork|bikava|kavovin|latte.*kurkum|kurkum.*latte|obiln'}
+      - {type: coffee_substitute, category: 'kavovin'}
+      - {type: tea, category: '> caj > .*ledov'}
+      - {type: iced_coffee, category: 'cold brew|ledov'}
+      - {type: iced_coffee, name: 'cold brew|ledov\w* kav|frapp|\biced?\b', category: 'kava|kavy'}
+      - {type: cappuccino_mix, category: 'cap+uc+ino'}
+      - {type: coffee, category: '> kava( >|$)|napoje > kava'}
+      - {type: other_hot_drink, name: 'matcha shake'}
+      - {type: tea, category: 'caj'}
+      - {type: other_hot_drink, category: '.'}
+
+  - name: fresh ready dough and other dairy
+    category: 'plant based > alternativy mlecneho|alternativy mlecneho'
+    rules:
+      - {type: porridge, name: 'ovesna kase'}
+      - {type: plant_dessert, category: 'dezert'}
+      - {type: plant_cream, category: 'smetan|slehac'}
+      - {type: mayonnaise, name: 'mayo|majonez'}
+      - {type: margarine, category: 'tuky a margar'}
+      - {type: dressing, category: 'omack'}
+
+  - name: ready meals, sausages and snacks
+    category: 'bez lepku > hotovky|hotova jidla|maso, hotova|> polevky|^lahudky|^uzeniny a lahudky|> lahudky|salamy|parky, klobasy|pastiky|nakladana zelenina a|flapjacky|> ovocne tycinky|ovocne a raw|snacky a rychla'
+    rules:
+      - {type: fruit_dumplings, name: 'knedl.*(ovoc|jahod|boruv|merun|svest|malin|visn)|(ovoc|jahod|boruv|merun|svest|malin|visn)\w* .*knedl'}
+      - {type: porridge, name: '\bkase\b', category: 'sterilovana'}
+      - {type: plant_dessert, name: 'chia'}
+      - {type: coconut_milk, name: 'kokosov\w* (mleko|krem)'}
+      - {type: baked_beans, name: 'fazol\w*( \w+)? v (rajc|tomat|rajsk)'}
+      - {type: ready_pasta, name: 'instant\w* nudl'}
+      - {type: gnocchi, name: 'gnocch'}
+      - {type: pasta_sauce, name: '\bsugo\b'}
+      - {type: pickled_cheese, name: 'nakladan\w* (hermel|syr|brie|camem|enciá)'}
+      - {type: ghee, name: 'ghee'}
+      - {type: soup, name: 'kim ?chi', category: 'polevky'}
+      - {type: seaweed, name: 'mors\w* ras'}
+      - {type: kimchi, name: 'kim ?chi'}
+      - {type: tvaruzky, name: 'tvaruz'}
+      - {type: pickled_vegetables, name: 'kvasen\w* zelen'}
+      - {type: other_sweet_spread, name: 'pomeranc\w* krem'}
+      - {type: sauerkraut, name: '\bzeli kys'}
+      - {type: protein_bar, name: 'protein', category: 'tycink|flapjack'}
+      - {type: cereal_bar, category: 'tycink|flapjack'}
+      - {type: lard, name: 'sadlo|skvar'}
+      - {type: sausage, name: 'klobas|salsic|parek|park[yu]\b|spekac|bratwurst|debrec|kabanos|cabanos|utopen|vurt'}
+      - {type: fish_spread, name: 'tonno|tunak|losos|makrel|\bryb'}
+      - {type: pate, name: 'pastik|pate\b'}
+      - {type: salami, name: 'salam|chorizo|lovecky|polican|herkules|vysocina|poutnik|fuet'}
+      - {type: canned_meat, category: 'konzervovane maso'}
+      - {type: canned_meat, name: 'luncheon|vlastni stave|lancmit'}
+      - {type: soup, name: 'polevk'}
+      - {type: soup, category: '> polevky'}
+      - {type: ready_meal, category: 'hotova jidla|hotovky|snadne vareni'}
+      - {type: cold_cuts, category: 'uzenin|lahudk'}
+
+  - name: plain fruit
+    category: 'jahody a|(?<!a houby )> jednodruhov(?!e koreni|a zelenina)|ovoce a smoothie smesi|mrazene > (?!zelenina).*> smesi|susene ovoce|lyofilizovan|susene mrazem|> ovocne smesi( >|$)(?<!pomazanky > ovocne smesi)|seminka a susene ovoce > smesi|peckoviny a bobuloviny'
+    rules:
+      - {type: other_fruit, name: 'lit?chi|\blici\b|rambutan|goji|kustovnic'}
+      - {type: pickled_vegetables, name: 'paprik'}
+      - {type: pomegranates, name: 'granatov'}
+      - {type: avocados, name: 'avokad'}
+      - {type: candy, name: 'kandovan\w* zazvor'}
+      - {type: trail_mix, name: 'orech|orisk|mandl|kesu|semin|seminek|arasid', category: 'seminka a susene ovoce > smesi|smesi (orech|semin)|orechove smesi|orechy s ovocem'}
+      - {type: null, name: 'orech|mandl|kesu|semin|seminek|kokos|zelenin|spenat'}
+      - {type: juice_nectar, name: 'most\b|dzus|nektar|stava'}
+      - {type: candy, name: 'cokolad|v jogurtu|zele|bonbon|orangett|kandovan\w* (\w+ )?kur'}
+      - {type: baby_food, name: 'kapsick|detsk|smoothie kousky|\bhipp\b|\bholle\b'}
+      - {type: candy, name: 'kostky|cubes', category: 'susen'}
+      - {type: fruit_mix, name: '^mixit (male|velke) krupave ovoce'}
+      - {type: fruit_snack, name: 'chips|s prichuti'}
+      - {type: fruit_powder, name: 'prasek|\bprach\b'}
+      - {type: trail_mix, name: 'studentsk|fitness|\bnuts\b|salted', category: 'seminka a susene ovoce > smesi|smesi (orech|semin)|orechove smesi|orechy s ovocem'}
+      - {type: null, name: 'studentsk|fitness|\bnuts\b|salted'}
+      - {type: trail_mix, ingredients: 'orech|mandl|kesu|arasid|pistac', category: 'seminka a susene ovoce > smesi|smesi (orech|semin)|orechove smesi|orechy s ovocem'}
+      - {type: null, ingredients: 'orech|mandl|kesu|arasid|pistac'}
+      - {type: '$fruit'}
+
+# Used only when no section above matched, for look-alikes sold elsewhere.
+fallback:
+  - {type: null, name: 'darkov|\bsada\b'}
+  - {type: null, category: '> darkove balicky|kuchynske potreby'}
+  - {type: '$fruit', category: 'hotove salaty > ovocne'}
+  - {type: baby_food, category: 'detske ovocne tycinky'}
+  - {type: coconut_milk, name: 'kokosovy krem', category: 'veggie'}
+  - {type: plant_dessert, name: 'chia.*dezert'}
+  - {type: candy, name: 'orangett', category: 'sladkosti'}
+  - {type: candy, category: 'cokoladove tycinky( >|$)'}
+  - {type: biscuit, category: '> susenky > na snidani'}
+  - {type: cereal, name: 'cerealni krouzky'}
+  - {type: coconut_milk, name: 'kokosove mleko|kokosovy krem', category: 'kokosov'}
+  - {type: iced_coffee, category: 'ledov\w* (kav|kavy)'}
+  - {type: null, category: '> syry( >|$)|pekarna a cukrarna > (chleb|racio|tortilly)|jerky|papirnictvi'}
+  - {type: null, name: 'granko|panettone|matcha shake'}
+  - {type: yoghurt_drink, name: 'probioticky napoj'}
+  - {type: null, name: 'robby bubble|kidibul|magu®|zazvorove pivo|hop water'}
+  - {type: energy_drink, name: 'energy.*drink'}
+  - {type: protein_crisps, name: 'protein.*chips|chips.*protein'}
+  - {type: protein_bar, name: 'protein.*(oplatk|tycink)'}
+  - {type: protein_dessert, name: 'protein.*(pud|mousse|dezert)'}
+  - {type: skyr, name: 'protein skyr'}
+  - {type: yoghurt, name: 'protein jog'}
+  - {type: protein_drink, name: 'protein\w* (\w+ )?(drink|milkshake|napoj)|high protein'}
+  - {type: fish_spread, name: '(pate|pastika|pomazanka|krem).*(tun|tonno)|(tun|tonno).*(pate|pastika|pomazanka|krem)'}
+  - {type: fruit_dumplings, name: 'knedl'}
+  - {type: ice_cream, name: 'zmrzlin|zmrzka|nanuk'}
+  - {type: baby_food, name: 'kapsick|hamanek'}
+  - {type: cake_pastry, name: 'kolac|muffin|satek|cheesecake|zakusek|kobliha|dort'}
+  - {type: cereal_bar, name: 'tycink|flapjack'}
+  - {type: granola, name: 'granol'}
+  - {type: muesli, name: 'musli|mysli'}
+  - {type: biscuit, name: 'susenk'}
+  - {type: porridge, name: '(?<!bramborova )\bkase\b|oatmeal'}
+  - {type: cream, category: 'smetany do kavy'}
+  - {type: '$fruit', name: 'susen', category: 'otoc obal > trvanlive'}
+  - {type: iced_coffee, name: 'frappuccino|macchiato|napoj s kavov'}
+  - {type: smoothie, name: 'smoothie'}
+  - {type: yoghurt_drink, category: 'jogurtove napoje( >|$)'}
+  - {type: tuna, name: 'tunak.*filet|filet\w* .*tunak'}
+  - {type: hair_care_other, name: 'sampon a (\w+ )*kondicioner|rozcesavani'}
+  - {type: candy, name: 'bonbon|zele', category: 'bonbon|zele'}
+  - {type: tea, name: '\bcaj\b'}
+  - {type: compote, name: 'kompot'}
+  - {type: syrup, name: 'sirup'}
+  - {type: flavoured_water, category: 'napoje > .*ochucen'}
+  - {type: juice_nectar, category: 'dzusy|nektar'}
+  - {type: plant_dessert, name: 'dezert|ovsanek', category: 'rostlinne dezerty'}
+  - {type: kefir, name: 'kefir'}
+  - {type: yoghurt, name: 'jogurt'}
+  - {type: fruit_mix, name: 'duopack|mix', category: 'ovoce'}
+
+# Labels. A label is added when any of its sources matches, and records which.
+# `types` limits a label to those types. A missing label means "not known".
+  # Shelves with no section of their own, such as short-dated and seasonal goods
+  - {type: moist_toilet_paper, name: 'vlhcen\w* toalet'}
+  - {type: wipes, name: 'ubrousk|vlhcen'}
+  - {type: breaded_fish, name: 'rybi prst'}
+  - {type: biscuit, name: 'pernic|zviratk'}
+  - {type: candy, name: 'hrudk|kokosky'}
+  - {type: null, name: 'tvoritko|klicici miska'}
+  - {type: ghee, name: '\bghee\b'}
+  - {type: seaweed, name: 'mors\w* ras|\bnori\b'}
+  - {type: kimchi, name: 'kim ?chi'}
+  - {type: kimchi, name: '\bchi$', category: 'fermentovana zelenina'}
+  - {type: null, name: 'mydl|myci prostredek|pouzdro|krekr|toolbox|pie od|bananatastic|choko-tea|rampouch|peceny cesnek|sojovka'}
+  - {type: pickled_gherkins, name: 'okurk'}
+  - {type: mustard, name: 'horcic'}
+  - {type: ajvar, name: 'ajvar'}
+  - {type: quark, name: '\btvaroh\b'}
+  - {type: pasta, name: 'testovin'}
+  - {type: lentils, name: '\bcock'}
+  - {type: other_oil, name: '\bo[li]ej\b'}
+  - {type: microgreens, name: 'vyhonk'}
+  - {type: other_sauce, name: 'omack'}
+
+labels:
+  - {label: bio, name: '\bbio\b', flags: [bio]}
+  - {label: gluten_free, name: 'bez lepku|bezlepk', flags: [nonGlutinous]}
+  - {label: vegan, flags: [vegan]}
+  - label: lactose_free
+    name: 'bez laktozy|bezlaktoz'
+    flags: [nonLactose]
+    category: 'bezlaktozove vyrobky|> bez laktozy( >|$)'
+    types: [milk, yoghurt, yoghurt_drink, kefir, flavoured_milk, condensed_milk, butter, butter_spread, sour_cream, whipping_cream, cooking_cream, cream, quark, quark_dessert, pudding, milk_dessert, rice_pudding, skyr, mozzarella, cottage_cheese, cream_cheese, mascarpone, gouda, eidam, emmental, cheddar, feta, processed_cheese, chocolate, ice_cream, other_cheese, balkan_cheese, ricotta]
+  - {label: frozen, category: '^mrazene', flags: [frozen]}
+
+  - {label: fresh, category: 'jahody a|hotove salaty > ovocne', types: &produce [blueberries, raspberries, strawberries, blackberries, cranberries, currants, mulberries, apples, bananas, peaches, apricots, cherries, plums, pears, mangos, pineapples, kiwis, dragon_fruits, figs, dates, oranges, mandarins, lemons, rosehips, gooseberries, raisins, papayas, passion_fruits, physalis, fruit_mix]}
+  - {label: freeze_dried, name: 'lyo|mrazem susen|susen\w* mrazem', category: 'lyofilizovan|susene mrazem', types: *produce}
+  - {label: dried, category: 'susene ovoce', name: 'susen|proslazen|kandovan', types: *produce, unless: freeze_dried}
+  # Set by the classifier from the ingredients of dried fruit
+  - {label: added_sugar, types: *produce}
+
+  - {label: fresh, name: 'cerstv', category: '> cerstve( mleko)?( >|$)', types: [milk]}
+  - {label: long_life, name: 'trvanliv|\buht\b', category: '> trvanlive( mleko)?( >|$)', types: [milk]}
+  - {label: long_life, description: '\buht\b', types: [milk], unless: fresh}
+  - {label: whole, name: 'plnotucn', category: 'plnotucne', fat: [3.2, 4.5], types: [milk, condensed_milk]}
+  - {label: semi_skimmed, name: 'polotucn', category: 'polotucne', fat: [1.2, 1.9], types: [milk, condensed_milk]}
+  - {label: skimmed, name: 'odtucnen|nizkotucn', fat: [0.0, 0.6], types: [milk, condensed_milk]}
+  - {label: goat, name: 'kozi', category: '> kozi( >|$)', types: [milk, kefir]}
+  - {label: sheep, name: 'ovci', category: '> ovci( >|$)', types: [milk, kefir]}
+  - {label: a2, name: '\ba2', category: 'a2 mleka', types: [milk]}
+  - {label: coconut_cream, name: 'kokosovy krem', types: [coconut_milk]}
+  - {label: ready_to_eat, category: 'sterilovana jidla', types: [porridge, plant_dessert]}
+  - {label: low_protein, category: 'snizeny obsah bilkovin', types: [cereal, porridge, flakes, muesli]}
+  - {label: barista, name: 'barista', category: 'pro baristy', types: [milk, oat_drink, plant_drink_mix, soy_drink, almond_drink]}
+  - {label: plant_based, types: [oat_drink, rice_drink, soy_drink, almond_drink, plant_drink_mix], always: true}
+  - {label: 'flavour:chocolate', name: 'cokolad|choco', types: [oat_drink]}
+  - {label: 'flavour:forest_fruit', name: 'lesni (ovoce|smes)|cervenych plod', types: [jam]}
+  - {label: greek, name: 'reck', types: [yoghurt]}
+
+  - {label: canned, category: '^trvanlive', types: [tuna, tuna_salad]}
+  - {label: fresh, category: '^maso a ryby', types: [tuna, mixed_fish]}
+  - {label: thawed, name: 'rozmraz', ingredients: 'defrost|rozmraz', types: [tuna, mixed_fish]}
+  - {label: own_juice, name: 'vlastni stave|prirodnim nalevu|\bnatur', types: [tuna]}
+  - {label: olive_oil, name: 'olivov', types: [tuna]}
+  - {label: sunflower_oil, name: 'slunecnicov', types: [tuna]}
+  - {label: tomato_sauce, name: 'tomat|rajcat', types: [tuna]}
+  - {label: 'flavour:tuna', name: 'tun', types: [fish_spread]}
+
+  - {label: anti_dandruff, name: 'lupum|dandruff', category: 'proti lupum', types: [shampoo, dry_shampoo]}
+  - {label: for_men, name: '\bmen\b|pro muze', category: '> (pro muze|panske)( >|$)', types: [shampoo, dry_shampoo, body_wash, face_wash]}
+  - {label: for_kids, name: 'detsk|\bkids\b|\bbaby\b', category: '^det(i|ska)', types: [shampoo, body_wash]}
+
+  - {label: alcohol_free, name: 'nealko|bez ?alko|alcohol[ -]free|alkohol-?frei|dealkohol|birell|beefeater zero|(^|[^\d.,])0([.,] ?0)? ?%|0[.,]0\b', category: '> nealko(holick\w+)?( vinne a jine napoje| napoje)?( >|$)', types: &alcohol_free_types [beer, radler, cider, wine, sparkling_wine, gin, rum, aperitif, premixed_cocktail, mulled_wine, flavoured_wine, malt_drink, whisky, vodka, liqueur, vermouth, spirit_alternative, sparkling_tea]}
+  - {label: alcoholic, types: *alcohol_free_types, always: true, unless: alcohol_free}
+  - {label: rose, name: '\brose\b|rosado|rosato|ruzov|klaret', category: '> ruzova( >|$)', types: &wines [wine, sparkling_wine, flavoured_wine, vermouth, fortified_wine, mulled_wine]}
+  - {label: orange_wine, name: '\borange\b|oranzov', category: '> oranzova', types: [wine], unless: rose}
+  - {label: red, name: '(?<!veltlinske )\bcervene\b|pinotage|brunello|ripasso|valpolicella|portugieser|\brosso\b|\bred\b|\brouge\b|\btinto\b|merlot|cabernet|pinot (noir|nero)|frankovk|svatovavrin|zweigelt|rulandske modre|modry portugal|malbec|shiraz|syrah|primitivo|chianti|montepulciano|tempranillo|dornfelder|amarone|barolo|barbaresco|nero d', category: '> cervena( >|$)', types: *wines, unless: [rose, orange_wine]}
+  - {label: white, name: '\bbile\b|\bbianco\b|\bblanco?\b|\bwhite\b|chardonnay|sauvignon|riesling|ryzlink|pinot g|rulandske (sede|bile)|veltlin|muller|tramin|palava|muskat|hibernal|irsai|\bgavi\b|pouilly|montrachet|yquem', category: '> bila( >|$)', types: *wines, unless: [rose, orange_wine, red]}
+  - {label: bag_in_box, name: '\bbib\b|bag in box', category: 'bag in box( >|$)', types: *wines}
+  - {label: lager, name: 'lezak', category: 'lezaky', types: [beer]}
+  - {label: draught_strength, name: 'vycepni', category: 'vycepni', types: [beer]}
+  - {label: ipa, name: '\b(ne|d|n)?ipa\b', category: '> (ne)?ipa( >|$)', types: [beer]}
+  - {label: ale, name: '\b(ale|apa)\b', category: '> a(le|pa)( >|$)', types: [beer]}
+  - {label: wheat, name: 'psenicn|weiss|weizen', category: '> psenicn', types: [beer]}
+  - {label: half_dark, name: 'polotmav', category: '> polotmava', types: [beer]}
+  - {label: dark, name: '\bcern[ey]\b|\btmav|stout|dunkel', category: '> (cerna|tmava)( >|$)', types: [beer], unless: half_dark}
+  - {label: sour, name: '\bsour\b|kysel', category: 'soury \(kyselace\)$', types: [beer]}
+  - {label: strong, category: '> silna piva', types: [beer]}
+  - {label: unfiltered, name: 'nefiltr', types: [beer, sparkling_wine]}
+  - {label: can, name: 'plech', types: &canned_drinks [beer, radler, cider, malt_drink, premixed_cocktail, wine, sparkling_wine]}
+  - {label: glass_bottle, name: '\bsklo\b|\blahe?v', types: *canned_drinks}
+  - {label: plastic_bottle, name: '\bpet\b', types: *canned_drinks}
+  - {label: can, category: '> plechovky', types: *canned_drinks, unless: [glass_bottle, plastic_bottle]}
+  - {label: glass_bottle, category: '> lahve', types: *canned_drinks, unless: [can, plastic_bottle]}
+  - {label: plastic_bottle, category: '> pet( >|$)', types: *canned_drinks, unless: [can, glass_bottle]}
+  - {label: keg, name: '\bkeg\b|soud', category: '> soudky', types: [beer]}
+  - {label: multipack, name: '\d ?[x×] ?\d|multipack|\d ?-?pack', category: '> multipacky', types: [beer, radler, cider, malt_drink, premixed_cocktail, wine, sparkling_wine, aperitif]}
+  - {label: gift_pack, name: 'darkov|gift|sklenic|\bbox\b|\btuba\b|kazet', types: [beer, wine, sparkling_wine, fortified_wine, vodka, gin, rum, tuzemak, whisky, brandy, tequila, fruit_brandy, liqueur, aperitif, mead, other_spirit]}
+  - {label: flavoured, name: 'elixir|honey|coco|orange|spiced|caramel|malin|kavov|chocolate|cocoa|blackberry|cinnamon|fire\b', types: [rum, whisky, vodka]}
+
+  - {label: capsules, name: 'kaps', types: &supplements [multivitamin, vitamin_c, vitamin_d, b_vitamins, magnesium, zinc, iron, calcium, omega_3, probiotics, collagen, fibre, protein_powder, creatine, amino_acids, pre_workout, electrolytes, sports_drink, energy_drink, energy_gel, superfood_powder, joint_support, sleep_support, protein_bar, protein_dessert, other_supplement]}
+  - {label: effervescent, name: 'sumiv|\beff\b', types: *supplements}
+  - {label: tablets, name: 'tablet|\btbl|\btabs\b', category: '> tablety', types: *supplements}
+  - {label: gummies, name: 'zele\b|gumid|yummies', types: *supplements}
+  - {label: powder, name: 'prasek|prasku|powder', types: *supplements}
+  - {label: shot, name: '\bshot\b', types: *supplements}
+  - {label: for_kids, name: '\bkids\b|detsk', types: *supplements}
+  - {label: for_men, name: '\bmen.?s\b|pro muze', types: *supplements}
+  - {label: for_women, name: 'women|pro zeny', types: *supplements}
+
+  - {label: fresh, category: '^ovoce a zelenina|farmarske > (ovoce|zelenina)', types: *produce, unless: dried}
+  - {label: fresh, category: '^ovoce a zelenina|farmarske > (ovoce|zelenina)', types: &vegetables [potatoes, sweet_potatoes, onions, spring_onions, shallots, garlic, leek, tomatoes, cucumbers, zucchini, eggplant, bell_peppers, chilli_peppers, carrots, celery, radishes, beetroot, parsley_root, cabbage, chinese_cabbage, broccoli, cauliflower, spinach, arugula, iceberg_lettuce, lettuce, mushrooms, green_beans, peas, sweetcorn, pumpkin, ginger, limes, grapefruits, pomegranates, watermelon, melon, avocados, grapes, turmeric, basil, oregano, thyme, rosemary, bay_leaf, other_vegetable, other_herb, other_fruit, other_mushrooms, vegetable_mix, coconut]}
+  - {label: dried, category: 'koreni a ochucovadla|koreni, ochucovadla|koreni a byl', types: [oregano, basil, thyme, rosemary, bay_leaf, turmeric], unless: fresh}
+  - {label: canned, category: 'steriliz|sterilovan|konzervovan|konzervy', types: &legumes [lentils, chickpeas, kidney_beans, other_beans, peas, sweetcorn, legume_mix]}
+  - {label: dried, category: 'lusteniny', types: *legumes, unless: canned}
+  - {label: fresh, name: 'cerstv', types: [yeast]}
+  - {label: dried, name: 'susen|instant|prasek|pekarske drozdi', types: [yeast], unless: fresh}
+  - {label: fresh, category: '> drozdi( >|$)|vejce a drozdi', types: [yeast], unless: dried}
+
+  - {label: smoked, name: '\buzen|zauzen|smoked', category: 'uzene', types: [salmon, cod, other_fish, chicken_breast, chicken_thighs, chicken_other, turkey_breast, turkey_other, ham, duck, tuna]}
+  - {label: cured, name: 'gravl|gravad|marinovan', types: [salmon]}
+  - {label: fresh, category: '^maso', types: [salmon, cod, shrimp, other_fish, seafood], unless: [smoked, cured]}
+
+  - {label: gala, name: '\bgala\b', types: [apples]}
+  - {label: golden_delicious, name: 'golden', types: [apples]}
+  - {label: granny_smith, name: 'granny', types: [apples]}
+  - {label: pink_lady, name: 'pink lady', types: [apples]}
+  - {label: idared, name: 'idared', types: [apples]}
+  - {label: jonagold, name: 'jonagold', types: [apples]}
+  - {label: conference, name: 'conferen|konferen', types: [pears]}
+  - {label: abate_fetel, name: 'abate|fetel', types: [pears]}
+  - {label: hass, name: 'hass', types: [avocados]}
+  - {label: greenskin, name: 'green ?skin|fuerte|ryan|ettinger|pinkerton|bacon', types: [avocados]}
+  - {label: for_juicing, name: 'na (stavu|fresh|dzus)|dzusov|stavnat|odstavn', types: [oranges]}
+  - {label: for_eating, types: [oranges], always: true, unless: [for_juicing, dried, frozen]}
+  - {label: red, name: 'cerven|\bred\b', types: &coloured [onions, bell_peppers, grapes, cabbage, lentils, quinoa]}
+  - {label: yellow, name: 'zlut|kuchynsk', types: *coloured}
+  - {label: green, name: 'zelen', types: *coloured}
+  - {label: white, name: '\bbil', types: *coloured}
+  - {label: cherry, name: 'cherry|koktejl', category: 'cherry', types: [tomatoes]}
+  - {label: vine, name: 'kerik|vetvic|vetev|\btrs', types: [tomatoes]}
+  - {label: beefsteak, name: 'masit|beef|steak|volske srdce', types: [tomatoes]}
+  - {label: salad, name: 'salatov|varny typ:? a|typ a\b|rohlicky', types: [potatoes]}
+  - {label: stalk, name: 'rapik|natov', types: [celery]}
+
+  - {label: plain, name: '\bbil(y|e)\b|\bnatur|\bwhite\b|prirodni|klasik', category: '> bile( jogurty)?( >|$)', types: [yoghurt, skyr, quark, kefir], unless: flavoured}
+  - {label: goat, name: '\bkozi', category: '> kozi( >|$)', types: [yoghurt, quark, butter, cottage_cheese, cream_cheese]}
+  - {label: sheep, name: '\bovci', category: '> ovci( >|$)', types: [yoghurt, quark]}
+  - {label: hard, name: 'tvrd|strouh', category: 'tvrde', types: [quark]}
+  - {label: sliced, name: 'platk|krajen', category: '> platkove', types: &hard_cheeses [gouda, eidam, cheddar, emmental, mozzarella, parmesan, goat_cheese, sheep_cheese, steamed_cheese, raclette, other_cheese, plant_cheese, ham, bacon, prosciutto, salmon]}
+  - {label: grated, name: 'strouh|hoblin', category: '> strouhane', types: [gouda, eidam, cheddar, emmental, mozzarella, parmesan, grana_padano, pecorino, other_cheese, plant_cheese, cheese_mix]}
+  - {label: smoked, name: '\buzen|smoked', types: *hard_cheeses}
+  - {label: free_range, name: 'voln|vybeh', types: [eggs]}
+  - {label: barn, name: 'podestyl|z podlahy|halov', types: [eggs]}
+  - {label: for_baking, name: '\bhera\b|na peceni|peceni', types: [margarine]}
+  - {label: salted, name: '(?<!ne)(?<!bez )solen|\bsoli\b', types: [butter]}
+  - {label: 'brand:rama', name: '\brama\b', types: [margarine, plant_cream]}
+  - {label: 'brand:flora', name: '\bflora\b', types: [margarine]}
+  - {label: 'brand:nutella', name: 'nutella', types: [chocolate_spread]}
+  - {label: 'brand:coca_cola', name: 'coca[- ]?cola', types: [cola]}
+  - {label: 'brand:pilsner_urquell', name: 'pilsner urquell', types: [beer]}
+
+  - {label: sourdough, name: 'kvas(k|ov)', types: [bread, sandwich_bread, baguette, bun, roll]}
+  - {label: wholegrain, name: 'celozrn|graham|vicezrn', category: 'celozrn', types: [bread, sandwich_bread, bun, roll, baguette, flour, pasta, tortilla, croissant, biscuit]}
+  - {label: rye, name: 'zitn', types: [bread, flour]}
+  - {label: spelt, name: 'spald', types: [bread, flour, pasta, roll, bun]}
+  - {label: wheat, name: 'psenicn', types: [flour]}
+  - {label: semi_coarse, name: 'polohrub', category: '> polohrub', types: [flour]}
+  - {label: coarse, name: '\bhrub', category: '> hrub', types: [flour], unless: semi_coarse}
+  - {label: fine, name: 'hladk', category: '> hladk', types: [flour]}
+  - {label: bread_flour, name: 'chlebov', types: [flour]}
+  - {label: cane, name: 'trtin|panela|demerar|muscovad', category: 'trtinov', types: [sugar, powdered_sugar]}
+  - {label: cubes, name: 'kostk', types: [sugar]}
+  - {label: granulated, name: 'krupice|krystal', types: [sugar]}
+
+  - {label: basmati, name: 'basmati', types: [rice]}
+  - {label: jasmine, name: 'jasmin', types: [rice]}
+  - {label: arborio, name: 'arborio|carnaroli|risott|rizot', types: [rice]}
+  - {label: brown, name: 'hned|natural(?! jihlava)|celozrn', types: [rice]}
+  - {label: parboiled, name: 'parboil', types: [rice]}
+  - {label: sushi, name: 'sushi', types: [rice]}
+  - {label: boil_in_bag, name: 'varn\w* sac', category: 'varne sacky', types: [rice, buckwheat, bulgur, couscous, barley, lentils, millet]}
+  - {label: spaghetti, name: 'spag', category: '> spaget', types: [pasta]}
+  - {label: penne, name: 'penne', category: '> penne', types: [pasta]}
+  - {label: fusilli, name: 'fusil|vreten', category: '> (fusill|vreten)', types: [pasta]}
+  - {label: egg, name: 'vajec|vajic', category: 'vajecn', types: [pasta]}
+  - {label: sea, name: 'morsk|sea salt', category: '> morska', types: [salt]}
+  - {label: himalayan, name: 'himal', types: [salt]}
+  - {label: iodised, name: 's jod', types: [salt]}
+  - {label: ground, name: 'mlet|drc', types: [black_pepper, cumin, caraway, cinnamon, nutmeg, cardamom, cloves, coffee]}
+  - {label: whole_spice, name: '\bcel(y|a|e)\b', types: [black_pepper, cumin, caraway, cinnamon, nutmeg, cardamom, cloves]}
+  - {label: extra_virgin, name: 'extra panen|extra virgin|extra vergine', category: 'extra panensk', types: [olive_oil]}
+
+  - {label: white, name: '\bbil|white', category: '> bile', types: [chocolate]}
+  - {label: dark, name: 'hork|dark|\b[6-9]\d ?%|100 ?%', category: '> horke', types: [chocolate], unless: white}
+  - {label: milk, name: 'mlecn|milk', category: '> mlecne', types: [chocolate], unless: [white, dark]}
+  - {label: with_nuts, name: 'orech|orisk|mandl|arasid|pistac', category: 's orisky', types: [chocolate]}
+  - {label: butter, name: 'maslov|butter', category: '> maslov', types: [biscuit]}
+  - {label: capsules, name: 'kapsl|\bpods?\b', category: 'kapsle', types: [coffee, laundry_detergent, dishwasher_detergent]}
+  - {label: instant, name: 'instant|rozpustn', category: 'instantni', types: [coffee], unless: capsules}
+  - {label: ground, category: '> mleta', types: [coffee], unless: [capsules, instant]}
+  - {label: beans, name: 'zrnk', category: '> zrnkova', types: [coffee], unless: [capsules, instant, ground]}
+  - {label: decaf, name: 'bez kofein|decaf|bezkofein', category: 'bez kofeinu', types: [coffee, tea]}
+  - {label: black, name: '\bcern(y|e)\b(?! (rybiz|bez))|earl grey|english breakfast|darjeel|assam|ceylon', category: '> cerne', types: [tea]}
+  - {label: green, name: 'zelen|matcha|sencha|gunpowder', category: '> (zelene|matcha)', types: [tea]}
+  - {label: herbal, category: '> (bylinn|funkcn)', types: [tea]}
+  - {label: fruit_tea, category: '> ovocn', types: [tea]}
+  - {label: lightly_sparkling, name: 'jemne (perl|syc)', category: '> jemne perl', types: [water, flavoured_water]}
+  - {label: sparkling, name: '\bperliv|\bsycen|\bsodov', category: '> perliv', types: [water, flavoured_water], unless: lightly_sparkling}
+  - {label: still, name: 'neperl|nesycen|neochucena ticha|\btich', category: '> (neperl|pramenit)', types: [water, flavoured_water], unless: [lightly_sparkling, sparkling]}
+  - {label: mineral, name: 'miner', category: '> mineral', types: [water]}
+  - {label: juice_100, name: '100 ?%', category: '100% dzus|fresh dzus|most', types: [juice_nectar]}
+  - {label: sugar_free, name: 'bez cukru|zero|light|\bmax\b', types: [cola, lemonade, iced_tea, tonic]}
+  - {label: gel, name: '\bgel', types: [laundry_detergent, dishwasher_detergent], unless: capsules}
+  - {label: powder, name: 'prasek|prask', types: [laundry_detergent, dishwasher_detergent]}
+  - {label: for_colours, name: 'color|barevn', category: 'barevn', types: [laundry_detergent]}
+  - {label: for_men, name: '\bmen\b|pansk|pro muze', category: '> panske', types: [deodorant]}
+  - {label: for_women, category: '> damske', types: [deodorant], unless: for_men}
+  - {label: for_kids, name: 'detsk|\bkids\b|junior', category: '^det(i|ska)|^dite|detska', types: [toothpaste]}
+  - {label: refill, name: 'napln', category: 'nahradni', types: [hand_soap_liquid]}
+  - {label: marinated, name: 'marin|bbq|koren', types: [chicken_breast, chicken_thighs, chicken_wings, pork_neck, pork_ribs, pork_belly, pork_chops, pork_tenderloin, beef_steak, salmon]}
+
+# Types whose label list includes the fruit flavours named in the product.
+flavoured_types: [iced_tea, skyr, quark_dessert, milk_dessert, rice_pudding, pudding, lemonade, kombucha, juice_shot, functional_water, chocolate, biscuit, wafer, cider, creatine, electrolytes, energy_drink, energy_gel, flavoured_wine, liqueur, protein_bar, protein_dessert, protein_powder, radler, sports_drink, beer, vodka, gin, rum, fruit_brandy, amino_acids, collagen, pre_workout, malt_drink, premixed_cocktail, granola, muesli, porridge, cereal, cereal_bar, meal_drink, meal_powder, smoothie, fermented_milk, coconut_drink, protein_drink, jam, compote, yoghurt, yoghurt_drink, kefir, acidophilus_milk, flavoured_milk, fruit_dumplings, cake_pastry, juice_nectar, ice_cream, baby_food, candy, tea, muesli, syrup, flavoured_water, plant_dessert]
+# Of those, the types where two or more fruits also mean "mix".
+mixable_types: [jam, compote, yoghurt, juice_nectar]
