@@ -10,8 +10,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir --user -r requirements.txt
+COPY requirements-deploy.txt .
+RUN pip install --no-cache-dir --user -r requirements-deploy.txt
 
 # Final Runtime Stage
 FROM python:3.12-slim AS runtime
@@ -33,6 +33,9 @@ COPY --from=builder --chown=appuser:appuser /root/.local /home/appuser/.local
 COPY --chown=appuser:appuser app/ ./app/
 COPY --chown=appuser:appuser static/ ./static/
 COPY --chown=appuser:appuser config/ ./config/
+
+# The databases live here; mount a volume to keep them
+RUN mkdir data && chown appuser:appuser data
 
 USER appuser
 

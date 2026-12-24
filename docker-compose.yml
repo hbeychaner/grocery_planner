@@ -7,6 +7,8 @@ services:
     restart: unless-stopped
     ports:
       - "8000:8000"
+    volumes:
+      - grocery-data:/app/data
     env_file:
       - .env
     environment:
@@ -18,3 +20,6 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
+
+volumes:
+  grocery-data:

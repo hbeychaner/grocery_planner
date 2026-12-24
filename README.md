@@ -66,6 +66,9 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+Package versions are pinned. To add or update one, edit `requirements-deploy.in` (the app) or `requirements.in`
+(development only) and run `scripts/lock_requirements.sh`; add `--upgrade` to move everything to the newest versions.
+
 ### 2. Run Application
 ```bash
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
