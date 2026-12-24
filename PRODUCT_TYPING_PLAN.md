@@ -91,7 +91,7 @@ A nightly scheduled job on the server exports manual labels to private storage o
 - Phase 3: rules in `config/product_types.yaml`, applied by `scripts/classify_catalog.py`. On the pilot catalog: 1,300 typed, 173 not tracked, 46 awaiting review.
 - Where a store's name and category do not say whether a milk is fresh or long-life, the Košík description is checked for UHT, and labels read from package photos are kept in `config/product_overrides.yaml`. All 84 pilot milks now have one of the two.
 - A wash for hair and body is both a shampoo and a body wash. Shower gel categories are not imported yet, so body wash coverage is partial.
-- Phase 4: the Review tab (admin only) has the queue and an audit view. Manual labels export to `LABEL_BACKUP_DESTINATION` nightly, or with `scripts/backup_labels.py`, which also restores. Running the import now classifies new products, so they appear in the queue. A restore into an empty database is tested. Still to do before it protects anything: create the bucket (below).
+- Phase 4: the Review tab (admin only) has the queue and an audit view. Manual labels export to `BACKUP_DESTINATION` nightly, or with `scripts/backup_labels.py`, which also restores. Running the import now classifies new products, so they appear in the queue. A restore into an empty database is tested. Setup is described below.
 - Cereals (granola, muesli, porridge, oats, other flakes, breakfast cereal), meal drinks and powders, and every fruit as its own type are now classified. Dried fruit is its fruit plus the `dried` label; added sugar is the `added_sugar` label rather than a reason to reject it. Rohlík's "Ready to drink" category is left out because it is mostly cocktails. A search for "dried fruit" uses the `fruit` group.
 - Alcohol and supplements are classified (3,569 products from both stores). Each drink is its own type; tuzemák is separate from rum. Alcohol-free versions keep the type and get the `alcohol_free` label, and a plain search shows the `alcoholic` ones. Anything the store does not mark as alcohol-free counts as alcoholic. Wine colour, beer style, packaging and gift packs are labels. Prestige wines whose name and shelf give no colour have no colour label. Supplements without a type of their own (ashwagandha, ginkgo, herbal elixirs and similar) are `other_supplement`. Košík's Dr. Max pharmacy shelf (752 products) is left out because Rohlík has no counterpart. Košík returns at most 560 products per category, so its wines are imported by subcategory. A plain "rum" search also shows products labelled `flavoured` (user decision, 2026-12-24).
 - Phase 5: the rest of the 257 tracked items (15,068 more products from both stores, 20,709 in all, none awaiting review). Every tracked search names a type; all have products in at least one store except conference pears and idared apples, which neither store listed on 2026-12-24. Things learned:
@@ -134,20 +134,17 @@ Up to phase 5 the app deletes discount scans older than seven days. From phase 6
 
 ## Setting up the off-server backup
 
-Run once. The VM was created with read-only storage access, so it has to be stopped to change that; the app is down for a few minutes. Replace `BUCKET`, `PROJECT_ID`, `ZONE` and `SERVICE_ACCOUNT` (the VM's service account, shown by `gcloud compute instances describe`).
+The server backs up to Google Drive nightly: the manual labels as a dated JSON file (all kept) and the databases as one dated archive (newest 14 kept). The databases include accounts and chats, so keep the folder private. The Review tab shows the last backup or why it failed.
 
-```
-gcloud storage buckets create gs://BUCKET --project=PROJECT_ID --location=EU --uniform-bucket-level-access --public-access-prevention
-gcloud storage buckets add-iam-policy-binding gs://BUCKET --member=serviceAccount:SERVICE_ACCOUNT --role=roles/storage.objectCreator
-gcloud storage buckets add-iam-policy-binding gs://BUCKET --member=serviceAccount:SERVICE_ACCOUNT --role=roles/storage.objectViewer
-gcloud compute instances stop grocery-planner-vm --zone=ZONE
-gcloud compute instances set-service-account grocery-planner-vm --zone=ZONE --scopes=default,storage-rw
-gcloud compute instances start grocery-planner-vm --zone=ZONE
-```
+Run once, after deploying:
 
-Then add `LABEL_BACKUP_DESTINATION=gs://BUCKET/labels` to the VM's `.env` and to the local one (the deploy script copies it), and restart the service. The Review tab shows the last backup or why it failed.
+1. In the Google Cloud console, open Google Auth Platform > Clients and create a client of type "Desktop app".
+2. Under Audience, check that the publishing status is "In production". In "Testing", Google ends the access after seven days.
+3. Run `scripts/setup_drive_backup.sh`. It asks for the client ID and secret, opens the browser for permission, sets up the server and makes the first backup.
 
-To restore: copy the newest file from the bucket, then `python -m scripts.backup_labels restore FILE`.
+The server only gets access to files this backup created, not to the rest of the Drive. `BACKUP_DESTINATION` is set on the server only, so that a development copy does not mix its data in.
+
+To restore labels: download a `manual-labels-*.json` file, then `python -m scripts.backup_labels restore FILE`. To restore everything: stop the service, unpack a `grocery-databases-*.tar.gz` into `data/`, delete the old `*.db-wal` and `*.db-shm` files there, and start the service.
 
 ## Phases
 

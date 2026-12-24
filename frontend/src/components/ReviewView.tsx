@@ -300,7 +300,7 @@ export function ReviewView() {
         >
           <span>
             {!backup.destination
-              ? t("Your labels are not backed up off this server: no destination is set.", "Štítky se nezálohují mimo server: není nastaven cíl.")
+              ? t("Nothing is backed up off this server: no destination is set.", "Nic se nezálohuje mimo server: není nastaven cíl.")
               : backup.ok === false
                 ? `${t("The last backup failed", "Poslední záloha selhala")}: ${backup.message}`
                 : backup.succeeded_at

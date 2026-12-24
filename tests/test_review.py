@@ -1,5 +1,7 @@
 """Tests for the review page's endpoints and for backing up manual labels."""
 
+import sqlite3
+import tarfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -8,9 +10,17 @@ from fastapi.testclient import TestClient
 
 from app.api import deps
 from app.main import app
+from app.services import label_backup
 from app.services.catalog import CatalogProduct, CatalogService
 from app.services.classification_store import ClassificationService
-from app.services.label_backup import backup_is_due, export_labels, read_status, restore_labels, run_backup
+from app.services.label_backup import (
+    KEEP_ARCHIVES,
+    backup_is_due,
+    export_labels,
+    read_status,
+    restore_labels,
+    run_backup,
+)
 from app.services.review import ReviewService
 from scripts.vm_merge_env import merge
 
@@ -100,6 +110,67 @@ def test_failed_backup_is_recorded_and_stays_due(review: ReviewService, tmp_path
     assert status.ok is False and status.message
     assert read_status(tmp_path / "status.json").ok is False
     assert backup_is_due(status, datetime.now(timezone.utc))
+
+
+def test_backup_archives_databases_and_keeps_the_newest(review: ReviewService, tmp_path: Path) -> None:
+    database = tmp_path / "users.db"
+    with sqlite3.connect(database) as db:
+        db.execute("PRAGMA journal_mode=WAL")
+        db.execute("CREATE TABLE t (x)")
+        db.execute("INSERT INTO t VALUES (7)")
+    out = tmp_path / "out"
+    out.mkdir()
+    old = [f"grocery-databases-202001{day:02}-000000.tar.gz" for day in range(1, KEEP_ARCHIVES + 1)]
+    for name in [*old, "holiday-photo.tar.gz"]:
+        (out / name).touch()
+
+    status = run_backup(review.classifications, str(out), tmp_path / "status.json", [database])
+
+    assert status.ok, status.message
+    archives = sorted(out.glob("grocery-databases-*"))
+    assert [a.name for a in archives[:-1]] == old[1:]
+    assert (out / "holiday-photo.tar.gz").exists()
+    with tarfile.open(archives[-1]) as tar:
+        tar.extractall(tmp_path / "restored", filter="data")
+    with sqlite3.connect(tmp_path / "restored" / "users.db") as db:
+        assert db.execute("SELECT x FROM t").fetchall() == [(7,)]
+
+
+def test_backup_fails_when_a_database_is_missing_or_damaged(review: ReviewService, tmp_path: Path) -> None:
+    damaged = tmp_path / "users.db"
+    damaged.write_bytes(b"not a database" * 100)
+    for database in (tmp_path / "missing.db", damaged):
+        status = run_backup(review.classifications, str(tmp_path / "out"), tmp_path / "status.json", [database])
+        assert status.ok is False and status.message
+    assert not list((tmp_path / "out").glob("grocery-databases-*"))
+    assert not (tmp_path / "missing.db").exists()
+
+
+def test_backup_covers_every_database() -> None:
+    assert {path.name for path in label_backup.database_files()} == {"price_history.db", "users.db", "translations.db"}
+
+
+def test_backup_uploads_with_rclone(
+    review: ReviewService, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[tuple[str, ...]] = []
+    old = [f"grocery-databases-202001{day:02}-000000.tar.gz" for day in range(1, KEEP_ARCHIVES + 2)]
+
+    def rclone(*args: str) -> str:
+        calls.append(args)
+        return "\n".join([*old, "other.txt"]) if args[0] == "lsf" else ""
+
+    monkeypatch.setattr(label_backup, "_rclone", rclone)
+    database = tmp_path / "users.db"
+    sqlite3.connect(database).close()
+
+    status = run_backup(review.classifications, "drive:My Backups", tmp_path / "status.json", [database])
+
+    assert status.ok, status.message
+    assert [c[0] for c in calls] == ["copyto", "copyto", "lsf", "deletefile"]
+    assert calls[0][2].startswith("drive:My Backups/manual-labels-")
+    assert calls[1][2].startswith("drive:My Backups/grocery-databases-")
+    assert calls[3][1] == f"drive:My Backups/{old[0]}"
 
 
 def test_merging_labels_previews_first_and_keeps_newer_and_unrelated_decisions(review: ReviewService) -> None:
