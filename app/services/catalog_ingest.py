@@ -66,6 +66,10 @@ class _StoreImporter(ABC):
     def run(self, categories: Sequence[Any], catalog: CatalogService) -> StoreImport:
         """Import the given categories into the catalog."""
 
+    @abstractmethod
+    def fetch(self, ids: Sequence[str]) -> List[CatalogProduct]:
+        """Read products by ID, for ones no longer listed anywhere. Unknown IDs are left out."""
+
     def _request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
         """Send a throttled request, retrying network errors and server errors."""
         for attempt in range(self.retries + 1):
@@ -112,6 +116,17 @@ class RohlikImporter(_StoreImporter):
                 listed_in.setdefault(product_id, []).append(category)
 
         ids = list(listed_in)
+        products = self._read(ids, listed_in)
+        skipped = len(ids) - len(products)
+        if skipped > len(ids) * MAX_DETAIL_FAILURE_RATE:
+            raise IngestError(f"rohlik: details missing for {skipped} of {len(ids)} products")
+        saved = catalog.save(self.store, products)
+        return StoreImport(store=self.store, category_counts=counts, listed=len(ids), skipped=skipped, saved=saved)
+
+    def fetch(self, ids: Sequence[str]) -> List[CatalogProduct]:
+        return self._read(list(ids), {})
+
+    def _read(self, ids: List[str], listed_in: Dict[str, List[str]]) -> List[CatalogProduct]:
         details: Dict[str, Dict[str, Any]] = {}
         compositions: Dict[str, Dict[str, Any]] = {}
         for start in range(0, len(ids), ROHLIK_BATCH_SIZE):
@@ -121,16 +136,11 @@ class RohlikImporter(_StoreImporter):
             for item in self._json("GET", f"{ROHLIK_URL}/api/v1/products/composition", params=params):
                 compositions[str(item["productId"])] = item
 
-        skipped = len(ids) - len(details)
-        if skipped > len(ids) * MAX_DETAIL_FAILURE_RATE:
-            raise IngestError(f"rohlik: details missing for {skipped} of {len(ids)} products")
-
         paths = self._category_paths(list(details.values()))
-        products = [
-            self._to_product(item, compositions.get(pid, {}), paths, listed_in[pid]) for pid, item in details.items()
+        return [
+            self._to_product(item, compositions.get(pid, {}), paths, listed_in.get(pid, []))
+            for pid, item in details.items()
         ]
-        saved = catalog.save(self.store, products)
-        return StoreImport(store=self.store, category_counts=counts, listed=len(ids), skipped=skipped, saved=saved)
 
     def _list_category(self, category: str) -> List[str]:
         ids: List[str] = []
@@ -236,13 +246,11 @@ class KosikImporter(_StoreImporter):
                 still_listed[product_id] = listed_in[product_id]
                 continue
             try:
-                response = self._request("GET", f"{KOSIK_URL}/api/front/product/{product_id}")
-                if response.status_code == 404:  # listed but withdrawn
+                product = self._read(product_id, listed_in[product_id])
+                if product is None:  # listed but withdrawn
                     skipped += 1
                     continue
-                if response.status_code != 200:
-                    raise IngestError(f"HTTP {response.status_code}")
-                products.append(self._to_product(response.json(), listed_in[product_id]))
+                products.append(product)
             except (IngestError, ValueError, KeyError) as exc:
                 failures.append(f"{product_id}: {exc}")
 
@@ -259,6 +267,18 @@ class KosikImporter(_StoreImporter):
             skipped=skipped + len(failures),
             saved=saved,
         )
+
+    def fetch(self, ids: Sequence[str]) -> List[CatalogProduct]:
+        return [product for product in (self._read(i, []) for i in ids) if product is not None]
+
+    def _read(self, product_id: str, listed_in: List[str]) -> Optional[CatalogProduct]:
+        """One product's details, or None if the store no longer has it."""
+        response = self._request("GET", f"{KOSIK_URL}/api/front/product/{product_id}")
+        if response.status_code == 404:
+            return None
+        if response.status_code != 200:
+            raise IngestError(f"HTTP {response.status_code}")
+        return self._to_product(response.json(), listed_in)
 
     def _list_category(self, slug: str) -> Dict[str, str]:
         """Return {product_id: name} for every product in a category."""

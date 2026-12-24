@@ -9,7 +9,7 @@ import re
 import unicodedata
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional
+from typing import Any, Collection, Dict, List, Mapping, Optional
 
 import yaml
 from pydantic import BaseModel, Field
@@ -93,6 +93,10 @@ class Rules:
         """Whether any rule could put this label on this type. Labels without rules always fit."""
         ruled = [r for r in self.label_rules if r["label"] == label]
         return not ruled or any(product_type in r.get("types", [product_type]) for r in ruled)
+
+    def is_frozen_variant(self, product_type: Optional[str], labels: Collection[str]) -> bool:
+        """Whether a price belongs next to the regular one as "frozen". Ice cream has no other form."""
+        return "frozen" in labels and not self.types.get(product_type or "", {}).get("always_frozen")
 
     def fruits_in(self, text: str) -> List[str]:
         return [key for key, fruit in self.fruits.items() if re.search(fruit["pattern"], text)]

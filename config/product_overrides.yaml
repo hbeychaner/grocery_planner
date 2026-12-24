@@ -23,3 +23,38 @@
 "rohlik:1467722": {type: body_wash, note: "shower gel on the maternity shelf"}
 "rohlik:1482957": {type: chocolate, note: "seasonal shelf; milk chocolate bear"}
 "rohlik:1484327": {type: null, note: "cocktail rim salt with sugar and lime, not cooking salt"}
+
+# Withdrawn by the store before the catalog existed; known only from recorded prices
+"kosik:126677": {type: sunflower_oil, note: "Fabio Slunka slunecnicovy olej"}
+"kosik:403674": {type: tuna, labels: [canned], note: "Capri tunak ve vlastni stave"}
+"kosik:722704": {type: buttermilk, note: "Dr. Halir podmasli"}
+"kosik:739166": {type: bell_peppers, labels: [green, fresh], note: "Paprika zelena, baleni"}
+"kosik:740096": {type: pumpkin, labels: [fresh], note: "Dyne muskatova"}
+"rohlik:1338959": {type: oranges, labels: [for_eating, fresh], note: "Pomeranc velky Lane Late, a navel (eating) variety"}
+"rohlik:1357573": {type: onions, labels: [red, bio, fresh], note: "BIO cibule cervena"}
+"rohlik:1371125": {type: kiwis, labels: [fresh], note: "Kiwi zlute, baleni"}
+"rohlik:1405534": {type: tomatoes, labels: [cherry, vine, fresh], note: "Rajcata koktejlova cherry na vetvicce"}
+"rohlik:1406892": {type: water, labels: [still], note: "Veseta voda neperliva"}
+"rohlik:1407650": {type: cucumbers, labels: [fresh], note: "Okurka hadovka"}
+"rohlik:1410881": {type: cucumbers, labels: [fresh], note: "Okurka hadovka, nestandard"}
+"rohlik:1422038": {type: tomatoes, labels: [fresh], note: "Rajcata ovalna"}
+"rohlik:1423947": {type: cardamom, note: "Allnature kardamom cely"}
+"rohlik:1426037": {type: coffee, labels: [ground], note: "Ubomi mleta kava"}
+"rohlik:1462057": {type: coffee, labels: [ground], note: "Ubomi espresso mleta"}
+"rohlik:1464492": {type: chocolate_spread, labels: ["brand:nutella"], note: "Nutella"}
+"rohlik:1477647": {type: biscuit, labels: [bio], note: "Biopekarna Zemanka BIO susenky"}
+"rohlik:1485597": {type: tomatoes, labels: [fresh], note: "Rajcata ovalna"}
+
+# Discontinued products known only from recorded prices, on shelves the catalog does not import
+"rohlik:1400617": {type: compote, labels: ["flavour:pineapple"], note: "pineapple in its own juice, tinned"}
+"rohlik:1443710": {type: compote, labels: ["flavour:peach"], note: "peach halves in syrup"}
+"rohlik:1475003": {type: compote, labels: ["flavour:peach"], note: "peach halves in syrup"}
+"kosik:192905": {type: compote, labels: ["flavour:peach"], note: "peach halves in syrup"}
+"rohlik:1440292": {type: baby_food, note: "vegetables with chicken for babies"}
+"rohlik:1465057": {type: baby_food, note: "fruit pouch for babies"}
+"rohlik:1463575": {type: savoury_pastry, note: "rosemary breadsticks"}
+"kosik:807554": {type: null, note: "hummus, no type for it yet"}
+"rohlik:1479965": {type: pet_food, note: "cat food"}
+"kosik:669826": {type: pet_food, note: "cat food"}
+"kosik:598201": {type: null, note: "aubergine seeds"}
+"kosik:598251": {type: null, note: "cauliflower seeds"}

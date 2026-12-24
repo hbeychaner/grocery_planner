@@ -347,7 +347,7 @@ types:
   trash_bags: {aliases: [trash bags, pytle na odpadky]}
   deodorant: {aliases: [deodorant, antiperspirant]}
   fabric_softener: {aliases: [fabric softener, avivaz]}
-  ice_cream: {aliases: [ice cream, zmrzlina], flavoured: true}
+  ice_cream: {aliases: [ice cream, zmrzlina], flavoured: true, always_frozen: true}
   juice_nectar: {aliases: [juice, dzus], flavoured: true, default: juice_100}
   tea: {aliases: [tea, caj], flavoured: true}
   syrup: {aliases: [syrup, sirup], flavoured: true}
@@ -1118,6 +1118,7 @@ sections:
       - {type: salt, category: '> sul( >|$)'}
       - {type: salt, name: '\bsul\b'}
       - {type: curry_powder, name: '\bkari\b|\bcurry\b'}
+      - {type: garlic_powder, name: '^\S+ cesnek susen'}
       - {type: spice_mix, category: 'korenici smes|do salat|> smesi'}
       - {type: curry_powder, name: '\bk(a|u)r+(i|y)\b|curry'}
       - {type: smoked_paprika, name: 'paprik.*uzen|uzen.*paprik'}
@@ -1148,7 +1149,7 @@ sections:
       - {type: other_spice, category: '.'}
 
   - name: pasta, rice and legumes
-    category: 'testoviny|ryze, lusteniny|> ryze|> lusteniny|bulgur, pohanka|obiloviny|bez lepku > prilohy|snizeny obsah bilkovin'
+    category: '(?<!a na )(?<!detske )testoviny|detske testoviny$|ryze, lusteniny|> ryze|> lusteniny|bulgur, pohanka|obiloviny|bez lepku > prilohy|snizeny obsah bilkovin'
     rules:
       - {type: baked_beans, name: 'fazol\w*( \w+)? v (rajc|tomat|rajsk)'}
       - {type: null, name: 'hotov\w* jidl|v tomat|bez nalevu a'}

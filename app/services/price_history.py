@@ -3,7 +3,7 @@ import logging
 import re
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 from pydantic import BaseModel, Field
 from sqlalchemy import Boolean, DateTime, Float, Index, Integer, String, Text, create_engine, delete, func, inspect, select, text, update
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
@@ -14,7 +14,7 @@ from app.core.config import settings
 from app.models.enums import StoreType
 from app.models.product import FoundProduct
 from app.services.product_search import SearchResult, base_unit
-from app.services.product_typing import normalize, resolve_query
+from app.services.product_typing import default_rules, normalize, resolve_query
 
 logger = logging.getLogger(__name__)
 
@@ -113,6 +113,20 @@ def infer_unit_price(price: float, package_size: float, package_unit: str) -> Tu
     return round(price / (package_size * factor), 4), base
 
 
+def line_unit(units: Iterable[Optional[str]]) -> Optional[str]:
+    """The base unit most prices of one chart line use, given oldest first. The newest wins a tie."""
+    counts: Dict[str, int] = {}
+    for unit in units:
+        base = to_base_unit(unit)
+        if base:
+            counts[base] = counts.pop(base, 0) + 1
+    return max(reversed(list(counts)), key=lambda u: counts[u], default=None)
+
+
+def to_base_unit(unit: Optional[str]) -> Optional[str]:
+    return _UNIT_TO_BASE[unit][1] if unit in _UNIT_TO_BASE else None
+
+
 def _slugify(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-") or "grocer"
 
@@ -165,6 +179,8 @@ class PriceSnapshotRecord(PriceHistoryBase):
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
     )
+    # Why this price does not count (see history_cleanup.py). Empty for prices that do.
+    excluded: Mapped[Optional[str]] = mapped_column(String, nullable=True)
 
 
 class GrocerRecord(PriceHistoryBase):
@@ -373,6 +389,9 @@ class PriceHistoryService:
         if "sale_type" not in cols:
             with self.engine.begin() as conn:
                 conn.execute(text("ALTER TABLE price_snapshots ADD COLUMN sale_type VARCHAR"))
+        if "excluded" not in cols:
+            with self.engine.begin() as conn:
+                conn.execute(text("ALTER TABLE price_snapshots ADD COLUMN excluded VARCHAR"))
         # create_all() does not add indexes to pre-existing tables
         with self.engine.begin() as conn:
             conn.execute(text("CREATE INDEX IF NOT EXISTS idx_snapshots_recorded_at ON price_snapshots (recorded_at)"))
@@ -529,6 +548,7 @@ class PriceHistoryService:
                     PriceSnapshotRecord.store == "rohlik",
                     PriceSnapshotRecord.is_bio.is_(False),
                     PriceSnapshotRecord.is_frozen.is_(False),
+                    PriceSnapshotRecord.excluded.is_(None),
                 )
                 .order_by(PriceSnapshotRecord.recorded_at.desc(), PriceSnapshotRecord.id.desc())
                 .limit(1)
@@ -541,6 +561,7 @@ class PriceHistoryService:
                     PriceSnapshotRecord.store == "kosik",
                     PriceSnapshotRecord.is_bio.is_(False),
                     PriceSnapshotRecord.is_frozen.is_(False),
+                    PriceSnapshotRecord.excluded.is_(None),
                 )
                 .order_by(PriceSnapshotRecord.recorded_at.desc(), PriceSnapshotRecord.id.desc())
                 .limit(1)
@@ -551,6 +572,7 @@ class PriceHistoryService:
                 .where(
                     PriceSnapshotRecord.item_query == TrackedItemRecord.query,
                     PriceSnapshotRecord.unit_type.is_not(None),
+                    PriceSnapshotRecord.excluded.is_(None),
                 )
                 .order_by(PriceSnapshotRecord.recorded_at.desc(), PriceSnapshotRecord.id.desc())
                 .limit(1)
@@ -593,6 +615,19 @@ class PriceHistoryService:
                 for r in rows
             ]
 
+    def _line_units(self, query: str) -> Dict[Tuple[str, bool, bool], Optional[str]]:
+        """The unit of each of an item's lines: (store, bio, frozen)."""
+        row = PriceSnapshotRecord
+        units: Dict[Tuple[str, bool, bool], List[Optional[str]]] = {}
+        with Session(self.engine) as session:
+            for store, is_bio, is_frozen, unit in session.execute(
+                select(row.store, row.is_bio, row.is_frozen, row.unit_type)
+                .where(row.item_query == query, row.excluded.is_(None))
+                .order_by(row.recorded_at, row.id)
+            ):
+                units.setdefault((store, is_bio, is_frozen), []).append(unit)
+        return {line: line_unit(used) for line, used in units.items()}
+
     def record_prices(self, query: str, found: SearchResult, recorded_at: Optional[datetime] = None) -> int:
         """Persist each store's best regular, bio and frozen price for a tracked item.
 
@@ -601,22 +636,32 @@ class PriceHistoryService:
         norm = self._normalize_query(query)
         ts = recorded_at or datetime.now(timezone.utc)
 
+        lines = self._line_units(norm)
+
+        def _best(products: List[FoundProduct], unit: Optional[str]) -> Optional[FoundProduct]:
+            """The best value in the unit the line already uses, so that it never mixes units."""
+            return next(iter([p for p in products if base_unit(p).value == unit] or products), None)
+
+        def _is_frozen(p: FoundProduct) -> bool:
+            return default_rules().is_frozen_variant(p.type, p.labels)
+
         def _picks(store: StoreType) -> List[Tuple[FoundProduct, bool, bool]]:
             shown = [p for p in found.headline if p.store == store]
-            regular = next((p for p in shown if not {"bio", "frozen"} & set(p.labels)), None)
+            plain = [p for p in shown if "bio" not in p.labels and not _is_frozen(p)]
+            regular = _best(plain, lines.get((store.value, False, False)))
             bio = [p for p in shown if "bio" in p.labels]
             frozen = [
                 p
                 for p in found.any_form
-                if p.store == store and not p.secondary and "frozen" in p.labels and "bio" not in p.labels
+                if p.store == store and not p.secondary and _is_frozen(p) and "bio" not in p.labels
             ]
             picked = [(regular, False, False)] if regular else []
-            for products in (bio, frozen):
-                # Prefer the unit of the regular price, so the series can be compared
-                same_unit = [p for p in products if regular and base_unit(p) == base_unit(regular)]
-                best = next(iter(same_unit or products), None)
+            for products, is_bio in ((bio, True), (frozen, False)):
+                # A new line starts in the unit of the regular price, so the two can be compared
+                unit = lines.get((store.value, is_bio, not is_bio)) or (base_unit(regular).value if regular else None)
+                best = _best(products, unit)
                 if best:
-                    picked.append((best, "bio" in best.labels, "frozen" in best.labels))
+                    picked.append((best, "bio" in best.labels, _is_frozen(best)))
             return picked
 
         snapshots: List[PriceSnapshotRecord] = []
@@ -675,6 +720,7 @@ class PriceHistoryService:
                 .where(
                     PriceSnapshotRecord.item_query == norm,
                     PriceSnapshotRecord.recorded_at >= cutoff,
+                    PriceSnapshotRecord.excluded.is_(None),
                 )
                 .order_by(PriceSnapshotRecord.recorded_at.asc(), PriceSnapshotRecord.id.asc())
             ).all()
@@ -748,7 +794,7 @@ class PriceHistoryService:
                 .where(TrackedItemRecord.active.is_(True))
             )
             snaps_count = session.scalar(
-                select(func.count()).select_from(PriceSnapshotRecord)
+                select(func.count()).select_from(PriceSnapshotRecord).where(PriceSnapshotRecord.excluded.is_(None))
             )
             last_ts = session.scalar(select(func.max(PriceSnapshotRecord.recorded_at)))
             return PriceHistoryStats(
@@ -846,6 +892,7 @@ class PriceHistoryService:
                 )
                 .where(
                     PriceSnapshotRecord.unit_price.is_not(None),
+                    PriceSnapshotRecord.excluded.is_(None),
                     PriceSnapshotRecord.item_query.in_(select(TrackedItemRecord.query).where(TrackedItemRecord.active.is_(True))),
                 )
                 .subquery()
@@ -1029,6 +1076,7 @@ class PriceHistoryService:
                     .where(
                         PriceSnapshotRecord.item_query.in_(allowed_queries),
                         PriceSnapshotRecord.unit_price.is_not(None),
+                        PriceSnapshotRecord.excluded.is_(None),
                         PriceSnapshotRecord.is_bio.is_(False),
                         PriceSnapshotRecord.store.in_(("rohlik", "kosik", "csu", "bls")),
                     )
@@ -1068,6 +1116,7 @@ class PriceHistoryService:
                 .where(
                     PriceSnapshotRecord.item_query.in_(allowed_queries),
                     PriceSnapshotRecord.unit_price.is_not(None),
+                    PriceSnapshotRecord.excluded.is_(None),
                     PriceSnapshotRecord.recorded_at >= cutoff,
                 )
                 .group_by(

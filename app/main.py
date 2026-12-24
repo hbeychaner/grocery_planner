@@ -30,6 +30,7 @@ from app.api.v1.router import api_v1_router
 from app.a2a_agent import mount_a2a_agent
 from app.core.config import settings
 from app.services.label_backup import backup_is_due, read_status, run_backup
+from app.services.history_cleanup import HistoryCleanupService
 from app.mcp_server import create_mcp_server
 
 
@@ -49,6 +50,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 if await asyncio.to_thread(classifications.rules_changed):
                     changes = await asyncio.to_thread(classifications.apply_rules)
                     logger.info("Type rules changed: %d products reclassified", len(changes))
+                cleaned = await asyncio.to_thread(HistoryCleanupService(get_price_history_service()).apply)
+                if cleaned.changed:
+                    logger.info("Price history: %d prices re-judged, %d count", cleaned.changed, cleaned.counted)
                 last_ts = get_price_history_service().get_latest_store_snapshot_at()
                 if last_ts is None or (datetime.now(timezone.utc) - last_ts) >= daily:
                     logger.info("Starting daily price sweep...")
