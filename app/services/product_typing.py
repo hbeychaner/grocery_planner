@@ -145,9 +145,20 @@ def classify(product: Mapping[str, Any], rules: Optional[Rules] = None) -> Class
     override = rules.overrides.get(f"{product.get('store')}:{product.get('id')}") or {}
     if "type" in override:
         answers[override["type"]] = f"decided for this product: {override['note']}"
+    # A section marked `shelf` decides alone for the shelves it covers; the first in the file wins
     for section in rules.sections:
-        if "type" in override:
-            break
+        if answers or not section.get("shelf"):
+            continue
+        if not re.search(section["category"], path):
+            continue
+        for index, rule in enumerate(section["rules"], start=1):
+            if _rule_matches(rule, name, path, ingredients, description, name_fruits):
+                answers[rule["type"]] = f"{section['name']} rule {index}"
+                break
+    decided = bool(answers)
+    for section in rules.sections:
+        if decided or section.get("shelf"):
+            continue
         # The most specific shelf decides: "Jams, honey > Honey" is a honey shelf, not a jam shelf
         level = max((path.count(" > ", 0, m.end()) for m in re.finditer(section["category"], path)), default=-1)
         if level < depth:

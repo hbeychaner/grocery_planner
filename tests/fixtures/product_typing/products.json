@@ -1291,7 +1291,7 @@
   "flags": [],
   "amount": "80 g",
   "expected": {
-   "type": "candy",
+   "type": "gummy_candy",
    "labels": [
     "flavour:blueberry"
    ]

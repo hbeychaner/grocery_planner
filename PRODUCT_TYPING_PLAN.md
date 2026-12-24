@@ -117,6 +117,9 @@ A nightly scheduled job on the server exports manual labels to private storage o
   - On 2026-12-24, 17,437 of 20,530 store prices counted. ČSÚ, BLS and manually entered prices are not judged.
   - Whole runs can be left out in `config/excluded_price_runs.yaml`. It lists the four Rohlík runs recorded through the other warehouse.
   - 149 discontinued products were looked up by ID and added to the catalog. 19 that the stores no longer know have their type in `config/product_overrides.yaml`.
+- Phase 8: the stores' other shelves are imported: nuts and seeds, savoury snacks, deli and tinned goods, ready meals, plant-based food, sweets, cleaning, personal care and pet food. Left out: baby goods, pharmacy, tobacco, toys, homeware, gift sets and make-up. This added 12,574 products (33,543 in total); 10 of them need a manual label.
+  - Sections marked `shelf: true` decide alone for the shelves they cover, before the general sections, and the first match in the file wins. Without this a flavour could decide: cat food with tuna became tuna.
+  - Each nut and seed is its own type with salted, unsalted, roasted and raw labels. Nut mixes are separate from trail mix, which has fruit. "Nuts", "seeds", "snacks", "sweets" and "spreads" are groups.
 - Rohlík limits how fast the server may read its catalog. Run `scripts/ingest_catalog.py` on your own machine and push the result with `scripts/sync_databases.sh`.
 - One-off products that no general rule should cover have their type set in `config/product_overrides.yaml`. The pilot review queue is empty.
 - Košík category listings leave out products that are currently unavailable. They enter the catalog on the first import after they return. Reclassifying old price history (phase 7) will need to fetch missing ones by ID.

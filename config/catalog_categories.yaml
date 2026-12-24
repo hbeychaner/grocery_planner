@@ -146,6 +146,175 @@ rohlik: # category ID
   - 300109044  # Tablety do myčky
   - 300124648  # Sáčky a pytle na odpad
   - 300101037  # Zákusky
+  # The stores' other shelves; baby goods, pharmacy, tobacco, toys and homeware are left out
+  - 300114343  # Ovoce a zelenina > BIO ovoce a zelenina
+  - 300102038  # Ovoce a zelenina > Speciality ze světa
+  - 300112157  # Ovoce a zelenina > Zelenina > Rychlá příprava a předvařená zelenina
+  - 300124625  # Ovoce a zelenina > Kuchařské boxy, hotové saláty a ready to cook
+  - 300120435  # Ovoce a zelenina > Čerstvě sklizeno
+  - 300106121  # Trvanlivé > Müsli, cereálie, kaše a tyčinky > Müsli, Protein, Raw tyčinky a Flapjacky
+  - 300124842  # Trvanlivé > Müsli, cereálie, kaše a tyčinky > Pro děti
+  - 300106209  # Trvanlivé > Džemy, medy, oříškové krémy, sladké pomazánky a sirupy > Bio a farmářské
+  - 300115491  # Trvanlivé > Džemy, medy, oříškové krémy, sladké pomazánky a sirupy > Bez přidaného cukru
+  - 300106150  # Trvanlivé > Sladkosti > Piškoty
+  - 300106143  # Trvanlivé > Sladkosti > Bonbóny, žvýkačky a lízátka
+  - 300122636  # Trvanlivé > Sladkosti > Ráj sladkostí (nejen) pro děti
+  - 300121350  # Trvanlivé > Sladkosti > Ořechy a ovoce v čokoládě
+  - 300121336  # Trvanlivé > Sladkosti > Bonboniéry, pralinky a čokoládové lanýže
+  - 300121342  # Trvanlivé > Sladkosti > Čokoládové tyčinky a figurky
+  - 300122538  # Trvanlivé > Koření a ochucovadla > Mezinárodní kuchyně
+  - 300106039  # Trvanlivé > Koření a ochucovadla > Bujóny, vývary a jíšky
+  - 300106043  # Trvanlivé > Koření a ochucovadla > Marinády
+  - 300106042  # Trvanlivé > Koření a ochucovadla > Tekutá koření a pasty
+  - 300114639  # Trvanlivé > Koření a ochucovadla > Do salátů
+  - 300106021  # Trvanlivé > Přísady na pečení > Zdobení a polevy
+  - 300106015  # Trvanlivé > Přísady na pečení > Pečící směsi a náplně
+  - 300114559  # Trvanlivé > Přísady na pečení > Ořechy, sušené ovoce a semínka
+  - 300123470  # Trvanlivé > Konzervy, hotovky a instantní pokrmy > Paštiky a pomazánky
+  - 300123490  # Trvanlivé > Konzervy, hotovky a instantní pokrmy > Ryby a mořské plody > Sardinky
+  - 300123493  # Trvanlivé > Konzervy, hotovky a instantní pokrmy > Ryby a mořské plody > Ostatní ryby a mořské plody
+  - 300123492  # Trvanlivé > Konzervy, hotovky a instantní pokrmy > Ryby a mořské plody > Krémy
+  - 300123468  # Trvanlivé > Konzervy, hotovky a instantní pokrmy > Konzervované ovoce
+  - 300123474  # Trvanlivé > Konzervy, hotovky a instantní pokrmy > Olivy, kapary a artyčoky
+  - 300123473  # Trvanlivé > Konzervy, hotovky a instantní pokrmy > Polévky a přílohy
+  - 300123443  # Trvanlivé > Kečupy, hořčice a omáčky > Pesta a chutney
+  - 300123442  # Trvanlivé > Kečupy, hořčice a omáčky > Křen a wasabi
+  - 300123441  # Trvanlivé > Kečupy, hořčice a omáčky > Dresinky
+  - 300123395  # Trvanlivé > Slané, snacky a ořechy > Krekry a křupky
+  - 300123394  # Trvanlivé > Slané, snacky a ořechy > Chipsy, brambůrky
+  - 300123401  # Trvanlivé > Slané, snacky a ořechy > Ořechy, semínka a sušené ovoce > Semínka
+  - 300123400  # Trvanlivé > Slané, snacky a ořechy > Ořechy, semínka a sušené ovoce > Ořechy
+  - 300123399  # Trvanlivé > Slané, snacky a ořechy > Tortilla chips a dipy
+  - 300123398  # Trvanlivé > Slané, snacky a ořechy > Pro děti
+  - 300123397  # Trvanlivé > Slané, snacky a ořechy > Jerky
+  - 300123396  # Trvanlivé > Slané, snacky a ořechy > Tyčinky, preclíky, popcorn
+  - 300122988  # Maso a ryby > Zvěřina, jehněčí, králičí a speciality
+  - 300115211  # Maso a ryby > Vepřové > Sádlo, játra a ledviny
+  - 300117651  # Maso a ryby > Vepřové > Uzené
+  - 300115255  # Maso a ryby > Drůbež > Vnitřnosti
+  - 300121888  # Maso a ryby > Drůbež > Krůtí
+  - 300117399  # Maso a ryby > Ryby a mořské plody > Kaviár a rybí delikatesy
+  - 300121780  # Maso a ryby > Ryby a mořské plody > Český kapr
+  - 300117355  # Maso a ryby > Maso na gril, steaky a burgery
+  - 300107041  # Mražené > Pečivo, dezerty a dorty
+  - 300107020  # Mražené > Pizza
+  - 300107024  # Mražené > Bramborové výrobky
+  - 300107028  # Mražené > Hotová jídla
+  - 300104032  # Uzeniny a lahůdky > Saláty, pomazánky a pesta
+  - 300104039  # Uzeniny a lahůdky > Lahůdky
+  - 300104049  # Uzeniny a lahůdky > Hotová jídla a přílohy
+  - 300104007  # Uzeniny a lahůdky > Salámy
+  - 300104012  # Uzeniny a lahůdky > Párky, klobásy a špekáčky
+  - 300104016  # Uzeniny a lahůdky > Paštiky a masné výrobky
+  - 300104020  # Uzeniny a lahůdky > Zabijačkové speciality
+  - 300124949  # Uzeniny a lahůdky > Z čerstvého pultu
+  - 300122170  # Nápoje > Limonády a energy > Toniky
+  - 300122175  # Nápoje > Limonády a energy > Waterdrop a Sodastream
+  - 300122173  # Nápoje > Limonády a energy > Fermentované nápoje
+  - 300122172  # Nápoje > Limonády a energy > Energy nápoje
+  - 300124859  # Nápoje > Limonády a energy > Ledové čaje
+  - 300122626  # Nápoje > Dětské nápoje
+  - 300124505  # Nápoje > Vozíme chlazené
+  - 300115623  # Speciální výživa > Fitness výživa > Snacky
+  - 300115625  # Speciální výživa > Fitness výživa > Sladké a slané pomazánky
+  - 300115631  # Speciální výživa > Fitness výživa > Jogurty, tvarohy a sýry
+  - 300115603  # Speciální výživa > Fitness výživa > Nápoje > Proteinové nápoje
+  - 300115605  # Speciální výživa > Fitness výživa > Tyčinky a cookies
+  - 300115613  # Speciální výživa > Fitness výživa > Müsli, kaše a palačinky
+  - 300122017  # Speciální výživa > Fitness výživa > Hotová jídla, těstoviny a omáčky
+  - 300125003  # Speciální výživa > Zdraví na každý den > Snídaně a porce vlákniny
+  - 300125009  # Speciální výživa > Zdraví na každý den > Svačinky a rychlá sousta
+  - 300125018  # Speciální výživa > Zdraví na každý den > Zdravé a funkční jídlo > Bowls a saláty
+  - 300125017  # Speciální výživa > Zdraví na každý den > Zdravé a funkční jídlo > Kaloricky vyvážená jídla
+  - 300125016  # Speciální výživa > Zdraví na každý den > Zdravé a funkční jídlo > Proteinová jídla
+  - 300123560  # Speciální výživa > Bezlaktózové výrobky > Pečivo a sladkosti bez laktózy
+  - 300112427  # Speciální výživa > Bezlaktózové výrobky > Sýry bez laktózy
+  - 300112415  # Speciální výživa > Bezlaktózové výrobky > Máslo a tuky bez laktózy
+  - 300112413  # Speciální výživa > Bezlaktózové výrobky > Jogurty a dezerty bez laktózy
+  - 300121754  # Speciální výživa > Bezlaktózové výrobky > Smetany a šlehačky bez laktózy
+  - 300112399  # Speciální výživa > Bezlepkové výrobky
+  - 300112403  # Speciální výživa > Potraviny se sníženým obsahem cukru
+  - 300118595  # Pekárna a cukrárna > Bezlepková pekárna a cukrárna
+  - 300101027  # Pekárna a cukrárna > Sladké pečivo > Koblihy a donuty
+  - 300101026  # Pekárna a cukrárna > Sladké pečivo > Buchty a muffiny
+  - 300101025  # Pekárna a cukrárna > Sladké pečivo > Koláče a šátečky
+  - 300101030  # Pekárna a cukrárna > Sladké pečivo > Vafle a korpusy
+  - 300101029  # Pekárna a cukrárna > Sladké pečivo > Vánočky, mazance a bábovky
+  - 300101028  # Pekárna a cukrárna > Sladké pečivo > Záviny
+  - 300101032  # Pekárna a cukrárna > Sladké pečivo > Balené sladké pečivo
+  - 300112331  # Pekárna a cukrárna > Dorty a zákusky > Rolády
+  - 300120449  # Pekárna a cukrárna > Dorty a zákusky > Dezerty
+  - 300101034  # Pekárna a cukrárna > Dorty a zákusky > Dorty
+  - 300101036  # Pekárna a cukrárna > Dorty a zákusky > Cukroví
+  - 300101043  # Pekárna a cukrárna > Racio a Knäckebrot
+  - 300101051  # Pekárna a cukrárna > Pečicí směsi a strouhanka > Směsi na sladké pečení
+  - 300101052  # Pekárna a cukrárna > Pečicí směsi a strouhanka > Bezlepkové směsi
+  - 300113033  # Pekárna a cukrárna > Slané pečivo > Plněné a obložené slané pečivo
+  - 300121544  # Plant Based > Alternativy mléčného a chlazeného > Rostlinné nápoje
+  - 300121499  # Plant Based > Alternativy mléčného a chlazeného > Rostlinné omáčky a dresingy
+  - 300121497  # Plant Based > Alternativy mléčného a chlazeného > Rostlinné tuky a margaríny
+  - 300121496  # Plant Based > Alternativy mléčného a chlazeného > Rostlinné smetany, šlehačky a krémy
+  - 300121501  # Plant Based > Alternativy mléčného a chlazeného > Rostlinné sýry
+  - 300121491  # Plant Based > Pekárna a cukrárna
+  - 300121488  # Plant Based > Bezmasé a nerybí výrobky
+  - 300123106  # Plant Based > Alternativy uzenin a lahůdek > Rostlinná hotová jídla > Čerstvé těstoviny
+  - 300123110  # Plant Based > Alternativy uzenin a lahůdek > Rostlinná hotová jídla > Trvanlivé
+  - 300123108  # Plant Based > Alternativy uzenin a lahůdek > Rostlinná hotová jídla > Polévky a omáčky
+  - 300123114  # Plant Based > Alternativy uzenin a lahůdek > Rostlinná hotová jídla > Mražená
+  - 300123112  # Plant Based > Alternativy uzenin a lahůdek > Rostlinná hotová jídla > Chlazená
+  - 300123224  # Plant Based > Alternativy uzenin a lahůdek > Rostlinná hotová jídla > The Green Garden hotová jídla
+  - 300123210  # Plant Based > Alternativy uzenin a lahůdek > Rostlinné uzeniny
+  - 300121506  # Plant Based > Alternativy uzenin a lahůdek > Rostlinné nakládané kousky, cavi-art a tapas
+  - 300121505  # Plant Based > Alternativy uzenin a lahůdek > Hummusy
+  - 300121503  # Plant Based > Alternativy uzenin a lahůdek > Rostlinné pomazánky a saláty
+  - 300121710  # Plant Based > Alternativy uzenin a lahůdek > Tofu, tempeh, seitan
+  - 300121492  # Plant Based > Mražené
+  - 300123130  # Plant Based > Nápoje > Rostlinné nápoje > Kokosové
+  - 300123129  # Plant Based > Nápoje > Rostlinné nápoje > Sójové
+  - 300123128  # Plant Based > Nápoje > Rostlinné nápoje > Mandlové
+  - 300123132  # Plant Based > Nápoje > Rostlinné nápoje > Neslazené
+  - 300123172  # Plant Based > Nápoje > Rostlinné nápoje > Malá balení
+  - 300124506  # Plant Based > Nápoje > Rostlinné nápoje > Ovocné
+  - 300121442  # Plant Based > Nápoje > Ostatní nápoje
+  - 300124970  # Mléčné a chlazené > Sýry z čerstvého pultu
+  - 300124986  # Mléčné a chlazené > Farmářské produkty
+  - 300105059  # Mléčné a chlazené > Majonézy, tatarské omáčky a dresingy > Tatarské omáčky
+  - 300105061  # Mléčné a chlazené > Majonézy, tatarské omáčky a dresingy > Salátové dresingy
+  - 300123542  # Mléčné a chlazené > Jogurty a mléčné dezerty > Dětské dezerty, tyčinky a řezy
+  - 300121231  # Mléčné a chlazené > Bez laktózy, A2 a High protein
+  - 300124564  # Drogerie > Ekologická a šetrná drogerie
+  - 300109028  # Drogerie > Čisticí prostředky
+  - 300109047  # Drogerie > Mytí nádobí > Gely do myčky
+  - 300109050  # Drogerie > Mytí nádobí > Houbičky, utěrky a rukavice
+  - 300109049  # Drogerie > Mytí nádobí > Aditiva do myčky
+  - 300109024  # Drogerie > Papírová a vatová hygiena > Vatová hygiena
+  - 300109016  # Drogerie > Papírová a vatová hygiena > Kapesníky
+  - 300124320  # Tělová péče
+  - 300124327  # Pleťová péče a dekorativní kosmetika
+  - 300124337  # Holení a depilace
+  - 300124314  # Styling
+  - 300124313  # Masky, oleje a extra péče
+  - 300124312  # Kondicionéry
+  - 300124271  # Přísady do koupele
+  - 300124245  # Dámská hygiena
+  - 300124227  # Čištění mezizubních prostor
+  - 300124223  # Zubní kartáčky
+  - 300124222  # Ústní vody
+  - 300118461  # pets: Hypoalergenní a dietní krmivo
+  - 300112003  # pets: Konzervy a kapsičky
+  - 300112002  # pets: Granulovaná krmiva
+  - 300112004  # pets: Pamlsky
+  - 300124185  # pets: BARF
+  - 300114373  # pets: BARF
+  - 300123899  # pets: Hypoalergenní a speciální krmivo
+  - 300112011  # pets: Granulovaná krmiva
+  - 300112014  # pets: Podestýlky
+  - 300112013  # pets: Pamlsky
+  - 300112012  # pets: Kapsičky, konzervy a vaničky
+  - 300112019  # pets: Krmiva
+  - 300112020  # pets: Stelivo
+  - 300112022  # pets: Krmivo pro ptactvo
+  - 300120872  # pets: Krmivo pro rybičky
 
 kosik: # category slug
   - c998-jahody-a-bobulovite-ovoce
@@ -292,3 +461,202 @@ kosik: # category slug
   - c1503-zubni-pasty
   - c1477-deodoranty-a-antiperspiranty
   - c1684-pytle-na-odpad
+  # The stores' other shelves; baby goods, pharmacy, tobacco, toys and homeware are left out
+  - c2849-koblihy-a-donuty
+  - c2858-babovky-a-vanocky
+  - c2847-kolace-rohlicky-a-satecky
+  - c2861-trvanlive-sladke-pecivo
+  - c3120-buchty-a-zaviny
+  - c3458-hotova-testa
+  - c3130-bezlepkove-smesi
+  - c3129-sladke-peceni
+  - c1045-racio-a-knackebrot
+  - c1027-bezlepkova-pekarna
+  - c2868-mrazene-pecivo
+  - c986-bio-ovoce-a-zelenina
+  - c10855-authentic-maso
+  - c34726-polotovary
+  - c4299-farmarske
+  - c1859-grilovani
+  - c981-bio
+  - c2725-hlavni-jidla
+  - c2735-knedliky-a-dalsi-prilohy
+  - c2729-cerstve-testoviny
+  - c2723-polevky
+  - c4042-sushi
+  - c2734-testa
+  - c34833-zeleninove-salaty
+  - c36507-authentic-hotovky
+  - c34832-hummus
+  - c1053-salamy
+  - c2539-parky-klobasy-spekacky
+  - c1068-tvarohove-syrove-a-salamove-pomazanky
+  - c2746-lahudkove-salaty
+  - c1069-hummus
+  - c2747-zelne-a-mrkvove
+  - c2748-rybi-pomazanky-a-pasty
+  - c8258-veggie-salaty-a-pomazanky
+  - c2604-rybi-speciality
+  - c2607-pastiky-a-masne-vyrobky
+  - c8709-chlebicky-a-oblozene-misy
+  - c2741-aspiky
+  - c2742-bagety-a-sendvice-a-wrapy
+  - c1082-speciality-a-tapas
+  - c26589-nakladane-syry
+  - c2743-utopenci
+  - c1058-zabijackove-speciality
+  - c2736-vyvary
+  - c30005-authentic
+  - c1050-farmarske-uzeniny
+  - c8474-zverinove-vyrobky
+  - c1827-syrove-snacky-a-tapas
+  - c34389-premiove_syry
+  - c3150-tycinky-a-rezy
+  - c3151-mlecne-ryze-a-krupice
+  - c3153-proteinove-jogurty-a-dezerty
+  - c3156-bio-a-farmarske
+  - c2470-jogurty-dezerty-a-tvarohy
+  - c2473-syry
+  - c922-mlecne-vyrobky-pro-deti
+  - c4264-farmarske
+  - c2030-rostlinne-dezerty-a-jogurty
+  - c2035-tofu-tempeh-a-shmaky
+  - c2036-rostlinne-pomazanky
+  - c2032-rostlinne-smetany
+  - c2076-rostlinne-alternativy-syru
+  - c1254-ryby
+  - c1253-ovocne-kompoty-a-pyre
+  - c1246-olivy
+  - c1259-pastiky-a-pomazanky
+  - c1250-maso-a-hotova-jidla
+  - c1334-bonbony
+  - c1337-cokoladove-kokosove-a-sojove-tycinky
+  - c1327-bonboniery-a-pralinky
+  - c2805-perniky-a-trubicky
+  - c3216-plnene-jemne-pecivo
+  - c1336-zvykacky-a-lizatka
+  - c3213-krupky-a-pufovana-ryze
+  - c2550-cukrarske-zdobeni-polevy-aroma
+  - c2961-smesi-na-vareni-a-peceni
+  - c1279-sul
+  - c1267-bujony
+  - c2621-tekuta-koreni-a-pasty
+  - c2711-bramburky-a-chipsy
+  - c2715-snacky-a-krekry
+  - c2708-tycinky-a-precliky
+  - c2717-popcorn
+  - c2718-tortilla-chips-a-nachos
+  - c2710-krupky
+  - c2971-orisky
+  - c3071-jerky
+  - c2680-orechy
+  - c3207-seminka
+  - c35186-grizly
+  - c34810-omacky-k-masu
+  - c2622-pesta
+  - c34809-palive
+  - c2705-cerealni-ryzove-a-ovocne-tycinky
+  - c2706-musli-a-orechove-tycinky
+  - c2694-protein-a-energy-tycinky
+  - c1232-polevky
+  - c3201-knedliky-halusky-langose
+  - c1231-instantni-jidla
+  - c3204-omacky-v-prasku
+  - c3200-bramborova-kase
+  - c3202-chlebove-a-pizza-smesi
+  - c3203-sladke-peceni
+  - c35129-air-fryer
+  - c35128-iceland
+  - c1891-hlavni-jidla-s-masem
+  - c1893-bezmasa-jidla
+  - c1894-polevky-a-zavarky
+  - c1892-sladke-knedliky-a-tasticky
+  - c3061-prilohy
+  - c3590-veggie
+  - c3512-tapas
+  - c1089-bramborove-produkty
+  - c1917-pizza
+  - c1090-kolace-dezerty-a-dorty
+  - c1096-pecivo-a-testo
+  - c1155-detske-ovocne-napoje
+  - c15910-shoty
+  - c2640-ovocne
+  - c1209-citronove-a-limetkove-stavy
+  - c2638-bylinne
+  - c2639-koktejlove
+  - c1160-energeticke
+  - c3407-shoty
+  - c1161-iontove-a-funkcni
+  - c1169-studene-napoje
+  - c36781-tofu-tempeh-seitan
+  - c36783-pomazanky-a-hummusy
+  - c36782-alternativy-masa-a-uzenin
+  - c36792-hotova-jidla
+  - c36786-napoje-a-dezerty
+  - c36789-syry-kremy-a-tuky
+  - c36996-veggie-omacky-a-dresingy
+  - c36796-trvanlive
+  - c36793-mrazene
+  - c36972-fit-snacky-a-potraviny
+  - c36818-jerky
+  - c36975-ochucovadla-a-sladidla
+  - c1457-avivaze-a-vune
+  - c1462-odstranovace-skvrn
+  - c1463-zmekcovace-vody-a-cistice-pracky
+  - c3353-praci-ubrousky-a-skrobenky
+  - c3354-mydla-a-prouzky-na-prani
+  - c1563-kapesniky
+  - c11105-papirove-ubrousky
+  - c3357-vatova-hygiena
+  - c3292-vlhcene-ubrousky
+  - c1467-toaleta
+  - c1473-univerzalni
+  - c3346-cistici-ubrousky
+  - c1472-podlahy-a-koberce
+  - c3347-cisteni-odpadu
+  - c1466-kuchyn
+  - c1465-koupelna
+  - c1471-okna
+  - c1474-proti-vlhkosti-a-plisnim
+  - c1470-nabytek
+  - c1408-myti-nadobi
+  - c1491-cistici-prostredky
+  - c1490-myti-nadobi
+  - c1489-prani
+  - c1504-zubni-kartacky
+  - c1505-ustni-vody-spreje-gely
+  - c1506-mezizubni-pece
+  - c1525-kondicionery-a-balzamy
+  - c1526-masky-oleje-a-extra-pece
+  - c3326-styling
+  - c1509-vlozky
+  - c3511-inkontinencni-vlozky-a-kalhotky
+  - c1512-tampony
+  - c1513-intimni-hygiena
+  - c16928-menstruacni-kalhotky
+  - c25816-menstruacni-kalisky
+  - c3337-cisteni-a-odlicovani
+  - c1542-pletove-kremy
+  - c1545-masky-a-peelingy
+  - c1544-pece-o-rty
+  - c1535-pece-o-ruce
+  - c1532-telova-mleka-kremy-a-oleje
+  - c1536-pece-o-nohy
+  - c1537-opalovaci-prostredky
+  - c1493-holeni-a-epilace
+  - c1522-peny-a-prisady-do-koupele
+  - c1591-steliva
+  - c1588-kapsicky
+  - c1587-konzervy-a-pastiky
+  - c1589-pamlsky
+  - c1586-granule
+  - c31101-barf
+  - c1583-pamlsky
+  - c1582-konzervy
+  - c1581-granule
+  - c1585-kapsicky
+  - c3408-barf
+  - c23526-pastiky-a-ragu
+  - c2364-krmivo-a-pamlsky
+  - c1366-steliva
+  - c2367-krmivo

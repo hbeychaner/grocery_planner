@@ -163,3 +163,8 @@ coconut_cream: {cs: kokosový krém}
 "flavour:chocolate": {cs: čokoláda}
 "flavour:tuna": {cs: tuňák}
 low_protein: {en: low-protein, cs: nízkobílkovinné}
+unsalted: {cs: nesolené}
+roasted: {cs: pražené}
+raw: {cs: nepražené}
+in_shell: {en: in shell, cs: ve skořápce}
+microwave: {cs: do mikrovlnky}
