@@ -1,6 +1,6 @@
 # Product typing plan
 
-Status, 2026-12-24: phases 1 to 6 are live. Phase 7 has not started.
+Status, 2026-12-24: all seven phases are done.
 
 ## Goal
 
@@ -107,8 +107,17 @@ A nightly scheduled job on the server exports manual labels to private storage o
   - An unknown search shows the stores' own text matches as unverified, with no best price. Voice answers that it does not know the product.
   - Near-expiry prices are shown as discounts and never count as the best price.
   - ČSÚ statistics are paired with tracked items by an explicit list instead of similarity.
-  - Rohlík's products, prices and stock depend on the warehouse serving the delivery address; without one it guesses from the caller's location. All Rohlík reads now set `ROHLIK_DELIVERY_ADDRESS` first (default: a public square in Vinohrady, warehouse 8791). A refresh answered by another warehouse is refused and the last prices are kept. Rohlík prices recorded from a development computer before 2026-12-24 may come from warehouse 8801; phase 7 has to take that into account.
-  - From phase 6 on, price history records only products of the right type, so a series can step at that date until phase 7 cleans up the older rows.
+  - Rohlík's products, prices and stock depend on the warehouse serving the delivery address; without one it guesses from the caller's location. All Rohlík reads now set `ROHLIK_DELIVERY_ADDRESS` first (default: a public square in Vinohrady, warehouse 8791). A refresh answered by another warehouse is refused and the last prices are kept. Rohlík prices recorded from a development computer before 2026-12-24 may come from warehouse 8801; phase 7 left those runs out.
+  - From phase 6 on, price history records only products of the right type.
+  - Košík keeps sold-out products in its listings with `maxInCart: 0`. They count as out of stock.
+- Phase 7: recorded store prices are judged by the same rules (`app/services/history_cleanup.py`). A price counts for an item only if the tracker would accept that product for it today.
+  - Prices that do not count get a reason in the `excluded` column (other product, other variety, other form, other unit, other warehouse) and are left out of charts and averages. Nothing is deleted. Whether a price is a bio or frozen variant now follows the product's labels.
+  - Each line keeps the unit it has mostly used, and the tracker prefers that unit. Some items still have a different unit at each store (cucumber per piece at Košík, per kg at Rohlík), so their lines cannot be compared with each other.
+  - The server repeats this hourly, so a rule change or a manual label also corrects past prices.
+  - On 2026-12-24, 17,437 of 20,530 store prices counted. ČSÚ, BLS and manually entered prices are not judged.
+  - Whole runs can be left out in `config/excluded_price_runs.yaml`. It lists the four Rohlík runs recorded through the other warehouse.
+  - 149 discontinued products were looked up by ID and added to the catalog. 19 that the stores no longer know have their type in `config/product_overrides.yaml`.
+- Rohlík limits how fast the server may read its catalog. Run `scripts/ingest_catalog.py` on your own machine and push the result with `scripts/sync_databases.sh`.
 - One-off products that no general rule should cover have their type set in `config/product_overrides.yaml`. The pilot review queue is empty.
 - Košík category listings leave out products that are currently unavailable. They enter the catalog on the first import after they return. Reclassifying old price history (phase 7) will need to fetch missing ones by ID.
 - The import is run by hand. Scheduling it on the server is still to do.

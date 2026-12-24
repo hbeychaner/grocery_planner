@@ -54,6 +54,17 @@ def test_rohlik_import_stores_metadata_once_per_product() -> None:
     assert importer.run([10, 11], catalog).saved.unchanged == 2
 
 
+def test_products_can_be_fetched_by_id() -> None:
+    def kosik(request: httpx.Request) -> httpx.Response:
+        product_id = int(request.url.path.split("/")[-1])
+        if product_id == 9:
+            return httpx.Response(404)
+        return httpx.Response(200, json={"product": {"id": product_id, "name": "Mléko"}, "breadcrumbs": []})
+
+    assert [p.id for p in RohlikImporter(_client(_rohlik_handler({})), delay=0).fetch(["1", "2"])] == ["1", "2"]
+    assert [p.id for p in KosikImporter(_client(kosik), delay=0).fetch(["8", "9"])] == ["8"]
+
+
 def test_empty_category_writes_nothing() -> None:
     catalog = CatalogService(":memory:")  # type: ignore[arg-type]
     importer = RohlikImporter(_client(_rohlik_handler({"10": [1], "11": []})), delay=0)

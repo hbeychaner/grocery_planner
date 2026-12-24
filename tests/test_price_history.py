@@ -365,3 +365,28 @@ def test_relative_inflation_rebase_index_100() -> None:
     assert series.points[0].avg_bls == 100.0
     assert series.points[1].avg_bls == 110.0
     history.close()
+
+
+def test_ice_cream_is_recorded_as_a_regular_price(shop: Shop) -> None:
+    history = PriceHistoryService(db_path=Path(":memory:"))
+    shop.add("rohlik", "Zmrzlina", "ice_cream", ["frozen"])
+    shop.add("rohlik", "Mražené borůvky", "blueberries", ["frozen"])
+
+    for item in ("ice cream", "blueberries"):
+        history.record_prices(item, shop.search.search(item))
+
+    assert len(history.get_item_history("ice cream").rohlik_series) == 1
+    assert history.get_item_history("blueberries").rohlik_series == []
+    history.close()
+
+
+def test_tracker_stays_with_the_unit_a_line_already_uses(shop: Shop) -> None:
+    history = PriceHistoryService(db_path=Path(":memory:"))
+    shop.add("rohlik", "Limetky síť", "limes", ["fresh"], unit_price="90", unit=UnitType.GRAM)
+    history.record_prices("limes", shop.search.search("limes"))
+    for name in ("Limetka", "Limetka velká"):
+        shop.add("rohlik", name, "limes", ["fresh"], unit_price="10", unit=UnitType.PIECE)
+    history.record_prices("limes", shop.search.search("limes"), datetime.now(timezone.utc) + timedelta(days=40))
+
+    assert [p.product_name for p in history.get_item_history("limes").rohlik_series] == ["Limetky síť"] * 2
+    history.close()

@@ -69,6 +69,13 @@ def test_kosik_near_expiry_twin_is_a_sale_not_the_price() -> None:
     )
 
 
+@pytest.mark.parametrize(("listing", "in_stock"), [({"maxInCart": 0}, False), ({"maxInCart": 20}, True), ({}, True)])
+def test_kosik_listing_can_be_sold_out(listing: Dict[str, Any], in_stock: bool) -> None:
+    product = _kosik_product({"id": 1, "name": "Lučina", "price": 46.9, "pricePerUnit": {"price": 234.5, "unit": "kg"}, **listing})
+
+    assert product is not None and product.in_stock is in_stock
+
+
 def test_a_few_unreadable_prices_are_skipped_but_many_fail() -> None:
     def good() -> StoreProduct:
         return _rohlik([])

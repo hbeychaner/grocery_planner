@@ -1,0 +1,7 @@
+# Whole tracker runs whose prices do not count.
+# These four Rohlík runs came from a development computer, which Rohlík served from another
+# warehouse than the server. The server recorded the same days, so no day is lost.
+- {store: rohlik, recorded_at: "2026-11-23 14:15:50.069637", reason: "other warehouse"}
+- {store: rohlik, recorded_at: "2026-11-24 18:17:22.172155", reason: "other warehouse"}
+- {store: rohlik, recorded_at: "2026-11-25 18:17:54.943904", reason: "other warehouse"}
+- {store: rohlik, recorded_at: "2026-12-23 16:36:18.842969", reason: "other warehouse"}

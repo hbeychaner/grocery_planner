@@ -133,8 +133,13 @@ def _rohlik_product(
 def _kosik_product(item: Dict[str, Any]) -> Optional[StoreProduct]:
     """Parse a Košík listing. Its near-expiry twin becomes a sale on the product itself."""
     product = KosikStoreClient()._parse_product(item)
+    if product is None:
+        return None
+    # Sold-out products stay in the listing; Košík only refuses to put them in the cart
+    if item.get("maxInCart") == 0:
+        product.in_stock = False
     twin = item.get("relatedProduct") or {}
-    if product is None or not (twin.get("isSale") and twin.get("price")):
+    if not (twin.get("isSale") and twin.get("price")):
         return product
     price = Decimal(str(twin["price"]))
     if not 0 < price < product.price:
