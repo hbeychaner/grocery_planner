@@ -105,10 +105,10 @@ class MonitoringService:
     def record_score(
         self,
         name: str,
-        value: float | str,
+        value: float,
         trace_id: Optional[str] = None,
         observation_id: Optional[str] = None,
-        data_type: Literal["NUMERIC", "CATEGORICAL", "BOOLEAN"] = "NUMERIC",
+        data_type: Literal["NUMERIC", "BOOLEAN"] = "NUMERIC",
         comment: Optional[str] = None,
     ) -> None:
         """Attach a Langfuse evaluation score to a trace or observation."""

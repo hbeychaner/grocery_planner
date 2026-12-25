@@ -437,11 +437,8 @@ class GeminiLLMService(BaseLLMService):
             LLMFunctionCall(name=fc.name or "", args=dict(fc.args) if fc.args else {})
             for fc in (response.function_calls or [])
         ]
-        raw_content = (
-            {"_raw_gemini": response.candidates[0].content}
-            if getattr(response, "candidates", None) and response.candidates[0].content
-            else None
-        )
+        candidates = getattr(response, "candidates", None)
+        raw_content = {"_raw_gemini": candidates[0].content} if candidates and candidates[0].content else None
         llm_resp = LLMResponse(
             text=response.text or "",
             function_calls=fc_list,

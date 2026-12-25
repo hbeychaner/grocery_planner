@@ -231,5 +231,5 @@ class _null_ctx:
     def __enter__(self) -> None:
         return None
 
-    def __exit__(self, *args: Any) -> bool:
-        return False
+    def __exit__(self, *args: Any) -> None:
+        return None

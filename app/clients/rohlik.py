@@ -86,7 +86,7 @@ class RohlikStoreClient(BaseStoreClient):
         client = await self._get_client()
         await self._use_location(client)
         url = "/services/frontend-service/search-metadata"
-        params = {
+        params: Dict[str, str | int] = {
             "search": query,
             "offset": 0,
             "limit": limit,
