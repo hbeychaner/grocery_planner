@@ -32,6 +32,15 @@ interface Backup {
   ok: boolean | null;
   message: string;
 }
+interface StoreImport {
+  succeeded_at: string | null;
+  ok: boolean | null;
+  error: string;
+  added: number;
+  waiting: number;
+  not_listed: number;
+  failed_categories: string[];
+}
 interface HistoryEntry {
   changed_at: string;
   old_type: string | null;
@@ -221,6 +230,7 @@ export function ReviewView() {
   const [options, setOptions] = useState<Options | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [backup, setBackup] = useState<Backup | null>(null);
+  const [imports, setImports] = useState<Record<string, StoreImport>>({});
   const [type, setType] = useState("");
   const [status, setStatus] = useState("");
   const [query, setQuery] = useState("");
@@ -237,6 +247,9 @@ export function ReviewView() {
   useEffect(() => {
     getJson<Options>("/api/v1/review/options").then(setOptions).catch((e: Error) => setError(e.message));
     getJson<Backup>("/api/v1/review/backup").then(setBackup).catch((e: Error) => setError(e.message));
+    getJson<{ stores: Record<string, StoreImport> }>("/api/v1/review/import")
+      .then((d) => setImports(d.stores))
+      .catch((e: Error) => setError(e.message));
     loadSummary();
   }, [loadSummary]);
 
@@ -314,6 +327,30 @@ export function ReviewView() {
           )}
         </div>
       )}
+
+      {Object.entries(imports).map(([store, last]) => (
+        <div
+          key={store}
+          className={`rounded-lg border px-3 py-2 text-xs ${
+            last.ok === false || last.failed_categories.length ? "border-amber-300 bg-amber-50 text-amber-800" : "border-slate-200 text-slate-600"
+          }`}
+        >
+          {store === "rohlik" ? "Rohlík" : "Košík"}:{" "}
+          {last.ok === false && `${t("the last import of new products failed", "poslední import nových produktů selhal")}: ${last.error}. `}
+          {last.succeeded_at
+            ? [
+                `${t("new products last imported", "nové produkty naposledy načteny")} ${new Date(last.succeeded_at).toLocaleString()}`,
+                `${last.added} ${t("added", "přidáno")}`,
+                last.waiting > 0 && `${last.waiting} ${t("left for tomorrow", "zbývá na zítra")}`,
+                `${last.not_listed} ${t("no longer listed by the store", "obchod už nenabízí")}`,
+                last.failed_categories.length > 0 &&
+                  `${t("categories skipped", "vynechané kategorie")}: ${last.failed_categories.join("; ")}`,
+              ]
+                .filter(Boolean)
+                .join(" · ")
+            : t("new products not imported yet", "nové produkty zatím nenačteny")}
+        </div>
+      ))}
 
       <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50">
         <button type="button" className={tabCls(mode === "queue")} onClick={() => change(() => setMode("queue"))}>

@@ -4,10 +4,10 @@ import hashlib
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Iterable, Iterator, List, Optional
+from typing import Any, Dict, Iterable, Iterator, List, NamedTuple, Optional
 
 from pydantic import BaseModel, Field
-from sqlalchemy import JSON, DateTime, String, Text, create_engine, select
+from sqlalchemy import JSON, DateTime, String, Text, create_engine, select, update
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from sqlalchemy.pool import StaticPool
 
@@ -96,6 +96,13 @@ class ProductRecord(CatalogBase):
         )
 
 
+class KnownProduct(NamedTuple):
+    """What the catalog knows about a product before it is read again."""
+
+    name: str
+    details_fetched_at: datetime
+
+
 class SaveResult(BaseModel):
     """What one store import changed."""
 
@@ -135,13 +142,19 @@ class CatalogService:
     def list_products(self, store: Optional[str] = None) -> List[CatalogProduct]:
         return list(self.iter_products(store))
 
-    def details_fetched_since(self, store: str, cutoff: datetime) -> Dict[str, str]:
-        """Return {product_id: name} for products whose details were fetched after ``cutoff``."""
-        stmt = select(ProductRecord.product_id, ProductRecord.name).where(
-            ProductRecord.store == store, ProductRecord.details_fetched_at >= cutoff.replace(tzinfo=None)
-        )
+    def known(self, store: str) -> Dict[str, KnownProduct]:
+        """Every product ID of a store with the little an import needs to know about it."""
+        row = ProductRecord
+        stmt = select(row.product_id, row.name, row.details_fetched_at).where(row.store == store)
         with Session(self.engine) as session:
-            return {pid: name for pid, name in session.execute(stmt).all()}
+            return {i: KnownProduct(name, fetched.replace(tzinfo=timezone.utc)) for i, name, fetched in session.execute(stmt)}
+
+    def category_paths(self, store: str) -> Dict[str, List[str]]:
+        """Return {category_id: names, top level first} as last seen on a product."""
+        row = ProductRecord
+        stmt = select(row.category_id, row.category_path).where(row.store == store).order_by(row.details_fetched_at)
+        with Session(self.engine) as session:
+            return {category: path for category, path in session.execute(stmt) if category and path}
 
     def save(
         self,
@@ -181,12 +194,17 @@ class CatalogService:
                 record.raw = product.raw
                 record.content_hash = digest
                 record.last_seen = record.details_fetched_at = stamp
-            for product_id, listed_in in (still_listed or {}).items():
-                record = session.get(ProductRecord, (store, product_id))
-                if record is not None:
-                    record.last_seen = stamp
-                    record.listed_in = listed_in
-                    result.unchanged += 1
+            if still_listed:
+                # Written without loading the products, which would take hundreds of MB
+                stored = set(session.scalars(select(ProductRecord.product_id).where(ProductRecord.store == store)))
+                seen = [
+                    {"store": store, "product_id": product_id, "last_seen": stamp, "listed_in": listed_in}
+                    for product_id, listed_in in still_listed.items()
+                    if product_id in stored
+                ]
+                if seen:
+                    session.execute(update(ProductRecord), seen)
+                result.unchanged += len(seen)
         return result
 
     def close(self) -> None:

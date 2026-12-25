@@ -13,8 +13,8 @@ import app.services.store_prices as store_prices
 from app.models.enums import StoreType
 from app.models.product import StoreProduct
 from app.services.catalog import CatalogProduct
-from app.services.catalog_ingest import IngestError
-from app.services.store_prices import KOSIK_CLEARANCE_OFFSET, SAVE_BATCH, PriceBuffer, PriceRecord, _kosik_product, _rohlik_product
+from app.services.catalog_ingest import KOSIK_CLEARANCE_OFFSET, IngestError
+from app.services.store_prices import SAVE_BATCH, PriceBuffer, PriceRecord, _kosik_product, _rohlik_product
 from tests.conftest import Shop
 
 ROW = {"product_id": "7", "name": "Máslo", "brand": "Miil", "unit": "kg", "amount": "250 g", "slug": "maslo", "image": None}
