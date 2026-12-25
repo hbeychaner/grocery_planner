@@ -5,25 +5,22 @@ labels, at its current price. Nothing here asks a store or a model.
 """
 
 from collections import Counter
-from functools import lru_cache
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-import yaml
 from pydantic import BaseModel, Field
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
 from app.models.enums import StoreType, UnitType
 from app.models.product import Facet, FoundProduct, StoreProduct
 from app.services.catalog import CatalogService
 from app.services.classification_store import ClassificationRecord, LabelRecord
+from app.services.names import label_name
 from app.services.product_typing import Rules, default_rules, resolve_query
 from app.services.store_prices import PriceRecord
 
 # Links between types, not properties a person would filter by
 _INTERNAL_LABELS = ("also:", "contains:")
-LABEL_NAMES_PATH = settings.base_dir / "config" / "label_names.yaml"
 _BASE_UNITS = {UnitType.GRAM: UnitType.KILOGRAM, UnitType.MILLILITER: UnitType.LITER}
 
 
@@ -55,20 +52,6 @@ class SearchResult(BaseModel):
 
     def at(self, store: StoreType) -> List[FoundProduct]:
         return [p for p in self.products if p.store == store]
-
-
-@lru_cache(maxsize=1)
-def _label_names() -> Dict[str, Dict[str, str]]:
-    names: Dict[str, Dict[str, str]] = yaml.safe_load(LABEL_NAMES_PATH.read_text(encoding="utf-8"))
-    return names
-
-
-def label_name(label: str, language: str) -> str:
-    """What to call a label on screen. English falls back to the label itself, Czech to English."""
-    names = _label_names().get(label, {})
-    plain = label.split(":")[-1].replace("_", " ")
-    english = names.get("en") or plain
-    return english if language == "en" else names.get("cs") or english
 
 
 def base_unit(product: StoreProduct) -> UnitType:

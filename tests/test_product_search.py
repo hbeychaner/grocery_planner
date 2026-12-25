@@ -11,7 +11,8 @@ from app.models.enums import StoreType, UnitType
 from app.models.product import ProductSale
 from app.services.llm import BaseLLMService, GeminiLLMService, OllamaLLMService
 from app.services.price_history import PriceHistoryService
-from app.services.product_search import SearchResult, label_name
+from app.services.names import label_name
+from app.services.product_search import SearchResult
 from app.services.product_typing import default_rules
 from app.services.tracker_runner import PriceTrackerRunner
 from tests.conftest import Shop

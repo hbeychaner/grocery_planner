@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.services.catalog import ProductRecord
 from app.services.classification_store import ClassificationRecord, ClassificationService, HistoryRecord, LabelRecord
+from app.services.names import full_label_name, type_name
 from app.services.product_typing import MANUAL, NEEDS_REVIEW, NOT_TRACKED, Rules, default_rules, normalize
 
 PREFIXED_LABELS = ("flavour:", "contains:", "also:")
@@ -45,8 +46,17 @@ class ReviewSummary(BaseModel):
     types: Dict[str, int]
 
 
+class Name(BaseModel):
+    """What a type or label is called. ``words`` are other names a search for it may use."""
+
+    en: str
+    cs: str
+    words: List[str] = Field(default_factory=list)
+
+
 class ReviewOptions(BaseModel):
-    types: List[str]
+    types: Dict[str, Name]
+    labels: Dict[str, Name]
     labels_for_type: Dict[str, List[str]]
 
 
@@ -76,18 +86,29 @@ class ReviewService:
         types |= set(rules.berry_types)
         labels_for_type = {}
         for product_type in types:
-            labels = [r["label"] for r in rules.label_rules if product_type in r.get("types", [product_type])]
+            offered = [r["label"] for r in rules.label_rules if product_type in r.get("types", [product_type])]
             if product_type in rules.flavoured_types:
-                labels += [f"flavour:{fruit}" for fruit in rules.fruits]
+                offered += [f"flavour:{fruit}" for fruit in rules.fruits]
             if product_type in rules.mixable_types or product_type == "fruit_mix":
-                labels.append("mix")
+                offered.append("mix")
             if product_type == "fruit_mix":
-                labels += [f"contains:{rules.fruits[f]['plural']}" for f in rules.fruits]
+                offered += [f"contains:{rules.fruits[f]['plural']}" for f in rules.fruits]
             if product_type in ("shampoo", "body_wash"):
                 other = "body_wash" if product_type == "shampoo" else "shampoo"
-                labels += ["hair_and_body", f"also:{other}"]
-            labels_for_type[product_type] = list(dict.fromkeys(labels))
-        return ReviewOptions(types=sorted(types), labels_for_type=labels_for_type)
+                offered += ["hair_and_body", f"also:{other}"]
+            labels_for_type[product_type] = list(dict.fromkeys(offered))
+        labels = {label for names in labels_for_type.values() for label in names}
+        with Session(self.engine) as session:
+            # A product can carry a label that its type no longer offers
+            labels |= set(session.scalars(select(LabelRecord.label).distinct()))
+        return ReviewOptions(
+            types={
+                t: Name(en=type_name(t, "en"), cs=type_name(t, "cs"), words=rules.types.get(t, {}).get("aliases", []))
+                for t in sorted(types)
+            },
+            labels={i: Name(en=full_label_name(i, "en"), cs=full_label_name(i, "cs")) for i in sorted(labels)},
+            labels_for_type=labels_for_type,
+        )
 
     def summary(self) -> ReviewSummary:
         summary = ReviewSummary(queue=0, manual=0, not_tracked=0, types={})

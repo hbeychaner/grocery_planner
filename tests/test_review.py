@@ -2,10 +2,12 @@
 
 import sqlite3
 import tarfile
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
+import yaml
 from fastapi.testclient import TestClient
 
 from app.api import deps
@@ -21,6 +23,7 @@ from app.services.label_backup import (
     restore_labels,
     run_backup,
 )
+from app.services.names import TYPE_NAMES_PATH
 from app.services.review import ReviewService
 from scripts.vm_merge_env import merge
 
@@ -68,6 +71,19 @@ def test_queue_decision_history_and_revert(client: TestClient) -> None:
 
     reverted = client.delete(f"{base}/rohlik/2").json()
     assert (reverted["type"], reverted["status"]) == (None, "needs_review")
+
+
+def test_every_type_and_label_has_its_own_name_in_both_languages(client: TestClient) -> None:
+    options = client.get("/api/v1/review/options").json()
+    named = yaml.safe_load(TYPE_NAMES_PATH.read_text(encoding="utf-8"))
+    assert set(named) == set(options["types"])
+    for language in ("en", "cs"):
+        for kind in ("types", "labels"):
+            names = [name[language].lower() for name in options[kind].values()]
+            assert not [name for name, count in Counter(names).items() if count > 1]
+            assert not [name for name in names if "_" in name]
+    assert options["types"]["cat_food_wet"]["en"] == "wet cat food"
+    assert options["labels"]["contains:blueberries"] == {"en": "Contains: blueberries", "cs": "Obsahuje: borůvky", "words": []}
 
 
 def test_bad_decisions_are_refused(client: TestClient) -> None:
