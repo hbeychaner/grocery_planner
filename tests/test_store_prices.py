@@ -1,14 +1,20 @@
 """Tests for reading current prices in bulk."""
 
 from decimal import Decimal
-from typing import Any, Dict, List
+from pathlib import Path
+from typing import Any, Dict, Iterator, List
 
+import httpx
 import pytest
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
+import app.services.store_prices as store_prices
 from app.models.enums import StoreType
 from app.models.product import StoreProduct
+from app.services.catalog import CatalogProduct
 from app.services.catalog_ingest import IngestError
-from app.services.store_prices import _kosik_product, _parsed, _rohlik_product
+from app.services.store_prices import KOSIK_CLEARANCE_OFFSET, SAVE_BATCH, PriceBuffer, PriceRecord, _kosik_product, _rohlik_product
 from tests.conftest import Shop
 
 ROW = {"product_id": "7", "name": "Máslo", "brand": "Miil", "unit": "kg", "amount": "250 g", "slug": "maslo", "image": None}
@@ -83,9 +89,76 @@ def test_a_few_unreadable_prices_are_skipped_but_many_fail() -> None:
     def bad() -> StoreProduct:
         raise ValueError("odd")
 
-    assert len(_parsed("rohlik", 40, [good] * 39 + [bad])) == 39
+    few, many = PriceBuffer("rohlik"), PriceBuffer("rohlik")
+    for parse in [good] * 39 + [bad]:
+        few.add(parse)
+    few.check()
+    assert [p.product_id for p in few] == ["7"]
+
+    for parse in [good] * 9 + [bad]:
+        many.add(parse)
     with pytest.raises(IngestError):
-        _parsed("rohlik", 10, [good] * 9 + [bad])
+        many.check()
+
+
+def test_buffer_returns_products_unchanged_and_keeps_the_later_price() -> None:
+    buffer = PriceBuffer("rohlik")
+    latest = _rohlik([_sale("expiration", 20.0), _sale("sale", 40.0)])
+    buffer.add(lambda: _rohlik([]))
+    buffer.add(lambda: latest)
+
+    assert list(buffer) == [latest]
+
+
+def test_a_save_that_fails_midway_changes_nothing(shop: Shop) -> None:
+    shop.add("rohlik", "Máslo", "butter", price="50")
+    cheaper = shop.stock["rohlik"][0].model_copy(update={"price": Decimal("1")})
+
+    def broken() -> Iterator[StoreProduct]:
+        for i in range(SAVE_BATCH + 1):
+            yield cheaper.model_copy(update={"product_id": cheaper.product_id if i == 0 else f"x{i}"})
+        raise IngestError("broken")
+
+    with pytest.raises(IngestError):
+        shop.prices.save("rohlik", broken())
+
+    with Session(shop.catalog.engine) as session:
+        rows = session.scalars(select(PriceRecord)).all()
+        assert [(r.product["price"], r.in_stock) for r in rows] == [("50", True)]
+
+
+def test_save_writes_every_batch(shop: Shop) -> None:
+    shop.add("rohlik", "Máslo", "butter")
+    product = shop.stock["rohlik"][0]
+    count = SAVE_BATCH * 2 + 1
+    result = shop.prices.save("rohlik", (product.model_copy(update={"product_id": f"p{i}"}) for i in range(count)))
+
+    with Session(shop.catalog.engine) as session:
+        available = session.scalar(select(func.count()).where(PriceRecord.in_stock.is_(True)))
+    assert (result.priced, result.in_stock, available) == (count, count, count)
+
+
+def test_kosik_prices_are_read_page_by_page(shop: Shop, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    for product_id in ("1", "2"):
+        shop.catalog.save("kosik", [CatalogProduct(store="kosik", id=product_id, name="Máslo")])
+    categories = tmp_path / "categories.yaml"
+    categories.write_text("kosik: [maslo]")
+    shop.prices.categories_path = categories
+
+    def item(product_id: int) -> Dict[str, Any]:
+        return {"id": product_id, "name": "Máslo", "price": 50.0 + product_id, "pricePerUnit": {"price": 200.0, "unit": "kg"}}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET":
+            page = {"items": [item(1), item(KOSIK_CLEARANCE_OFFSET + 1)], "totalCount": 4, "cursor": "next"}
+            return httpx.Response(200, json={"products": page})
+        return httpx.Response(200, json={"products": [item(2), item(3)], "cursor": None})
+
+    monkeypatch.setattr(
+        store_prices, "make_client", lambda: httpx.Client(transport=httpx.MockTransport(handler))
+    )
+    # 3 is not in the catalog, and the clearance twin is not a product of its own
+    assert {p.product_id: p.price for p in shop.prices._fetch_kosik()} == {"1": Decimal("51.0"), "2": Decimal("52.0")}
 
 
 def test_refresh_keeps_old_prices_of_a_failed_store_and_drops_what_is_gone(

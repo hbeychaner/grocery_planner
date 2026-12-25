@@ -10,7 +10,7 @@ import re
 import time
 from abc import ABC, abstractmethod
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional, Sequence, Type
+from typing import Any, Callable, Dict, List, Optional, Sequence, Type, TypeVar
 
 import httpx
 from pydantic import BaseModel
@@ -20,6 +20,7 @@ from app.core.config import settings
 from app.services.catalog import CatalogProduct, CatalogService, SaveResult
 
 logger = logging.getLogger(__name__)
+T = TypeVar("T")
 
 ROHLIK_URL = "https://www.rohlik.cz"
 KOSIK_URL = "https://www.kosik.cz"
@@ -282,23 +283,26 @@ class KosikImporter(_StoreImporter):
 
     def _list_category(self, slug: str) -> Dict[str, str]:
         """Return {product_id: name} for every product in a category."""
-        return {product_id: item.get("name") or "" for product_id, item in self.category_items(slug).items()}
+        return self.category_items(slug, lambda item: item.get("name") or "")
 
-    def category_items(self, slug: str) -> Dict[str, Dict[str, Any]]:
-        """Return {product_id: listing} for every product in a category. Listings carry current prices."""
+    def category_items(self, slug: str, read: Callable[[Dict[str, Any]], T]) -> Dict[str, T]:
+        """Return {product_id: read(listing)} for every product in a category.
+
+        Listings carry current prices. They are large, so only what ``read`` returns is kept.
+        """
         first = self._json(
             "GET", f"{KOSIK_URL}/api/front/page/products", params={"slug": slug, "limit": KOSIK_PAGE_SIZE}
         ).get("products") or {}
         page: List[Dict[str, Any]] = first.get("items") or []
         total = first.get("totalCount") or 0
         cursor = first.get("cursor")
-        items = {str(i["id"]): i for i in page}
+        items = {str(i["id"]): read(i) for i in page}
         while cursor:
             data = self._json(
                 "POST", f"{KOSIK_URL}/api/front/products/more", json={"cursor": cursor, "limit": KOSIK_PAGE_SIZE}
             )
             page = data.get("products") or []
-            added = {str(i["id"]): i for i in page}
+            added = {str(i["id"]): read(i) for i in page}
             if not set(added) - set(items):
                 break
             items.update(added)
