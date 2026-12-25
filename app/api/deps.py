@@ -8,6 +8,7 @@ from app.clients.kupi import KupiClient
 from app.services.auth import AuthService, AuthUser
 from app.services.bls_client import BlsPriceIngestionService
 from app.services.catalog import CatalogService
+from app.services.catalog_update import CatalogUpdater
 from app.services.classification_store import ClassificationService
 from app.services.review import ReviewService
 from app.services.comparator import PriceComparisonService
@@ -68,11 +69,17 @@ _csu_service = CsuPriceIngestionService(
 _bls_service = BlsPriceIngestionService(history=_price_history_service)
 _auth_service = AuthService()
 _review_service = ReviewService(ClassificationService(_catalog_service))
+_catalog_updater = CatalogUpdater(_review_service.classifications)
 
 
 def get_review_service() -> ReviewService:
     """Dependency provider for ReviewService."""
     return _review_service
+
+
+def get_catalog_updater() -> CatalogUpdater:
+    """Dependency provider for CatalogUpdater."""
+    return _catalog_updater
 
 
 def get_auth_service() -> AuthService:

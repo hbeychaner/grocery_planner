@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.deps import (
     get_auth_service,
+    get_catalog_updater,
     get_kosik_client,
     get_kupi_client,
     get_monitoring_service,
@@ -41,7 +42,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     tracker_task: asyncio.Task[None] | None = None
 
     async def _catalog_loop() -> None:
-        """Hourly check: apply changed rules, run the daily sweep, retry a failed price refresh."""
+        """Hourly check: apply changed rules, run the weekly import and daily sweep, retry a failed price refresh."""
         await asyncio.sleep(5)
         daily = timedelta(hours=20)
         while True:
@@ -55,6 +56,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                     logger.info("Price history: %d prices re-judged, %d count", cleaned.changed, cleaned.counted)
                 last_ts = get_price_history_service().get_latest_store_snapshot_at()
                 if last_ts is None or (datetime.now(timezone.utc) - last_ts) >= daily:
+                    # First, so that new products get a price in this sweep. A failure is recorded, not raised.
+                    await asyncio.to_thread(get_catalog_updater().update)
                     logger.info("Starting daily price sweep...")
                     result = await get_tracker_runner().run()
                     logger.info(

@@ -42,8 +42,6 @@ CATEGORIES_PATH = settings.base_dir / "config" / "catalog_categories.yaml"
 STORES = ("rohlik", "kosik")
 ROHLIK_PRICE_BATCH = 200
 SAVE_BATCH = 500
-# Košík sells near-expiry stock as a second product whose ID is the original's plus this
-KOSIK_CLEARANCE_OFFSET = 1_000_000_000
 
 
 class PriceRecord(CatalogBase):
@@ -293,30 +291,25 @@ class StorePriceService:
         slugs = yaml.safe_load(self.categories_path.read_text(encoding="utf-8"))["kosik"]
         known = set(self._known("kosik"))
         found = PriceBuffer("kosik")
-        failures: List[str] = []
         new: Set[str] = set()
+
+        client = make_client()
+        store = KosikImporter(client)
 
         def read(item: Dict[str, Any]) -> None:
             product_id = str(item["id"])
-            if int(product_id) > KOSIK_CLEARANCE_OFFSET:
+            if store.is_copy(product_id):
                 return
             if product_id in known:
                 found.add(partial(_kosik_product, item))
             else:
                 new.add(product_id)
 
-        with make_client() as client:
-            store = KosikImporter(client)
-            for slug in slugs:
-                try:
-                    store.category_items(slug, read)
-                except IngestError as exc:
-                    failures.append(str(exc))
-        if len(failures) > len(slugs) * MAX_DETAIL_FAILURE_RATE:
-            raise IngestError(f"kosik: {len(failures)} of {len(slugs)} categories failed, e.g. {failures[0]}")
+        with client:
+            failures = store.each_category(slugs, lambda slug: store.category_items(slug, read))
         for failure in failures:
             logger.warning("%s; products missing from it show as unavailable until the next refresh", failure)
         if new:
-            logger.info("kosik: %d listings are not in the catalog yet; run scripts/ingest_catalog.py", len(new))
+            logger.info("kosik: %d listings are not in the catalog yet; the next import adds them", len(new))
         found.check()
         return found

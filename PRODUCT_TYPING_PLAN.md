@@ -120,10 +120,14 @@ A nightly scheduled job on the server exports manual labels to private storage o
 - Phase 8: the stores' other shelves are imported: nuts and seeds, savoury snacks, deli and tinned goods, ready meals, plant-based food, sweets, cleaning, personal care and pet food. Left out: baby goods, pharmacy, tobacco, toys, homeware, gift sets and make-up. This added 12,574 products (33,543 in total); 10 of them need a manual label.
   - Sections marked `shelf: true` decide alone for the shelves they cover, before the general sections, and the first match in the file wins. Without this a flavour could decide: cat food with tuna became tuna.
   - Each nut and seed is its own type with salted, unsalted, roasted and raw labels. Nut mixes are separate from trail mix, which has fruit. "Nuts", "seeds", "snacks", "sweets" and "spreads" are groups.
-- Rohlík limits how fast the server may read its catalog. Run `scripts/ingest_catalog.py` on your own machine and push the result with `scripts/sync_databases.sh`.
 - One-off products that no general rule should cover have their type set in `config/product_overrides.yaml`. The pilot review queue is empty.
 - Košík category listings leave out products that are currently unavailable. They enter the catalog on the first import after they return. Reclassifying old price history (phase 7) will need to fetch missing ones by ID.
-- The import is run by hand. Scheduling it on the server is still to do.
+- The app imports new products itself, once a week per store, just before a daily price refresh (`app/services/catalog_update.py`). New products get a type and a price the same day; ones the rules cannot decide go to the review queue.
+  - Every category is listed, but details are read only for new or renamed products and those read more than 30 days ago, at most 2,000 per store per run. If new products are left over, the import continues the next day.
+  - A failed import leaves that store's catalog as it was and is retried the next day. Up to 5% of categories may fail, for example when a store removes one. The Review tab shows the last import and any skipped categories.
+  - Products a store no longer lists stay in the catalog, because price history refers to them. They have no available price, so searches leave them out. The Review tab shows how many there are.
+  - Rohlík allows few requests to its search page, which the import needs only for the names of categories it has never seen.
+  - After adding categories to `config/catalog_categories.yaml`, run `scripts/ingest_catalog.py` to import them at once. `--all` reads every product again.
 
 ## Labelling locally
 

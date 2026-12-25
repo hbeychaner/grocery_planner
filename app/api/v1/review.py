@@ -5,7 +5,8 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from app.api.deps import get_review_service, require_admin
+from app.api.deps import get_catalog_updater, get_review_service, require_admin
+from app.services.catalog_update import CatalogUpdater, ImportStatus
 from app.services.label_backup import BackupStatus, database_files, read_status, run_backup
 from app.services.review import HistoryEntry, ReviewItem, ReviewOptions, ReviewPage, ReviewService, ReviewSummary
 
@@ -66,6 +67,12 @@ def revert(store: str, product_id: str, review: ReviewService = Depends(get_revi
 @router.get("/products/{store}/{product_id}/history", response_model=list[HistoryEntry])
 def history(store: str, product_id: str, review: ReviewService = Depends(get_review_service)) -> list[HistoryEntry]:
     return review.history(store, product_id)
+
+
+@router.get("/import", response_model=ImportStatus)
+def import_status(updater: CatalogUpdater = Depends(get_catalog_updater)) -> ImportStatus:
+    """When new products were last imported from each store, and what that added."""
+    return updater.status()
 
 
 @router.get("/backup", response_model=BackupStatus)

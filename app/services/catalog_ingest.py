@@ -1,7 +1,8 @@
 """Import store categories into the product catalog.
 
 Both stores are read through undocumented endpoints, so an import fails loudly and
-writes nothing for that store when a listing looks wrong.
+writes nothing for that store when a listing looks wrong. Every category is listed each
+time, but details are read only for products that are new, renamed or read long ago.
 """
 
 import html
@@ -31,8 +32,12 @@ USER_AGENT = (
 ROHLIK_PAGE_SIZE = 200
 ROHLIK_BATCH_SIZE = 50
 KOSIK_PAGE_SIZE = 30
+# Košík sells near-expiry stock as a second product whose ID is the original's plus this
+KOSIK_CLEARANCE_OFFSET = 1_000_000_000
 MAX_DETAIL_FAILURE_RATE = 0.05
-KOSIK_DETAIL_MAX_AGE = timedelta(days=30)
+# Below this many, failed details do not mean the store changed its format
+MIN_DETAIL_FAILURES = 10
+DETAIL_MAX_AGE = timedelta(days=30)
 _PRICE_KEYS = re.compile(r"price|discount|sale|cumulative", re.IGNORECASE)
 
 
@@ -47,6 +52,11 @@ class StoreImport(BaseModel):
     category_counts: Dict[str, int]
     listed: int
     skipped: int
+    # New products left for the next run because this one read as many as it may
+    waiting: int = 0
+    # Catalog products the store lists in none of the categories now
+    not_listed: int = 0
+    failed_categories: List[str] = []
     saved: SaveResult
 
 
@@ -63,9 +73,90 @@ class _StoreImporter(ABC):
         self.delay = delay
         self.retries = retries
 
+    def run(
+        self,
+        categories: Sequence[Any],
+        catalog: CatalogService,
+        limit: Optional[int] = None,
+        max_age: timedelta = DETAIL_MAX_AGE,
+    ) -> StoreImport:
+        """Import the given categories into the catalog, in one transaction.
+
+        Reads the details of at most ``limit`` products: new and renamed ones first, then
+        those read longest ago, if that is more than ``max_age``.
+        """
+        self.prepare()
+        listed_in: Dict[str, List[str]] = {}
+        names: Dict[str, Optional[str]] = {}
+        counts: Dict[str, int] = {}
+
+        def read(category: str) -> None:
+            items = self._list_category(category)
+            counts[category] = len(items)
+            for product_id, name in items.items():
+                if self.is_copy(product_id):
+                    continue
+                listed_in.setdefault(product_id, []).append(category)
+                names[product_id] = name
+
+        failed = self.each_category(categories, read)
+
+        known = catalog.known(self.store)
+        new = [i for i, name in names.items() if i not in known or (name is not None and name.strip() != known[i].name)]
+        cutoff = datetime.now(timezone.utc) - max_age
+        first = set(new)
+        old = [i for i in names if i not in first and known[i].details_fetched_at < cutoff]
+        old.sort(key=lambda i: known[i].details_fetched_at)
+        wanted = (new + old)[:limit]
+
+        products = self._read_details(wanted, listed_in, catalog.category_paths(self.store))
+        read_now = {p.id for p in products}
+        still_listed = {i: c for i, c in listed_in.items() if i in known and i not in read_now}
+        saved = catalog.save(self.store, products, still_listed=still_listed)
+        return StoreImport(
+            store=self.store,
+            category_counts=counts,
+            listed=len(names),
+            skipped=len(wanted) - len(products),
+            waiting=max(0, len(new) - len(wanted)),
+            not_listed=sum(i not in names and not self.is_copy(i) for i in known),
+            failed_categories=failed,
+            saved=saved,
+        )
+
+    def each_category(self, categories: Sequence[Any], read: Callable[[str], object]) -> List[str]:
+        """Read every category and return the errors. Stops once too many have failed."""
+        failures: List[str] = []
+        for category in map(str, categories):
+            try:
+                read(category)
+            except IngestError as exc:
+                failures.append(str(exc))
+                if len(failures) > len(categories) * MAX_DETAIL_FAILURE_RATE:
+                    raise IngestError(
+                        f"{self.store}: {len(failures)} of {len(categories)} categories failed, e.g. {failures[0]}"
+                    ) from exc
+        return failures
+
+    def is_copy(self, product_id: str) -> bool:
+        """Whether this is only a temporary offer of another product."""
+        return False
+
+    def prepare(self) -> None:
+        """Anything the store needs before its first listing."""
+
     @abstractmethod
-    def run(self, categories: Sequence[Any], catalog: CatalogService) -> StoreImport:
-        """Import the given categories into the catalog."""
+    def _list_category(self, category: str) -> Dict[str, Optional[str]]:
+        """Return {product_id: name} of a category. The name is None where the store lists only IDs."""
+
+    @abstractmethod
+    def _read_details(
+        self, ids: List[str], listed_in: Dict[str, List[str]], paths: Dict[str, List[str]]
+    ) -> List[CatalogProduct]:
+        """Read products, leaving out withdrawn ones. ``paths`` are the category names known so far."""
+
+    def _too_many(self, failed: int, wanted: int) -> bool:
+        return failed > max(MIN_DETAIL_FAILURES, wanted * MAX_DETAIL_FAILURE_RATE)
 
     @abstractmethod
     def fetch(self, ids: Sequence[str]) -> List[CatalogProduct]:
@@ -80,6 +171,8 @@ class _StoreImporter(ABC):
                 if response.status_code < 500 and response.status_code != 429:
                     return response
                 error = f"HTTP {response.status_code}"
+                if response.status_code == 429 and attempt < self.retries:
+                    time.sleep(self.delay * 100 * (attempt + 1))  # asked to slow down: 15 s, then 30 s
             except httpx.RequestError as exc:
                 error = str(exc) or type(exc).__name__
         raise IngestError(f"{self.store}: {url} failed: {error}")
@@ -106,28 +199,24 @@ class RohlikImporter(_StoreImporter):
         except RohlikLocationError as exc:
             raise IngestError(f"rohlik: {exc}") from exc
 
-    def run(self, categories: Sequence[Any], catalog: CatalogService) -> StoreImport:
+    def prepare(self) -> None:
         self.set_location()
-        listed_in: Dict[str, List[str]] = {}
-        counts: Dict[str, int] = {}
-        for category in map(str, categories):
-            ids = self._list_category(category)
-            counts[category] = len(ids)
-            for product_id in ids:
-                listed_in.setdefault(product_id, []).append(category)
-
-        ids = list(listed_in)
-        products = self._read(ids, listed_in)
-        skipped = len(ids) - len(products)
-        if skipped > len(ids) * MAX_DETAIL_FAILURE_RATE:
-            raise IngestError(f"rohlik: details missing for {skipped} of {len(ids)} products")
-        saved = catalog.save(self.store, products)
-        return StoreImport(store=self.store, category_counts=counts, listed=len(ids), skipped=skipped, saved=saved)
 
     def fetch(self, ids: Sequence[str]) -> List[CatalogProduct]:
-        return self._read(list(ids), {})
+        return self._read(list(ids), {}, {})
 
-    def _read(self, ids: List[str], listed_in: Dict[str, List[str]]) -> List[CatalogProduct]:
+    def _read_details(
+        self, ids: List[str], listed_in: Dict[str, List[str]], paths: Dict[str, List[str]]
+    ) -> List[CatalogProduct]:
+        products = self._read(ids, listed_in, paths) if ids else []
+        missing = len(ids) - len(products)
+        if self._too_many(missing, len(ids)):
+            raise IngestError(f"rohlik: details missing for {missing} of {len(ids)} products")
+        return products
+
+    def _read(
+        self, ids: List[str], listed_in: Dict[str, List[str]], known_paths: Dict[str, List[str]]
+    ) -> List[CatalogProduct]:
         details: Dict[str, Dict[str, Any]] = {}
         compositions: Dict[str, Dict[str, Any]] = {}
         for start in range(0, len(ids), ROHLIK_BATCH_SIZE):
@@ -137,13 +226,13 @@ class RohlikImporter(_StoreImporter):
             for item in self._json("GET", f"{ROHLIK_URL}/api/v1/products/composition", params=params):
                 compositions[str(item["productId"])] = item
 
-        paths = self._category_paths(list(details.values()))
+        paths = self._category_paths(list(details.values()), known_paths)
         return [
             self._to_product(item, compositions.get(pid, {}), paths, listed_in.get(pid, []))
             for pid, item in details.items()
         ]
 
-    def _list_category(self, category: str) -> List[str]:
+    def _list_category(self, category: str) -> Dict[str, Optional[str]]:
         ids: List[str] = []
         page = 0
         while True:
@@ -161,9 +250,11 @@ class RohlikImporter(_StoreImporter):
             page += 1
         if not ids:
             raise IngestError(f"rohlik: category {category} is empty; has its ID changed?")
-        return ids
+        return dict.fromkeys(ids)
 
-    def _category_paths(self, items: List[Dict[str, Any]]) -> Dict[str, List[str]]:
+    def _category_paths(
+        self, items: List[Dict[str, Any]], known_paths: Dict[str, List[str]]
+    ) -> Dict[str, List[str]]:
         """Return the category names, top level first, for each product's main category."""
         tree = self._json("GET", f"{ROHLIK_URL}/services/frontend-service/renderer/navigation/flat.json")["navigation"]
         paths: Dict[str, List[str]] = {}
@@ -179,7 +270,8 @@ class RohlikImporter(_StoreImporter):
                 parent = tree[node_id].get("parentId")
                 node_id = str(parent) if parent else None
             # The navigation tree omits the deepest categories; search results carry the full chain.
-            paths[category] = names or self._path_from_search(category, members[:3])
+            # Rohlík allows few searches, so a path that is already known is not looked up again.
+            paths[category] = names or known_paths.get(category) or self._path_from_search(category, members[:3])
         return paths
 
     def _path_from_search(self, category: str, members: List[Dict[str, Any]]) -> List[str]:
@@ -226,48 +318,26 @@ class KosikImporter(_StoreImporter):
 
     store = "kosik"
 
-    def run(self, categories: Sequence[Any], catalog: CatalogService) -> StoreImport:
-        listed_in: Dict[str, List[str]] = {}
-        listed_names: Dict[str, str] = {}
-        counts: Dict[str, int] = {}
-        for category in map(str, categories):
-            items = self._list_category(category)
-            counts[category] = len(items)
-            for product_id, name in items.items():
-                listed_in.setdefault(product_id, []).append(category)
-                listed_names[product_id] = name
+    def is_copy(self, product_id: str) -> bool:
+        return int(product_id) > KOSIK_CLEARANCE_OFFSET
 
-        recent = catalog.details_fetched_since(self.store, datetime.now(timezone.utc) - KOSIK_DETAIL_MAX_AGE)
+    def _read_details(
+        self, ids: List[str], listed_in: Dict[str, List[str]], paths: Dict[str, List[str]]
+    ) -> List[CatalogProduct]:
         products: List[CatalogProduct] = []
-        still_listed: Dict[str, List[str]] = {}
-        skipped = 0
         failures: List[str] = []
-        for product_id, name in listed_names.items():
-            if recent.get(product_id) == name.strip():
-                still_listed[product_id] = listed_in[product_id]
-                continue
+        for product_id in ids:
             try:
                 product = self._read(product_id, listed_in[product_id])
-                if product is None:  # listed but withdrawn
-                    skipped += 1
-                    continue
-                products.append(product)
+                if product is not None:  # None: listed but withdrawn
+                    products.append(product)
             except (IngestError, ValueError, KeyError) as exc:
                 failures.append(f"{product_id}: {exc}")
-
-        if len(failures) > len(listed_names) * MAX_DETAIL_FAILURE_RATE:
-            raise IngestError(f"kosik: {len(failures)} of {len(listed_names)} details failed, e.g. {failures[0]}")
+                if self._too_many(len(failures), len(ids)):
+                    raise IngestError(f"kosik: {len(failures)} of {len(ids)} details failed, e.g. {failures[0]}") from exc
         for failure in failures:
             logger.warning("kosik: skipped product %s", failure)
-
-        saved = catalog.save(self.store, products, still_listed=still_listed)
-        return StoreImport(
-            store=self.store,
-            category_counts=counts,
-            listed=len(listed_names),
-            skipped=skipped + len(failures),
-            saved=saved,
-        )
+        return products
 
     def fetch(self, ids: Sequence[str]) -> List[CatalogProduct]:
         return [product for product in (self._read(i, []) for i in ids) if product is not None]
@@ -281,9 +351,8 @@ class KosikImporter(_StoreImporter):
             raise IngestError(f"HTTP {response.status_code}")
         return self._to_product(response.json(), listed_in)
 
-    def _list_category(self, slug: str) -> Dict[str, str]:
-        """Return {product_id: name} for every product in a category."""
-        return self.category_items(slug, lambda item: item.get("name") or "")
+    def _list_category(self, category: str) -> Dict[str, Optional[str]]:
+        return self.category_items(category, lambda item: item.get("name") or "")
 
     def category_items(self, slug: str, read: Callable[[Dict[str, Any]], T]) -> Dict[str, T]:
         """Return {product_id: read(listing)} for every product in a category.
