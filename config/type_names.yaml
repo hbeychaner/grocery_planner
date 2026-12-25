@@ -1,0 +1,642 @@
+# What the product types are called on screen. Without `en`, the English name is the type's own name.
+absinthe: {cs: absint}
+acidophilus_milk: {cs: acidofilní mléko}
+aftershave: {cs: voda po holení}
+ajvar: {cs: ajvar}
+alcohol_set: {cs: sada alkoholu}
+all_purpose_cleaner: {en: all-purpose cleaner, cs: univerzální čistič}
+allspice: {cs: nové koření}
+almond_drink: {cs: mandlový nápoj}
+almond_flour: {cs: mandlová mouka}
+almonds: {cs: mandle}
+amino_acids: {cs: aminokyseliny}
+anchovies: {cs: ančovičky}
+aperitif: {cs: aperitiv}
+apple_cider_vinegar: {cs: jablečný ocet}
+apples: {cs: jablka}
+apricots: {cs: meruňky}
+artichokes: {cs: artyčoky}
+arugula: {cs: rukola}
+asian_noodles: {en: Asian noodles, cs: asijské nudle}
+avocados: {cs: avokádo}
+b_vitamins: {en: B vitamins, cs: vitamíny B}
+baby_food: {cs: dětská výživa}
+baby_water: {cs: kojenecká voda}
+bacon: {cs: slanina}
+baguette: {en: baguettes, cs: bagety}
+baked_beans: {cs: fazole v tomatě}
+baking_flavouring: {cs: aroma do pečiva}
+baking_mix: {cs: směs na pečení}
+baking_powder: {cs: kypřicí prášek}
+baking_soda: {cs: jedlá soda}
+balkan_cheese: {cs: balkánský sýr}
+balsamic_vinegar: {cs: balzamikový ocet}
+bananas: {cs: banány}
+barley: {cs: kroupy}
+basil: {cs: bazalka}
+bath_foam: {cs: pěna do koupele}
+bathroom_cleaner: {cs: čistič koupelny}
+bay_leaf: {cs: bobkový list}
+bbq_sauce: {en: BBQ sauce, cs: BBQ omáčka}
+beef_brisket: {cs: hovězí hruď}
+beef_loin: {cs: hovězí roštěná}
+beef_other: {en: other beef, cs: ostatní hovězí}
+beef_ribs: {cs: hovězí žebra}
+beef_round: {cs: hovězí zadní}
+beef_shank: {cs: hovězí kližka}
+beef_shoulder: {cs: hovězí plec}
+beef_steak: {cs: hovězí steak}
+beef_tartare: {cs: tatarský biftek}
+beef_tenderloin: {cs: hovězí svíčková}
+beer: {cs: pivo}
+beetroot: {cs: červená řepa}
+bell_peppers: {cs: papriky}
+bird_food: {cs: krmivo pro ptáky}
+biscuit: {en: biscuits, cs: sušenky}
+black_pepper: {cs: černý pepř}
+black_pudding: {en: black and white pudding, cs: jitrnice a jelita}
+blackberries: {cs: ostružiny}
+blue_cheese: {cs: sýr s modrou plísní}
+blueberries: {cs: borůvky}
+body_lotion: {cs: tělové mléko}
+body_scrub: {cs: tělový peeling}
+body_wash: {cs: sprchový gel}
+bouillon: {cs: bujon}
+brandy: {cs: brandy a koňak}
+brawn: {en: brawn and aspic, cs: tlačenka a aspik}
+brazil_nuts: {en: Brazil nuts, cs: para ořechy}
+bread: {cs: chléb}
+bread_mix: {cs: směs na chléb}
+breadcrumbs: {cs: strouhanka}
+breaded_fish: {cs: obalované ryby}
+breaded_meat: {en: breaded meat and cheese, cs: obalované maso a sýr}
+brie: {cs: brie}
+broccoli: {cs: brokolice}
+broth: {cs: vývar}
+bryndza: {cs: bryndza}
+buckwheat: {cs: pohanka}
+bulgur: {cs: bulgur}
+bun: {en: buns, cs: housky a kaiserky}
+burger_bun: {en: burger buns, cs: hamburgerové bulky}
+burgers: {en: burger patties, cs: hamburgerové maso}
+burrata: {cs: burrata}
+butter: {cs: máslo}
+butter_spread: {en: traditional butter spread, cs: pomazánkové}
+buttermilk: {cs: podmáslí}
+cabbage: {cs: zelí}
+cake_decoration: {cs: zdobení na dorty}
+cake_pastry: {en: cakes and desserts, cs: dorty a zákusky}
+calcium: {cs: vápník}
+camembert: {cs: camembert a hermelín}
+candy: {cs: bonbony}
+canned_meat: {cs: masová konzerva}
+canned_mushrooms: {cs: houby v konzervě}
+canned_tomatoes: {cs: konzervovaná rajčata}
+capers: {cs: kapary}
+cappuccino_mix: {en: cappuccino powder, cs: cappuccino v prášku}
+caraway: {cs: kmín}
+cardamom: {cs: kardamom}
+carrots: {cs: mrkev}
+cashews: {cs: kešu}
+cat_food_dry: {en: dry cat food, cs: granule pro kočky}
+cat_food_wet: {en: wet cat food, cs: mokré krmivo pro kočky}
+cat_litter: {cs: stelivo pro kočky}
+cat_treats: {cs: pamlsky pro kočky}
+cauliflower: {cs: květák}
+caviar: {cs: kaviár}
+celery: {cs: celer}
+cereal: {cs: cereálie}
+cereal_bar: {cs: cereální tyčinka}
+cheddar: {cs: čedar}
+cheese_mix: {en: cheese selection, cs: výběr sýrů}
+cheese_spread: {cs: sýrová pomazánka}
+cherries: {cs: třešně a višně}
+chestnuts: {cs: kaštany}
+chewing_gum: {cs: žvýkačky}
+chia_seeds: {cs: chia semínka}
+chicken_breast: {cs: kuřecí prsa}
+chicken_minced: {en: minced chicken, cs: mleté kuřecí}
+chicken_other: {en: other chicken, cs: ostatní kuřecí}
+chicken_thighs: {cs: kuřecí stehna}
+chicken_wings: {cs: kuřecí křídla}
+chickpeas: {cs: cizrna}
+chilli_flakes: {cs: chilli vločky}
+chilli_peppers: {cs: chilli papričky}
+chilli_spice: {cs: chilli koření}
+chinese_cabbage: {cs: čínské zelí}
+chocolate: {cs: čokoláda}
+chocolate_bar: {cs: čokoládová tyčinka}
+chocolate_fruit: {en: chocolate-covered fruit, cs: ovoce v čokoládě}
+chocolate_spread: {cs: čokoládová pomazánka}
+chorizo: {cs: chorizo}
+chutney: {cs: čatní}
+cider: {cs: cider}
+cinnamon: {cs: skořice}
+cleaning_cloths: {cs: hadříky a utěrky}
+cleaning_gloves: {cs: úklidové rukavice}
+cloves: {cs: hřebíček}
+coated_nuts: {cs: obalované ořechy}
+coating_mix: {cs: směs na obalování}
+cocoa_powder: {cs: kakao}
+coconut: {cs: kokos}
+coconut_drink: {cs: kokosový nápoj}
+coconut_flakes: {cs: strouhaný kokos}
+coconut_milk: {cs: kokosové mléko}
+coconut_oil: {cs: kokosový olej}
+cod: {cs: treska}
+cod_liver: {cs: tresčí játra}
+coffee: {cs: káva}
+coffee_cream: {cs: smetana do kávy}
+coffee_milk: {cs: mléko do kávy}
+coffee_substitute: {cs: kávovinová směs}
+cola: {cs: kola}
+cold_cuts: {cs: ostatní uzeniny a nářez}
+collagen: {cs: kolagen}
+compote: {cs: kompot}
+condensed_milk: {cs: kondenzované mléko}
+cooking_chocolate: {cs: čokoláda na vaření a poleva}
+cooking_cream: {cs: smetana na vaření}
+cooking_fat: {cs: tuk na vaření}
+corn_puffs: {en: puffed snacks, cs: křupky}
+corn_snack: {en: roasted corn, cs: pražená kukuřice}
+cornstarch: {cs: kukuřičný škrob}
+cottage_cheese: {cs: cottage}
+cotton_buds: {cs: vatové tyčinky}
+cotton_pads: {cs: vatové tampony}
+couscous: {cs: kuskus}
+crackers: {cs: krekry}
+cranberries: {cs: brusinky}
+cream: {en: other cream, cs: ostatní smetana}
+cream_cheese: {cs: čerstvý sýr}
+creatine: {cs: kreatin}
+crispbread: {en: crispbread and rice cakes, cs: křehké a rýžové chlebíčky}
+crisps: {cs: chipsy}
+croissant: {en: croissants, cs: croissanty}
+croquettes: {cs: krokety}
+croutons: {cs: krutony}
+cucumbers: {cs: okurky}
+cumin: {cs: římský kmín}
+currants: {cs: rybíz}
+curry_powder: {cs: kari koření}
+dates: {cs: datle}
+deli_salad: {cs: lahůdkový salát}
+dental_floss: {cs: zubní nit a mezizubní kartáčky}
+deodorant: {cs: deodorant}
+descaler: {cs: odvápňovač}
+dip: {cs: dip}
+dishwasher_care: {en: dishwasher salt and rinse aid, cs: sůl a leštidlo do myčky}
+dishwasher_detergent: {cs: tablety a gely do myčky}
+disinfectant: {cs: dezinfekce}
+dog_food_dry: {en: dry dog food, cs: granule pro psy}
+dog_food_wet: {en: wet dog food, cs: mokré krmivo pro psy}
+dog_treats: {cs: pamlsky pro psy}
+dough: {cs: těsto}
+dragon_fruits: {cs: dračí ovoce}
+drain_cleaner: {cs: čistič odpadů}
+dressing: {cs: dresink}
+dried_mushrooms: {cs: sušené houby}
+dried_tomatoes: {en: sun-dried tomatoes, cs: sušená rajčata}
+dry_shampoo: {cs: suchý šampon}
+duck: {cs: kachna}
+dumplings: {en: dumplings (knedlíky), cs: knedlíky}
+edamame: {cs: edamame}
+egg_product: {en: egg whites and yolks, cs: vaječné bílky a žloutky}
+egg_spread: {cs: vajíčková pomazánka}
+eggplant: {cs: lilek}
+eggs: {cs: vejce}
+eidam: {cs: eidam}
+electrolytes: {cs: elektrolyty}
+emmental: {cs: ementál}
+energy_drink: {cs: energetický nápoj}
+energy_gel: {cs: energetický gel}
+fabric_softener: {cs: aviváž}
+face_cream: {cs: pleťový krém}
+face_mask: {cs: pleťová maska}
+face_serum: {cs: pleťové sérum}
+face_toner: {cs: pleťová voda}
+face_wash: {cs: čisticí gel na obličej}
+falafel: {cs: falafel}
+fermented_milk: {en: fermented milk drink, cs: kysaný mléčný nápoj}
+feta: {cs: feta}
+fibre: {cs: vláknina}
+figs: {cs: fíky}
+filled_dumplings: {en: pierogi and filled dumplings, cs: pirohy a plněné knedlíčky}
+filled_pasta: {cs: plněné těstoviny}
+fish_food: {cs: krmivo pro rybičky}
+fish_salad: {cs: rybí salát}
+fish_spread: {cs: rybí pomazánka}
+flakes: {en: other flakes, cs: ostatní vločky}
+flatbread: {cs: "pita, focaccia a langoše"}
+flavoured_butter: {cs: ochucené máslo}
+flavoured_milk: {cs: ochucené mléko}
+flavoured_sugar: {cs: ochucený cukr}
+flavoured_water: {cs: ochucená voda}
+flavoured_wine: {cs: ochucené víno}
+flax_seeds: {cs: lněná semínka}
+floor_cleaner: {cs: čistič podlah}
+flour: {cs: mouka}
+food_colouring: {cs: potravinářské barvivo}
+foot_care: {cs: péče o nohy}
+fortified_wine: {cs: likérové víno}
+frankfurters: {cs: párky}
+fries: {cs: hranolky}
+fruit_brandy: {cs: ovocný destilát}
+fruit_dumplings: {cs: ovocné knedlíky}
+fruit_mix: {cs: směs ovoce}
+fruit_powder: {cs: ovocný prášek}
+fruit_puree: {en: fruit purée, cs: ovocné pyré}
+fruit_sauce: {cs: ovocná omáčka}
+fruit_snack: {cs: ovocná svačinka}
+frying_oil: {cs: olej na smažení}
+functional_water: {cs: funkční voda}
+furniture_care: {cs: péče o nábytek}
+game: {en: game meat, cs: zvěřina}
+garlic: {cs: česnek}
+garlic_powder: {cs: sušený česnek}
+gelatine: {cs: želatina}
+ghee: {cs: přepuštěné máslo (ghí)}
+gin: {cs: gin}
+ginger: {cs: zázvor}
+ginger_powder: {cs: mletý zázvor}
+glass_cleaner: {cs: čistič oken}
+gnocchi: {cs: gnocchi}
+goat_cheese: {cs: kozí sýr}
+goose: {cs: husa}
+gooseberries: {cs: angrešt}
+gouda: {cs: gouda}
+grana_padano: {en: Grana Padano, cs: Grana Padano}
+granola: {cs: granola}
+grapefruits: {cs: grapefruity}
+grapes: {cs: hroznové víno}
+green_beans: {cs: zelené fazolky}
+grill_cheese: {en: grilling cheese, cs: sýr na gril a pánev}
+guacamole: {cs: guacamole}
+gummy_candy: {en: gummy sweets, cs: gumové bonbony}
+hair_care_other: {en: other hair care, cs: ostatní péče o vlasy}
+hair_conditioner: {cs: kondicionér}
+hair_mask: {cs: maska na vlasy}
+hair_removal: {cs: depilace}
+hair_styling: {cs: styling vlasů}
+halloumi: {cs: halloumi}
+ham: {cs: šunka}
+hand_cream: {cs: krém na ruce}
+hand_dishwash: {en: dish soap, cs: prostředek na ruční mytí nádobí}
+hand_soap_bar: {en: bar soap, cs: tuhé mýdlo}
+hand_soap_liquid: {en: liquid hand soap, cs: tekuté mýdlo}
+hazelnuts: {cs: lískové ořechy}
+hemp_seeds: {cs: konopná semínka}
+herring: {cs: sleď a zavináče}
+honey: {cs: med}
+horseradish: {cs: křen}
+hot_chocolate: {cs: horká čokoláda}
+hot_paprika: {cs: pálivá paprika}
+hot_sauce: {cs: pálivá omáčka}
+hummus: {cs: hummus}
+ice_cream: {cs: zmrzlina}
+iceberg_lettuce: {cs: ledový salát}
+iced_coffee: {cs: ledová káva}
+iced_tea: {cs: ledový čaj}
+incontinence_pads: {cs: inkontinenční vložky}
+intimate_wash: {cs: intimní gel}
+iron: {cs: železo}
+jam: {cs: džem a marmeláda}
+jerky: {cs: sušené maso}
+joint_support: {cs: kloubní výživa}
+juice_nectar: {en: juice and nectar, cs: džus a nektar}
+juice_shot: {cs: zázvorový nebo ovocný shot}
+kefir: {cs: kefír}
+ketchup: {cs: kečup}
+kidney_beans: {cs: červené fazole}
+kimchi: {cs: kimchi}
+kitchen_cleaner: {cs: čistič kuchyně}
+kiwis: {cs: kiwi}
+kombucha: {cs: kombucha}
+lamb: {cs: jehněčí}
+lard: {cs: sádlo}
+laundry_detergent: {cs: prací prostředek}
+laundry_other: {en: other laundry supplies, cs: ostatní potřeby na praní}
+laundry_scent: {cs: parfém na prádlo}
+laundry_soap: {cs: mýdlo na praní}
+leek: {cs: pórek}
+legume_crisps: {cs: luštěninové chipsy}
+legume_mix: {cs: směs luštěnin}
+lemonade: {cs: limonáda}
+lemons: {cs: citrony}
+lentils: {cs: čočka}
+lettuce: {cs: hlávkový a listový salát}
+limes: {cs: limetky}
+lip_balm: {cs: balzám na rty}
+liqueur: {cs: likér}
+liquorice: {cs: lékořice a pendreky}
+lollipops: {cs: lízátka}
+macadamias: {cs: makadamové ořechy}
+mackerel: {cs: makrela}
+magnesium: {cs: hořčík}
+malt_drink: {cs: sladový nápoj}
+mandarins: {cs: mandarinky}
+mangos: {cs: manga}
+maple_syrup: {cs: javorový sirup}
+margarine: {cs: margarín}
+marshmallows: {cs: marshmallow}
+marzipan: {cs: marcipán}
+mascarpone: {cs: mascarpone}
+mashed_potatoes: {cs: bramborová kaše}
+mayonnaise: {cs: majonéza}
+mead: {cs: medovina}
+meal_drink: {en: meal replacement drink, cs: jídlo v nápoji}
+meal_powder: {en: meal replacement powder, cs: jídlo v prášku}
+meat_spread: {cs: masová pomazánka}
+meatloaf: {cs: sekaná}
+melon: {cs: cukrový meloun}
+menstrual_cup: {cs: menstruační kalíšek}
+micellar_water: {cs: micelární voda}
+microgreens: {cs: klíčky a mikrobylinky}
+milk: {cs: mléko}
+milk_dessert: {cs: mléčný dezert}
+milk_powder: {cs: sušené mléko}
+millet: {cs: jáhly}
+minced_beef: {cs: mleté hovězí}
+minced_mix: {en: mixed minced meat, cs: míchané mleté maso}
+minced_pork: {cs: mleté vepřové}
+mixed_fish: {cs: směs ryb}
+moist_toilet_paper: {cs: vlhčený toaletní papír}
+mould_remover: {cs: odstraňovač plísně}
+mouthwash: {cs: ústní voda}
+mozzarella: {cs: mozzarella}
+muesli: {cs: müsli}
+mulberries: {cs: moruše}
+mulled_wine: {cs: svařené víno}
+multivitamin: {cs: multivitamin}
+mushrooms: {cs: žampiony}
+mustard: {cs: hořčice}
+napkins: {cs: ubrousky}
+nut_drink: {cs: ořechový nápoj}
+nut_mix: {cs: směs ořechů}
+nutmeg: {cs: muškátový oříšek}
+oat_drink: {cs: ovesný nápoj}
+oats: {cs: ovesné vločky}
+offal: {cs: vnitřnosti}
+olive_oil: {cs: olivový olej}
+olives: {cs: olivy}
+omega_3: {cs: omega 3}
+onions: {cs: cibule}
+oranges: {cs: pomeranče}
+oregano: {cs: oregano}
+other_bakery: {en: other bakery products, cs: ostatní pečivo}
+other_baking: {en: other baking ingredients, cs: ostatní na pečení}
+other_beans: {cs: ostatní fazole}
+other_canned_fish: {cs: ostatní rybí konzervy}
+other_cheese: {cs: ostatní sýry}
+other_fish: {cs: ostatní ryby}
+other_fruit: {cs: ostatní ovoce}
+other_grain: {en: other grains, cs: ostatní obiloviny}
+other_herb: {en: other herbs, cs: ostatní bylinky}
+other_hot_drink: {en: matcha and other hot drinks, cs: matcha a ostatní horké nápoje}
+other_meat: {cs: ostatní maso}
+other_mushrooms: {cs: ostatní houby}
+other_nut_butter: {en: other nut butters, cs: ostatní ořechová másla}
+other_nuts: {cs: ostatní ořechy}
+other_oil: {en: other oils, cs: ostatní oleje}
+other_pepper: {cs: ostatní pepř}
+other_potato_product: {en: other potato products, cs: ostatní bramborové výrobky}
+other_poultry: {cs: ostatní drůbež}
+other_sauce: {en: other sauces, cs: ostatní omáčky}
+other_seeds: {cs: ostatní semínka}
+other_snack: {en: other snacks, cs: ostatní slané pochutiny}
+other_spice: {en: other spices, cs: ostatní koření}
+other_spirit: {en: other spirits, cs: ostatní lihoviny}
+other_sugar: {en: other sugars, cs: ostatní cukry}
+other_supplement: {en: other supplements, cs: ostatní doplňky stravy}
+other_sweet_spread: {en: other sweet spreads, cs: ostatní sladké pomazánky}
+other_vegetable: {en: other vegetables, cs: ostatní zelenina}
+other_vinegar: {en: other vinegars, cs: ostatní octy}
+oven_cleaner: {cs: čistič trouby}
+pancakes: {cs: lívance a palačinky}
+panty_liners: {cs: slipové vložky}
+papayas: {cs: papája}
+paper_hand_towels: {cs: papírové ručníky}
+paper_towels: {cs: kuchyňské utěrky}
+parmesan: {cs: parmazán}
+parsley_root: {cs: kořenová petržel}
+party_platter: {cs: obložená mísa}
+passion_fruits: {cs: marakuja}
+pasta: {cs: těstoviny}
+pasta_sauce: {cs: omáčka na těstoviny}
+pate: {en: pâté, cs: paštika}
+pea_drink: {cs: hrachový nápoj}
+peaches: {cs: broskve}
+peanut_butter: {cs: arašídové máslo}
+peanuts: {cs: arašídy}
+pears: {cs: hrušky}
+peas: {cs: hrášek}
+pecans: {cs: pekanové ořechy}
+pecorino: {cs: pecorino}
+perfume: {cs: parfém}
+period_underwear: {cs: menstruační kalhotky}
+pesto: {cs: pesto}
+pet_food: {en: other pet food, cs: ostatní krmivo pro zvířata}
+physalis: {cs: mochyně}
+pickled_cheese: {cs: nakládaný sýr}
+pickled_gherkins: {cs: nakládané okurky}
+pickled_sausage: {en: pickled sausages, cs: utopenci}
+pickled_vegetables: {cs: nakládaná zelenina}
+pine_nuts: {cs: piniové oříšky}
+pineapples: {cs: ananasy}
+pistachios: {cs: pistácie}
+pizza: {cs: pizza}
+pizza_base: {cs: těsto na pizzu}
+plant_burger: {en: plant-based burger, cs: rostlinný burger}
+plant_cheese: {en: plant-based cheese, cs: rostlinná alternativa sýra}
+plant_cream: {en: plant-based cream, cs: rostlinná smetana}
+plant_dessert: {en: plant-based dessert, cs: rostlinný dezert}
+plant_drink_mix: {en: blended plant drink, cs: směs rostlinných nápojů}
+plant_fish: {en: plant-based fish, cs: rostlinná alternativa ryb}
+plant_meat: {en: plant-based meat, cs: rostlinná alternativa masa}
+plant_milk_other: {en: other plant drinks, cs: ostatní rostlinné nápoje}
+plant_sausage: {en: plant-based sausages, cs: rostlinné párky a klobásy}
+plant_spread: {en: plant-based spread, cs: rostlinná pomazánka}
+plums: {cs: švestky}
+polenta: {cs: polenta}
+pomegranates: {cs: granátová jablka}
+popcorn: {cs: popcorn}
+poppy_seeds: {cs: mák}
+pork_belly: {cs: vepřový bok}
+pork_chops: {cs: vepřová pečeně a kotleta}
+pork_knuckle: {cs: vepřové koleno}
+pork_leg: {cs: vepřová kýta}
+pork_neck: {cs: vepřová krkovice}
+pork_other: {en: other pork, cs: ostatní vepřové}
+pork_ribs: {cs: vepřová žebra}
+pork_shoulder: {cs: vepřová plec}
+pork_tenderloin: {cs: vepřová panenka}
+porridge: {cs: kaše}
+potato_pancakes: {cs: bramboráky}
+potato_salad: {cs: bramborový salát}
+potato_wedges: {cs: americké brambory}
+potatoes: {cs: brambory}
+powdered_sugar: {cs: moučkový cukr}
+pralines: {cs: pralinky a bonboniéry}
+pre_workout: {en: pre-workout, cs: předtréninkový doplněk}
+premixed_cocktail: {cs: míchaný koktejl}
+pretzels: {cs: preclíky}
+probiotics: {cs: probiotika}
+processed_cheese: {cs: tavený sýr}
+prosciutto: {cs: prosciutto}
+protein_bar: {cs: proteinová tyčinka}
+protein_crisps: {cs: proteinové chipsy}
+protein_dessert: {cs: proteinový dezert}
+protein_drink: {cs: proteinový nápoj}
+protein_powder: {cs: protein v prášku}
+pudding: {cs: pudink}
+pudding_powder: {cs: pudinkový prášek}
+pumpkin: {cs: dýně}
+pumpkin_seeds: {cs: dýňová semínka}
+quail_eggs: {cs: křepelčí vejce}
+quark: {en: quark (tvaroh), cs: tvaroh}
+quark_dessert: {cs: tvarohový dezert}
+quark_spread: {cs: tvarohová pomazánka}
+quinoa: {cs: quinoa}
+rabbit: {cs: králík}
+raclette: {cs: raclette}
+radishes: {cs: ředkvičky}
+radler: {cs: radler}
+raisins: {cs: rozinky}
+rapeseed_oil: {cs: řepkový olej}
+raspberries: {cs: maliny}
+razors: {cs: holítka a žiletky}
+ready_meal: {cs: hotové jídlo}
+ready_pasta: {en: instant noodles and pasta, cs: instantní nudle a těstoviny}
+ready_salad: {cs: hotový salát}
+rice: {cs: rýže}
+rice_crackers: {cs: rýžové krekry}
+rice_drink: {cs: rýžový nápoj}
+rice_pudding: {cs: mléčná rýže}
+ricotta: {cs: ricotta}
+roll: {en: rolls (rohlíky), cs: rohlíky}
+rosehips: {cs: šípky}
+rosemary: {cs: rozmarýn}
+roux: {cs: jíška}
+rum: {cs: rum}
+sake: {cs: saké}
+salad_mix: {cs: salátová směs}
+salami: {cs: salám}
+salmon: {cs: losos}
+salt: {cs: sůl}
+sandwich: {en: sandwiches and wraps, cs: sendviče a wrapy}
+sandwich_bread: {cs: toustový chléb}
+sangria: {cs: sangria}
+sanitary_pads: {cs: menstruační vložky}
+sardines: {cs: sardinky}
+sauerkraut: {cs: kysané zelí}
+sausage: {en: sausages, cs: klobásy}
+savoury_pastry: {cs: slané pečivo}
+savoury_sticks: {cs: slané tyčinky}
+seafood: {cs: mořské plody}
+seaweed: {cs: mořské řasy}
+seed_mix: {cs: směs semínek}
+seitan: {cs: seitan}
+semolina: {cs: krupice}
+sesame_seeds: {cs: sezamová semínka}
+shallots: {cs: šalotka}
+shampoo: {cs: šampon}
+shaving_foam: {cs: pěna na holení}
+sheep_cheese: {cs: ovčí sýr}
+shrimp: {cs: krevety}
+skyr: {cs: skyr}
+sleep_support: {cs: doplněk na spaní}
+small_pet_bedding: {en: hay and small pet bedding, cs: seno a podestýlka pro hlodavce}
+small_pet_food: {en: rodent and rabbit food, cs: krmivo pro hlodavce a králíky}
+smoked_paprika: {cs: uzená paprika}
+smoked_pork: {cs: uzené vepřové}
+smoothie: {cs: smoothie}
+soup: {cs: polévka}
+soup_bones: {cs: kosti na vývar}
+sour_cream: {cs: zakysaná smetana}
+soy_drink: {cs: sójový nápoj}
+soy_sauce: {cs: sójová omáčka}
+soya: {en: soya beans, cs: sója a sójové kostky}
+soya_chunks: {cs: sójové kostky a plátky}
+spa_water: {en: medicinal mineral water, cs: léčivá minerální voda}
+sparkling_tea: {cs: perlivý čaj}
+sparkling_wine: {cs: šumivé víno}
+spekacky: {en: špekáčky (roasting sausages), cs: špekáčky}
+spice_mix: {cs: směs koření}
+spinach: {cs: špenát}
+spirit_alternative: {en: alcohol-free spirit, cs: nealkoholická alternativa lihovin}
+sponges: {cs: houbičky na nádobí}
+sports_drink: {cs: iontový nápoj}
+sprats: {cs: šproty}
+spray_cream: {en: spray whipped cream, cs: šlehačka ve spreji}
+spring_onions: {cs: jarní cibulka}
+stain_remover: {cs: odstraňovač skvrn}
+starch: {en: other starch, cs: ostatní škroby}
+steamed_cheese: {cs: pařený sýr}
+strawberries: {cs: jahody}
+sugar: {cs: cukr}
+sunflower_oil: {cs: slunečnicový olej}
+sunflower_seeds: {cs: slunečnicová semínka}
+sunscreen: {cs: opalovací krém}
+superfood_powder: {cs: superpotraviny v prášku}
+sushi: {cs: sushi}
+sweet_paprika: {cs: sladká paprika}
+sweet_pastry: {cs: sladké pečivo}
+sweet_potatoes: {cs: batáty}
+sweet_syrup: {en: sweetening syrup, cs: sladicí sirup}
+sweetcorn: {cs: kukuřice}
+sweetener: {cs: sladidlo}
+syrup: {en: drink syrup, cs: sirup do nápojů}
+tampons: {cs: tampony}
+tartar_sauce: {cs: tatarská omáčka}
+tea: {cs: čaj}
+tempeh: {cs: tempeh}
+tequila: {cs: tequila}
+thyme: {cs: tymián}
+tiramisu: {cs: tiramisu}
+tissues: {cs: kapesníky}
+toffee: {cs: karamely}
+tofu: {cs: tofu}
+toilet_cleaner: {cs: WC čistič}
+toilet_paper: {cs: toaletní papír}
+tomato_paste: {cs: rajčatový protlak}
+tomatoes: {cs: rajčata}
+tonic: {cs: tonic}
+tooth_care_other: {en: other tooth care, cs: ostatní péče o zuby}
+toothbrush: {cs: zubní kartáček}
+toothpaste: {cs: zubní pasta}
+tortilla: {en: tortillas, cs: tortilly}
+tortilla_chips: {cs: tortilla chipsy}
+trail_mix: {cs: studentská směs}
+trash_bags: {cs: pytle na odpadky}
+tuna: {cs: tuňák}
+tuna_meal: {cs: jídlo s tuňákem}
+tuna_salad: {cs: tuňákový salát}
+turkey_breast: {cs: krůtí prsa}
+turkey_minced: {en: minced turkey, cs: mleté krůtí}
+turkey_other: {en: other turkey, cs: ostatní krůtí}
+turmeric: {cs: kurkuma}
+tuzemak: {en: tuzemák (Czech rum), cs: tuzemák}
+tvaruzky: {en: Olomouc cheese (tvarůžky), cs: olomoucké tvarůžky}
+vanilla_sugar: {cs: vanilkový cukr}
+veal: {cs: telecí}
+vegetable_crisps: {cs: zeleninové chipsy}
+vegetable_mix: {cs: směs zeleniny}
+vegetable_spread: {cs: zeleninová pomazánka}
+vermouth: {cs: vermut}
+vitamin_c: {en: vitamin C, cs: vitamín C}
+vitamin_d: {en: vitamin D, cs: vitamín D}
+vodka: {cs: vodka}
+wafer: {en: wafers, cs: oplatky}
+walnuts: {cs: vlašské ořechy}
+water: {cs: voda}
+watermelon: {cs: vodní meloun}
+whey: {cs: syrovátka}
+whipping_cream: {cs: smetana ke šlehání}
+whisky: {cs: whisky}
+whole_chicken: {cs: celé kuře}
+wine: {cs: víno}
+wipes: {en: wet wipes, cs: vlhčené ubrousky}
+yeast: {cs: droždí}
+yoghurt: {cs: jogurt}
+yoghurt_drink: {cs: jogurtový nápoj}
+zinc: {cs: zinek}
+zucchini: {cs: cuketa}

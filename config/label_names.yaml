@@ -24,7 +24,7 @@ sliced: {cs: plátky}
 grated: {cs: strouhané}
 cubes: {cs: kostky}
 ground: {cs: mleté}
-whole_spice: {en: whole, cs: celé}
+whole_spice: {en: whole spice, cs: celé}
 beans: {en: whole beans, cs: zrnková}
 instant: {cs: instantní}
 capsules: {cs: kapsle}
@@ -168,3 +168,16 @@ roasted: {cs: pražené}
 raw: {cs: nepražené}
 in_shell: {en: in shell, cs: ve skořápce}
 microwave: {cs: do mikrovlnky}
+"flavour:physalis": {cs: mochyně}
+fusilli: {cs: fusilli}
+penne: {cs: penne}
+greenskin: {en: green-skinned, cs: zelená slupka}
+hass: {en: Hass, cs: Hass}
+gala: {en: Gala, cs: Gala}
+golden_delicious: {en: Golden Delicious, cs: Golden Delicious}
+granny_smith: {en: Granny Smith, cs: Granny Smith}
+idared: {en: Idared, cs: Idared}
+jonagold: {en: Jonagold, cs: Jonagold}
+pink_lady: {en: Pink Lady, cs: Pink Lady}
+conference: {en: Conference, cs: Conference}
+abate_fetel: {en: Abate Fetel, cs: Abate Fetel}

@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
-import { useLang } from "../i18n";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { STORE_NAMES, useLang } from "../i18n";
+import { findOptions, Picker, type PickerOption } from "./Picker";
 
 interface Item {
   store: string;
@@ -16,8 +17,14 @@ interface Item {
   labels: Record<string, string>;
   needs_recheck: boolean;
 }
+interface Name {
+  en: string;
+  cs: string;
+  words: string[];
+}
 interface Options {
-  types: string[];
+  types: Record<string, Name>;
+  labels: Record<string, Name>;
   labels_for_type: Record<string, string[]>;
 }
 interface Summary {
@@ -53,7 +60,15 @@ const PAGE = 20;
 // No answer yet, which is different from the answer "not tracked" ("")
 const UNSET = "?";
 const isWaiting = (i: Item) => i.status === "needs_review" || i.needs_recheck;
-const inputCls = "rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white";
+// More labels than this are hidden behind a search box
+const MANY_LABELS = 12;
+const STATUS_NAMES: Record<string, [string, string]> = {
+  automatic: ["Automatic", "Automaticky"],
+  manual: ["Decided by hand", "Rozhodnuto ručně"],
+  not_tracked: ["Not tracked", "Nesleduje se"],
+  needs_review: ["Needs review", "Ke kontrole"],
+};
+const inputCls = "h-11 rounded-lg border border-slate-300 px-3 text-base bg-white";
 const buttonCls = "px-3 py-1.5 rounded-lg border border-slate-200 text-sm hover:bg-slate-50 cursor-pointer disabled:opacity-40";
 const productPath = (i: Item) => `/api/v1/review/products/${i.store}/${encodeURIComponent(i.product_id)}`;
 
@@ -64,15 +79,53 @@ async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
-function ProductCard({ item, options, onSaved }: { item: Item; options: Options; onSaved: (i: Item) => void }) {
+/** Names of types, labels and statuses in the chosen language. */
+function useNames(options: Options | null) {
+  const { lang } = useLang();
+  return useMemo(() => {
+    const t = (en: string, cs: string) => (lang === "cs" ? cs : en);
+    const show = (names: Record<string, Name> | undefined, key: string) => {
+      const name = names?.[key]?.[lang] ?? key;
+      return name.charAt(0).toLocaleUpperCase(lang) + name.slice(1);
+    };
+    const typeName = (type: string | null) => (type ? show(options?.types, type) : t("Not tracked", "Nesledovat"));
+    const labelName = (label: string) => show(options?.labels, label);
+    const option = (value: string, name: string, known?: Name): PickerOption => ({
+      value,
+      name,
+      // Both languages find it, whichever one is shown
+      words: known && [known.en, known.cs, ...known.words].join(" "),
+    });
+    const byName = (a: PickerOption, b: PickerOption) => a.name.localeCompare(b.name, lang);
+    return {
+      typeName,
+      labelName,
+      statusName: (status: string) => (STATUS_NAMES[status] ? t(...STATUS_NAMES[status]) : status),
+      typeOptions: Object.entries(options?.types ?? {}).map(([k, n]) => option(k, typeName(k), n)).sort(byName),
+      labelOptions: (labels: string[]) => labels.map((l) => option(l, labelName(l), options?.labels[l])).sort(byName),
+    };
+  }, [options, lang]);
+}
+
+type Names = ReturnType<typeof useNames>;
+
+function ProductCard({ item, options, names, onSaved }: { item: Item; options: Options; names: Names; onSaved: (i: Item) => void }) {
   const { t } = useLang();
   const [type, setType] = useState(item.type ?? (item.status === "needs_review" ? UNSET : ""));
   const [labels, setLabels] = useState<string[]>(Object.keys(item.labels));
+  const [labelQuery, setLabelQuery] = useState("");
+  const [allLabels, setAllLabels] = useState(false);
   const [photo, setPhoto] = useState(0);
   const [history, setHistory] = useState<HistoryEntry[] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const offered = [...new Set([...(options.labels_for_type[type] ?? []), ...labels])];
+  const offered = names.labelOptions([...new Set([...(options.labels_for_type[type] ?? []), ...labels])]);
+  const collapsed = offered.length > MANY_LABELS && !allLabels && !labelQuery.trim();
+  // Labels that are on stay in view while searching for more
+  const chips = [
+    ...offered.filter((o) => labels.includes(o.value)),
+    ...(collapsed ? [] : findOptions(offered.filter((o) => !labels.includes(o.value)), labelQuery)),
+  ];
 
   async function send(init: RequestInit) {
     setBusy(true);
@@ -120,11 +173,11 @@ function ProductCard({ item, options, onSaved }: { item: Item; options: Options;
             {item.name}
           </a>
           <p className="text-xs text-slate-500">
-            {item.store} · {item.category.join(" › ")}
+            {STORE_NAMES[item.store] ?? item.store} · {item.category.join(" › ")}
           </p>
         </div>
         <p className="text-xs text-slate-600">
-          <span className="font-medium">{item.status}</span>: {item.reason}
+          <span className="font-medium">{names.statusName(item.status)}</span>: {item.reason}
           {item.needs_recheck && (
             <span className="ml-2 text-amber-700 font-medium">
               {t("The store changed this product. Check it again.", "Obchod produkt změnil. Zkontrolujte znovu.")}
@@ -139,29 +192,18 @@ function ProductCard({ item, options, onSaved }: { item: Item; options: Options;
         )}
 
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            className={inputCls}
-            aria-label={t("Type", "Typ")}
+          <Picker
+            label={t("Type", "Typ")}
+            placeholder={t("Choose a type…", "Vyberte typ…")}
+            options={[{ value: "", name: names.typeName(null) }, ...names.typeOptions]}
             value={type}
-            onChange={(e) => {
-              const next = e.target.value;
+            onChange={(next) => {
               setType(next);
+              setLabelQuery("");
               // Labels that make no sense for the new type are dropped
               setLabels((cur) => cur.filter((l) => (options.labels_for_type[next] ?? []).includes(l)));
             }}
-          >
-            {type === UNSET && (
-              <option value={UNSET} disabled>
-                {t("Choose a type…", "Vyberte typ…")}
-              </option>
-            )}
-            <option value="">{t("Not tracked", "Nesledovat")}</option>
-            {options.types.map((o) => (
-              <option key={o} value={o}>
-                {o}
-              </option>
-            ))}
-          </select>
+          />
           <button type="button" disabled={busy || type === UNSET} onClick={save} className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium cursor-pointer disabled:opacity-40">
             {item.status === "manual" ? t("Save", "Uložit") : t("Confirm", "Potvrdit")}
           </button>
@@ -186,9 +228,18 @@ function ProductCard({ item, options, onSaved }: { item: Item; options: Options;
           </button>
         </div>
 
+        {type && offered.length > MANY_LABELS && (
+          <input
+            className={`${inputCls} w-full sm:w-72`}
+            aria-label={t("Search labels", "Hledat štítky")}
+            placeholder={t("Search labels", "Hledat štítky")}
+            value={labelQuery}
+            onChange={(e) => setLabelQuery(e.target.value)}
+          />
+        )}
         {type && offered.length > 0 && (
-          <div className="flex flex-wrap gap-1">
-            {offered.map((label) => {
+          <div className="flex flex-wrap gap-2">
+            {chips.map(({ value: label, name }) => {
               const on = labels.includes(label);
               return (
                 <button
@@ -196,15 +247,27 @@ function ProductCard({ item, options, onSaved }: { item: Item; options: Options;
                   type="button"
                   aria-pressed={on}
                   title={item.labels[label]}
-                  onClick={() => setLabels(on ? labels.filter((l) => l !== label) : [...labels, label])}
-                  className={`px-2 py-0.5 rounded-full border text-xs cursor-pointer ${
-                    on ? "bg-indigo-600 border-indigo-600 text-white" : "border-slate-200 text-slate-500"
+                  onClick={() => {
+                    setLabels(on ? labels.filter((l) => l !== label) : [...labels, label]);
+                    setLabelQuery("");
+                  }}
+                  className={`min-h-9 px-3 rounded-full border text-sm cursor-pointer ${
+                    on ? "bg-indigo-600 border-indigo-600 text-white" : "border-slate-300 text-slate-700"
                   }`}
                 >
-                  {label}
+                  {name}
                 </button>
               );
             })}
+            {offered.length > MANY_LABELS && !labelQuery.trim() && (
+              <button
+                type="button"
+                onClick={() => setAllLabels(!allLabels)}
+                className="min-h-9 px-2 text-sm font-medium text-indigo-700 cursor-pointer"
+              >
+                {allLabels ? t("Show fewer", "Zobrazit méně") : `${t("Show all", "Zobrazit všechny")} (${offered.length})`}
+              </button>
+            )}
           </div>
         )}
 
@@ -212,8 +275,8 @@ function ProductCard({ item, options, onSaved }: { item: Item; options: Options;
           <ul className="text-xs text-slate-500 space-y-0.5">
             {history.map((h, n) => (
               <li key={n}>
-                {h.changed_at.slice(0, 16).replace("T", " ")} · {h.new_status} · {h.old_type ?? "—"} → {h.new_type ?? "—"} ·{" "}
-                {h.labels.join(", ")}
+                {h.changed_at.slice(0, 16).replace("T", " ")} · {names.statusName(h.new_status)} · {h.old_type ? names.typeName(h.old_type) : "—"} →{" "}
+                {h.new_type ? names.typeName(h.new_type) : "—"} · {h.labels.map(names.labelName).join(", ")}
               </li>
             ))}
           </ul>
@@ -239,6 +302,7 @@ export function ReviewView() {
   const [reload, setReload] = useState(0);
   const [page, setPage] = useState<{ total: number; items: Item[] }>({ total: 0, items: [] });
   const [error, setError] = useState("");
+  const names = useNames(options);
 
   const loadSummary = useCallback(() => {
     getJson<Summary>("/api/v1/review/summary").then(setSummary).catch((e: Error) => setError(e.message));
@@ -335,7 +399,7 @@ export function ReviewView() {
             last.ok === false || last.failed_categories.length ? "border-amber-300 bg-amber-50 text-amber-800" : "border-slate-200 text-slate-600"
           }`}
         >
-          {store === "rohlik" ? "Rohlík" : "Košík"}:{" "}
+          {STORE_NAMES[store] ?? store}:{" "}
           {last.ok === false && `${t("the last import of new products failed", "poslední import nových produktů selhal")}: ${last.error}. `}
           {last.succeeded_at
             ? [
@@ -365,22 +429,28 @@ export function ReviewView() {
         <input className={inputCls} placeholder={t("Filter by name", "Filtrovat podle názvu")} value={query} onChange={(e) => change(() => setQuery(e.target.value))} />
         {mode === "audit" && (
           <>
-            <select className={inputCls} aria-label={t("Type", "Typ")} value={type} onChange={(e) => change(() => setType(e.target.value))}>
-              <option value="">{t("All types", "Všechny typy")}</option>
-              {Object.entries(summary?.types ?? {})
-                .sort()
-                .map(([name, count]) => (
-                  <option key={name} value={name}>
-                    {name} ({count})
-                  </option>
-                ))}
-            </select>
+            <Picker
+              label={t("Type", "Typ")}
+              placeholder={t("All types", "Všechny typy")}
+              options={[
+                { value: "", name: t("All types", "Všechny typy") },
+                ...names.typeOptions
+                  .filter((o) => summary?.types[o.value])
+                  .map((o) => ({ ...o, note: String(summary?.types[o.value]) })),
+              ]}
+              value={type}
+              onChange={(next) => change(() => setType(next))}
+            />
             <select className={inputCls} aria-label={t("Status", "Stav")} value={status} onChange={(e) => change(() => setStatus(e.target.value))}>
               <option value="">{t("Any status", "Jakýkoli stav")}</option>
-              <option value="automatic">automatic</option>
-              <option value="manual">manual ({summary?.manual ?? 0})</option>
-              <option value="not_tracked">not_tracked ({summary?.not_tracked ?? 0})</option>
-              <option value="needs_review">needs_review</option>
+              <option value="automatic">{names.statusName("automatic")}</option>
+              <option value="manual">
+                {names.statusName("manual")} ({summary?.manual ?? 0})
+              </option>
+              <option value="not_tracked">
+                {names.statusName("not_tracked")} ({summary?.not_tracked ?? 0})
+              </option>
+              <option value="needs_review">{names.statusName("needs_review")}</option>
             </select>
             <button type="button" className={buttonCls} onClick={() => setSample((n) => n + 1)}>
               {t("Random sample", "Náhodný vzorek")}
@@ -398,6 +468,7 @@ export function ReviewView() {
             key={`${item.store}:${item.product_id}`}
             item={item}
             options={options}
+            names={names}
             onSaved={(saved) => {
               setPage((p) => ({
                 ...p,
