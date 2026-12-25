@@ -87,7 +87,7 @@ class GroceryMCPAgent:
             self.llm = create_llm_service(settings.agent_llm_provider, monitoring=self.monitoring)
         self.model = self.llm.model
 
-    def _build_mcp_client(self, obo_token: Optional[str] = None) -> Client:
+    def _build_mcp_client(self, obo_token: Optional[str] = None) -> Client[Any]:
         if isinstance(self.mcp_target, str):
             return Client(StreamableHttpTransport(url=self.mcp_target, auth=obo_token))
         return Client(self.mcp_target)
@@ -521,13 +521,10 @@ def mount_a2a_agent(
                 },
             )
 
-        thread_id = payload.thread_id
-        prior_msgs: Optional[List[Dict[str, Any]]] = None
-        if thread_id:
-            prior_msgs = auth_svc.get_chat_messages(user_key, thread_id)
+        thread_id: str = payload.thread_id or ""
+        prior_msgs = auth_svc.get_chat_messages(user_key, thread_id) if thread_id else None
         if prior_msgs is None:
-            created = auth_svc.create_chat_thread(user_key)
-            thread_id = created["id"]
+            thread_id = auth_svc.create_chat_thread(user_key)["id"]
             prior_msgs = []
 
         auth_svc.append_chat_message(user_key, thread_id, "user", payload.message)

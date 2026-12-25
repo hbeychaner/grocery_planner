@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import secrets
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, cast
 import uuid
 
 from cryptography.hazmat.primitives import serialization
@@ -17,7 +17,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from joserfc import jwt as jose_jwt
 from joserfc.jwk import RSAKey
 from pydantic import BaseModel
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, create_engine, delete, func, select, text
+from sqlalchemy import Boolean, CursorResult, DateTime, ForeignKey, Integer, String, Text, create_engine, delete, func, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from sqlalchemy.pool import StaticPool
 
@@ -488,7 +488,7 @@ class AuthService:
                 )
             )
             session.commit()
-            return (res.rowcount or 0) > 0
+            return cast(CursorResult[Any], res).rowcount > 0
 
     def get_user_by_session(self, raw_token: Optional[str]) -> Optional[AuthUser]:
         """Resolve an active, unexpired session token to its AuthUser."""

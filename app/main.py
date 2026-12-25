@@ -120,7 +120,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     monitoring.shutdown()
 
 
-app = FastAPI(
+app: FastAPI = FastAPI(
     title=settings.app_name,
     version="0.1.0",
     description="Real-time grocery price comparator between Rohlík.cz and Košík.cz with Google Home voice API & Web UI.",
@@ -217,7 +217,7 @@ async def security_and_cache_middleware(request: Request, call_next: Any) -> Res
             return JSONResponse(status_code=429, content={"detail": "Rate limit exceeded. Try again shortly."})
         bucket.append(now)
 
-    response = await call_next(request)
+    response: Response = await call_next(request)
 
     # Security headers (allow Swagger UI inline script on /docs and /redoc)
     response.headers["X-Content-Type-Options"] = "nosniff"

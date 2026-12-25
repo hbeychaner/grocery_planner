@@ -3,9 +3,9 @@ import logging
 import re
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple, cast
 from pydantic import BaseModel, Field
-from sqlalchemy import Boolean, DateTime, Float, Index, Integer, String, Text, create_engine, delete, func, inspect, select, text, update
+from sqlalchemy import Boolean, CursorResult, DateTime, Float, Index, Integer, String, Text, create_engine, delete, func, inspect, select, text, update
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from sqlalchemy.pool import StaticPool
@@ -446,7 +446,7 @@ class PriceHistoryService:
             )
             res = session.execute(stmt)
             session.commit()
-            return res.rowcount or 0
+            return cast(CursorResult[Any], res).rowcount
 
     def seed_default_items(self, items: Dict[str, List[str]]) -> None:
         """Seed initial watchlist from bilingual dictionary if tracked_items is empty."""
@@ -536,7 +536,7 @@ class PriceHistoryService:
                 .values(active=False)
             )
             session.commit()
-            return (result.rowcount or 0) > 0
+            return cast(CursorResult[Any], result).rowcount > 0
 
     def list_tracked_items(self, active_only: bool = True) -> List[TrackedItem]:
         """Return tracked items enriched with their most recent recorded unit price per store."""
@@ -1372,7 +1372,7 @@ class PriceHistoryService:
                 )
             )
             session.commit()
-            return (res.rowcount or 0) > 0
+            return cast(CursorResult[Any], res).rowcount > 0
 
     def get_latest_store_snapshot_at(self) -> Optional[datetime]:
         """Return the timestamp of the most recent live store (Rohlík/Košík) snapshot."""
