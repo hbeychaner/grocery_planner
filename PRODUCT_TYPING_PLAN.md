@@ -139,6 +139,12 @@ Label in the app on your own machine (your address must be in `ADMIN_EMAILS` in 
 
 Up to phase 5 the app deletes discount scans older than seven days. From phase 6 on it neither writes nor deletes them.
 
+## Failure emails
+
+The server emails you when a price refresh, product import, backup or the daily price check fails, once a day while it lasts, and again when it works. Emails go from a Gmail account to itself. They cannot tell you that the server itself is down.
+
+Run once, after deploying: create an app password at https://myaccount.google.com/apppasswords (this needs 2-Step Verification), then run `scripts/setup_email_alerts.sh`. It saves both on the server only and sends a test email. Without these settings no email is sent, so a development copy stays quiet.
+
 ## Setting up the off-server backup
 
 The server backs up to Google Drive nightly: the manual labels as a dated JSON file (all kept) and the databases as one dated archive (newest 14 kept). The databases include accounts and chats, so keep the folder private. The Review tab shows the last backup or why it failed.

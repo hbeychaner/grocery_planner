@@ -183,6 +183,8 @@ class StorePriceService:
         self.engine = catalog.engine
         self.categories_path = categories_path
         self._lock = threading.Lock()
+        # Why each store's last refresh failed; empty when all worked
+        self.last_errors: Dict[str, str] = {}
         CatalogBase.metadata.create_all(self.engine)
 
     @property
@@ -214,9 +216,11 @@ class StorePriceService:
             for store, fetch in fetchers.items():
                 try:
                     results.append(self.save(store, fetch()))
+                    self.last_errors.pop(store, None)
                 except Exception as exc:
                     logger.error("%s: prices not refreshed, keeping the last ones: %s", store, exc)
                     results.append(RefreshResult(store=store, error=str(exc)))
+                    self.last_errors[store] = str(exc) or type(exc).__name__
             return results
 
     def save(self, store: str, products: Iterable[StoreProduct], now: Optional[datetime] = None) -> RefreshResult:
