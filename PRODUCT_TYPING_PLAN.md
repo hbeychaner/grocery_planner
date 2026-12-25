@@ -102,7 +102,7 @@ A nightly scheduled job on the server exports manual labels to private storage o
   - Made-from products have their own types so that plain searches stay plain: herb butter, vegetable quark spread, breaded fish, sweet rolls, microgreens, trail mix, kimchi.
   - Brand names that contain a food word (Vodňanské Kuře, České houby, Kostelecké, Datlea) are excluded from the matching patterns.
 - Phase 6: search, comparison, discounts and the price tracker read the database. A test fails if any of them calls a model or the network for a known product.
-  - Current prices are in the `current_prices` table, refreshed in bulk for both stores once a day (about 3 minutes, in the background). A store that fails keeps its last prices, which are shown with their date and left out of price history.
+  - Current prices are in the `current_prices` table, refreshed in bulk once a day, one store after the other to save memory (roughly 10 minutes, in the background). A store that fails keeps its last prices, which are shown with their date and left out of price history.
   - The server checks hourly whether the rules changed and reclassifies the catalog itself (about 7 seconds, 140 MB). Manual labels are never overwritten.
   - An unknown search shows the stores' own text matches as unverified, with no best price. Voice answers that it does not know the product.
   - Near-expiry prices are shown as discounts and never count as the best price.

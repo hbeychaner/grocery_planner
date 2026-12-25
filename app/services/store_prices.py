@@ -2,16 +2,19 @@
 
 Searches read this table, so they need no request to a store. A failed refresh keeps
 the last good prices and is reported; it never empties the table.
+
+The server has 1 GB of memory, so stores are read one after another and each response is
+reduced to its prices on arrival. A store's prices still change all at once, at the end.
 """
 
 import logging
 import threading
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from functools import partial
+from itertools import islice
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
+from typing import Any, Callable, Dict, Iterable, Iterator, List, Optional, Set
 
 import yaml
 from pydantic import BaseModel
@@ -38,6 +41,7 @@ logger = logging.getLogger(__name__)
 CATEGORIES_PATH = settings.base_dir / "config" / "catalog_categories.yaml"
 STORES = ("rohlik", "kosik")
 ROHLIK_PRICE_BATCH = 200
+SAVE_BATCH = 500
 # Košík sells near-expiry stock as a second product whose ID is the original's plus this
 KOSIK_CLEARANCE_OFFSET = 1_000_000_000
 
@@ -73,23 +77,39 @@ def _limit(sale_stock: Dict[str, Any]) -> Optional[int]:
     return amount if amount is not None and amount >= 0 else None  # -1 means no limit
 
 
-def _parsed(store: str, count: int, attempts: Iterable[Callable[[], Optional[StoreProduct]]]) -> List[StoreProduct]:
-    """Run the parsers. A few odd products are skipped; many mean the store changed its format."""
-    products: List[StoreProduct] = []
-    errors: List[str] = []
-    for attempt in attempts:
+class PriceBuffer:
+    """Prices of one store, kept as short JSON texts until the whole store has been read."""
+
+    def __init__(self, store: str) -> None:
+        self.store = store
+        self._products: Dict[str, str] = {}
+        self._read = 0
+        self._errors: List[str] = []
+
+    def __len__(self) -> int:
+        return len(self._products)
+
+    def __iter__(self) -> Iterator[StoreProduct]:
+        return map(StoreProduct.model_validate_json, self._products.values())
+
+    def add(self, parse: Callable[[], Optional[StoreProduct]]) -> None:
+        """Run a parser and keep its product. A product read twice keeps the later price."""
+        self._read += 1
         try:
-            product = attempt()
+            product = parse()
         except (ValueError, KeyError, TypeError, ArithmeticError) as exc:
-            errors.append(str(exc))
-            continue
+            self._errors.append(str(exc))
+            return
         if product is not None and product.price > 0:
-            products.append(product)
-    if len(errors) > count * MAX_DETAIL_FAILURE_RATE:
-        raise IngestError(f"{store}: {len(errors)} of {count} prices could not be read, e.g. {errors[0]}")
-    if errors:
-        logger.warning("%s: %d prices could not be read, e.g. %s", store, len(errors), errors[0])
-    return products
+            self._products[product.product_id] = product.model_dump_json()
+
+    def check(self) -> None:
+        """A few odd products are skipped; many mean the store changed its format."""
+        errors = self._errors
+        if len(errors) > self._read * MAX_DETAIL_FAILURE_RATE:
+            raise IngestError(f"{self.store}: {len(errors)} of {self._read} prices could not be read, e.g. {errors[0]}")
+        if errors:
+            logger.warning("%s: %d prices could not be read, e.g. %s", self.store, len(errors), errors[0])
 
 
 def _rohlik_product(
@@ -191,41 +211,46 @@ class StorePriceService:
         with self._lock:
             if not self.is_older_than(max_age):
                 return []
-            fetchers: Dict[str, Callable[[], List[StoreProduct]]] = {"rohlik": self._fetch_rohlik, "kosik": self._fetch_kosik}
-            with ThreadPoolExecutor(max_workers=len(fetchers)) as pool:
-                pending = {store: pool.submit(fetch) for store, fetch in fetchers.items()}
-                results = []
-                for store, future in pending.items():
-                    try:
-                        results.append(self.save(store, future.result()))
-                    except Exception as exc:
-                        logger.error("%s: prices not refreshed, keeping the last ones: %s", store, exc)
-                        results.append(RefreshResult(store=store, error=str(exc)))
+            fetchers: Dict[str, Callable[[], Iterable[StoreProduct]]] = {"rohlik": self._fetch_rohlik, "kosik": self._fetch_kosik}
+            results = []
+            for store, fetch in fetchers.items():
+                try:
+                    results.append(self.save(store, fetch()))
+                except Exception as exc:
+                    logger.error("%s: prices not refreshed, keeping the last ones: %s", store, exc)
+                    results.append(RefreshResult(store=store, error=str(exc)))
             return results
 
-    def save(self, store: str, products: Sequence[StoreProduct], now: Optional[datetime] = None) -> RefreshResult:
+    def save(self, store: str, products: Iterable[StoreProduct], now: Optional[datetime] = None) -> RefreshResult:
         """Replace one store's prices. Products missing from ``products`` become out of stock."""
-        if not products:
-            raise IngestError(f"{store}: no prices returned")
         stamp = (now or datetime.now(timezone.utc)).replace(tzinfo=None)
+        result = RefreshResult(store=store)
+        upsert = insert(PriceRecord)
+        changed = {name: upsert.excluded[name] for name in ("product", "in_stock", "fetched_at")}
+        statement = upsert.on_conflict_do_update(index_elements=["store", "product_id"], set_=changed)
+        remaining = iter(products)
+        # One transaction for all batches, so searches never see half of a refresh
         with Session(self.engine) as session, session.begin():
             session.execute(update(PriceRecord).where(PriceRecord.store == store).values(in_stock=False))
-            upsert = insert(PriceRecord)
-            changed = {name: upsert.excluded[name] for name in ("product", "in_stock", "fetched_at")}
-            session.execute(
-                upsert.on_conflict_do_update(index_elements=["store", "product_id"], set_=changed),
-                [
-                    {
-                        "store": store,
-                        "product_id": product.product_id,
-                        "product": product.model_dump(mode="json"),
-                        "in_stock": product.in_stock,
-                        "fetched_at": stamp,
-                    }
-                    for product in products
-                ],
-            )
-        return RefreshResult(store=store, priced=len(products), in_stock=sum(p.in_stock for p in products))
+            while batch := list(islice(remaining, SAVE_BATCH)):
+                session.execute(
+                    statement,
+                    [
+                        {
+                            "store": store,
+                            "product_id": product.product_id,
+                            "product": product.model_dump(mode="json"),
+                            "in_stock": product.in_stock,
+                            "fetched_at": stamp,
+                        }
+                        for product in batch
+                    ],
+                )
+                result.priced += len(batch)
+                result.in_stock += sum(p.in_stock for p in batch)
+            if not result.priced:
+                raise IngestError(f"{store}: no prices returned")
+        return result
 
     def _known(self, store: str) -> Dict[str, Dict[str, Any]]:
         """The catalog fields a price row needs, without loading the raw metadata."""
@@ -242,10 +267,10 @@ class StorePriceService:
         with Session(self.engine) as session:
             return {row.product_id: dict(row._mapping) for row in session.execute(stmt)}
 
-    def _fetch_rohlik(self) -> List[StoreProduct]:
+    def _fetch_rohlik(self) -> PriceBuffer:
         known = self._known("rohlik")
         ids = list(known)
-        attempts: List[Callable[[], Optional[StoreProduct]]] = []
+        found = PriceBuffer("rohlik")
         with make_client() as client:
             store = RohlikImporter(client)
             warehouse = store.set_location()
@@ -260,36 +285,38 @@ class StorePriceService:
                 for price in prices:
                     product_id = str(price["productId"])
                     if product_id in known:
-                        attempts.append(
-                            partial(_rohlik_product, known[product_id], price, stock.get(product_id, {}))
-                        )
-        return _parsed("rohlik", len(attempts), attempts)
+                        found.add(partial(_rohlik_product, known[product_id], price, stock.get(product_id, {})))
+        found.check()
+        return found
 
-    def _fetch_kosik(self) -> List[StoreProduct]:
+    def _fetch_kosik(self) -> PriceBuffer:
         slugs = yaml.safe_load(self.categories_path.read_text(encoding="utf-8"))["kosik"]
-        known = self._known("kosik")
-        listings: Dict[str, Dict[str, Any]] = {}
+        known = set(self._known("kosik"))
+        found = PriceBuffer("kosik")
         failures: List[str] = []
-        new = set()
+        new: Set[str] = set()
+
+        def read(item: Dict[str, Any]) -> None:
+            product_id = str(item["id"])
+            if int(product_id) > KOSIK_CLEARANCE_OFFSET:
+                return
+            if product_id in known:
+                found.add(partial(_kosik_product, item))
+            else:
+                new.add(product_id)
+
         with make_client() as client:
             store = KosikImporter(client)
             for slug in slugs:
                 try:
-                    items = store.category_items(slug)
+                    store.category_items(slug, read)
                 except IngestError as exc:
                     failures.append(str(exc))
-                    continue
-                for product_id, item in items.items():
-                    if int(product_id) > KOSIK_CLEARANCE_OFFSET:
-                        continue
-                    if product_id in known:
-                        listings[product_id] = item
-                    else:
-                        new.add(product_id)
         if len(failures) > len(slugs) * MAX_DETAIL_FAILURE_RATE:
             raise IngestError(f"kosik: {len(failures)} of {len(slugs)} categories failed, e.g. {failures[0]}")
         for failure in failures:
-            logger.warning("%s; its products show as unavailable until the next refresh", failure)
+            logger.warning("%s; products missing from it show as unavailable until the next refresh", failure)
         if new:
             logger.info("kosik: %d listings are not in the catalog yet; run scripts/ingest_catalog.py", len(new))
-        return _parsed("kosik", len(listings), [partial(_kosik_product, item) for item in listings.values()])
+        found.check()
+        return found
