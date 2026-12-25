@@ -5,6 +5,7 @@ from app.clients.base import BaseStoreClient
 from app.clients.rohlik import RohlikStoreClient
 from app.clients.kosik import KosikStoreClient
 from app.clients.kupi import KupiClient
+from app.services.alerts import AlertService
 from app.services.auth import AuthService, AuthUser
 from app.services.bls_client import BlsPriceIngestionService
 from app.services.catalog import CatalogService
@@ -70,6 +71,7 @@ _bls_service = BlsPriceIngestionService(history=_price_history_service)
 _auth_service = AuthService()
 _review_service = ReviewService(ClassificationService(_catalog_service))
 _catalog_updater = CatalogUpdater(_review_service.classifications)
+_alert_service = AlertService()
 
 
 def get_review_service() -> ReviewService:
@@ -80,6 +82,11 @@ def get_review_service() -> ReviewService:
 def get_catalog_updater() -> CatalogUpdater:
     """Dependency provider for CatalogUpdater."""
     return _catalog_updater
+
+
+def get_alert_service() -> AlertService:
+    """Dependency provider for AlertService."""
+    return _alert_service
 
 
 def get_auth_service() -> AuthService:

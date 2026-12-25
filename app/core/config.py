@@ -53,6 +53,10 @@ class AppSettings(BaseSettings):
     # Where the nightly backup goes: a directory or an rclone remote:folder. Set on the server only.
     backup_destination: Optional[str] = Field(default=None, alias="BACKUP_DESTINATION")
 
+    # Gmail account that emails itself when a background job fails. Set on the server only.
+    alert_email: Optional[str] = Field(default=None, alias="ALERT_EMAIL")
+    alert_email_password: Optional[str] = Field(default=None, alias="ALERT_EMAIL_PASSWORD")
+
     # Security & Rate Limiting
     require_auth: bool = Field(default=True, alias="REQUIRE_AUTH")
     api_auth_token: Optional[str] = Field(default=None, alias="API_AUTH_TOKEN")

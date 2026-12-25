@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.deps import (
+    get_alert_service,
     get_auth_service,
     get_catalog_updater,
     get_kosik_client,
@@ -30,6 +31,7 @@ from app.api.v1.auth import google_oauth_router
 from app.api.v1.router import api_v1_router
 from app.a2a_agent import mount_a2a_agent
 from app.core.config import settings
+from app.services.alerts import Problems, backup_problems, import_problems, price_problems
 from app.services.label_backup import STATUS_PATH, backup_is_due, database_files, read_status, run_backup
 from app.services.history_cleanup import HistoryCleanupService
 from app.mcp_server import create_mcp_server
@@ -46,6 +48,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         await asyncio.sleep(5)
         daily = timedelta(hours=20)
         while True:
+            problems: Problems = {"daily price check": None}
             try:
                 classifications = get_review_service().classifications
                 if await asyncio.to_thread(classifications.rules_changed):
@@ -72,6 +75,12 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 raise
             except Exception as exc:
                 logger.warning(f"Catalog loop error: {exc}")
+                problems["daily price check"] = str(exc) or type(exc).__name__
+            try:
+                problems |= import_problems(get_catalog_updater().status()) | price_problems(get_store_prices())
+                await asyncio.to_thread(get_alert_service().report, problems)
+            except Exception as exc:
+                logger.error(f"Alerts not checked: {exc}")
             await asyncio.sleep(60 * 60)
 
     async def _backup_loop(destination: str) -> None:
@@ -86,6 +95,10 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 raise
             except Exception as exc:
                 logger.error(f"Backup loop error: {exc}")
+            try:
+                await asyncio.to_thread(get_alert_service().report, backup_problems(read_status()))
+            except Exception as exc:
+                logger.error(f"Alerts not checked: {exc}")
             await asyncio.sleep(60 * 60)
 
     backup_task: asyncio.Task[None] | None = None
