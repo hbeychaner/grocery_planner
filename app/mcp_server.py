@@ -35,6 +35,8 @@ def create_mcp_server(
         RouteMap(pattern=r"^/api/v1/auth/.*", mcp_type=MCPType.EXCLUDE),
         # The review page is for a person, not the agent
         RouteMap(pattern=r"^/api/v1/review/.*", mcp_type=MCPType.EXCLUDE),
+        # The search page's own endpoints; the agent uses /compare
+        RouteMap(pattern=r"^/api/v1/compare/(list|suggestions)$", mcp_type=MCPType.EXCLUDE),
         # Strictly read-only: only expose GET endpoints under /api/v1/* (no POST/PUT/PATCH/DELETE)
         RouteMap(methods=["GET"], pattern=r"^/api/v1/.*", mcp_type=MCPType.TOOL),
         # Exclude all non-GET methods and non-/api/v1/ routes

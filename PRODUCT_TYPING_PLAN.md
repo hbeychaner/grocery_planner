@@ -106,6 +106,7 @@ A nightly scheduled job on the server exports manual labels to private storage o
   - The server checks hourly whether the rules changed and reclassifies the catalog itself (about 7 seconds, 140 MB). Manual labels are never overwritten.
   - An unknown search shows the stores' own text matches as unverified, with no best price. Voice answers that it does not know the product.
   - Near-expiry prices are shown as discounts and never count as the best price.
+  - Rohlík Xtra prices are ignored everywhere, because they need a paid membership (user decision, 2026-12-25). 6,400 recorded ones were replaced with the regular price by `scripts/correct_member_prices.py`, which can undo it.
   - ČSÚ statistics are paired with tracked items by an explicit list instead of similarity.
   - Rohlík's products, prices and stock depend on the warehouse serving the delivery address; without one it guesses from the caller's location. All Rohlík reads now set `ROHLIK_DELIVERY_ADDRESS` first (default: a public square in Vinohrady, warehouse 8791). A refresh answered by another warehouse is refused and the last prices are kept. Rohlík prices recorded from a development computer before 2026-12-24 may come from warehouse 8801; phase 7 left those runs out.
   - From phase 6 on, price history records only products of the right type.

@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from tests.conftest import Shop
 
 
-def test_rohlik_parse_product_applies_premium_sale_and_keeps_all_sales() -> None:
+def test_rohlik_parse_product_ignores_member_prices() -> None:
     client = RohlikStoreClient()
     raw_item = {
         "productId": 1482618,
@@ -61,16 +61,11 @@ def test_rohlik_parse_product_applies_premium_sale_and_keeps_all_sales() -> None
 
     parsed = client._parse_product(raw_item)
     assert parsed is not None
-    # Effective price uses the non-expiration 'premium' sale (40.41 CZK), not 44.90 or 33.67 clearance
-    assert parsed.price == Decimal("40.41")
-    assert parsed.original_price == Decimal("44.9")
-    assert parsed.unit_price == Decimal("161.64")
-    assert parsed.is_on_sale is True
-    assert parsed.discount_percentage == 10
-    assert parsed.sale_type == "premium"
-    # Both active sales are retained for the Discount Tracker
-    assert len(parsed.sales) == 2
-    assert {s.sale_type for s in parsed.sales} == {"expiration", "premium"}
+    # Neither the Xtra price (40.41) nor the near-expiry one (33.67) is what everyone pays
+    assert (parsed.price, parsed.unit_price) == (Decimal("44.9"), Decimal("179.6"))
+    assert (parsed.is_on_sale, parsed.original_price, parsed.sale_type) == (False, None, None)
+    # Near-expiry offers still appear among the deals
+    assert [s.sale_type for s in parsed.sales] == ["expiration"]
 
 
 def test_discounts_endpoint_filters_expiration_and_store(shop: Shop) -> None:

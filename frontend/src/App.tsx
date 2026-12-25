@@ -1,18 +1,19 @@
-import { useEffect, useState } from "react";
-import { LogOut } from "lucide-react";
+import { lazy, Suspense, useEffect, useState, type JSX } from "react";
+import { ArrowLeft, Menu, Search, Tag, type LucideIcon } from "lucide-react";
 import { fetchAuthStatus, logoutUser, type AuthStatus } from "./api";
-import { ChatSidebar } from "./components/ChatSidebar";
-import { CompareView } from "./components/CompareView";
-import { DiscountsView } from "./components/DiscountsView";
-import { ManualPricesView } from "./components/ManualPricesView";
-import { ReviewView } from "./components/ReviewView";
+import { DealsView } from "./components/DealsView";
 import { LegalPages } from "./components/LegalPages";
-import { TrendsView } from "./components/TrendsView";
+import { MoreView } from "./components/MoreView";
+import { SearchView } from "./components/SearchView";
+import { Notice } from "./components/ui";
 import { WelcomeAuth } from "./components/WelcomeAuth";
 import { LanguageProvider, useLang } from "./i18n";
 
-type AppTab = "compare" | "discounts" | "trends" | "manual" | "review";
-type LegalRoute = "privacy" | "terms" | null;
+// Loaded when opened, so that the price search starts quickly on a phone
+const AssistantView = lazy(() => import("./components/AssistantView").then((m) => ({ default: m.AssistantView })));
+const ManualPricesView = lazy(() => import("./components/ManualPricesView").then((m) => ({ default: m.ManualPricesView })));
+const ReviewView = lazy(() => import("./components/ReviewView").then((m) => ({ default: m.ReviewView })));
+const TrendsView = lazy(() => import("./components/TrendsView").then((m) => ({ default: m.TrendsView })));
 
 export function App() {
   return (
@@ -22,237 +23,112 @@ export function App() {
   );
 }
 
-function getLegalRoute(pathname: string): LegalRoute {
-  if (pathname === "/privacy") return "privacy";
-  if (pathname === "/terms") return "terms";
-  return null;
-}
-
 function AppShell() {
-  const { lang, setLang, t } = useLang();
+  const { t } = useLang();
   const [auth, setAuth] = useState<AuthStatus | null>(null);
-  const [legalRoute, setLegalRoute] = useState<LegalRoute>(() =>
-    getLegalRoute(window.location.pathname)
-  );
-  const [tab, setTab] = useState<AppTab>(() => {
-    if (window.location.pathname === "/trends") return "trends";
-    if (window.location.pathname === "/discounts") return "discounts";
-    if (window.location.pathname === "/manual") return "manual";
-    if (window.location.pathname === "/review") return "review";
-    return "compare";
-  });
+  const [path, setPath] = useState(window.location.pathname);
+  // Tapping Prices again starts a new search
+  const [searchKey, setSearchKey] = useState(0);
 
   useEffect(() => {
     fetchAuthStatus().then(setAuth);
-    const onPopState = () => {
-      setLegalRoute(getLegalRoute(window.location.pathname));
-    };
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
+    const onBack = () => setPath(window.location.pathname);
+    window.addEventListener("popstate", onBack);
+    return () => window.removeEventListener("popstate", onBack);
   }, []);
 
-  function navigateTo(path: string) {
-    window.history.pushState({}, "", path);
-    const legal = getLegalRoute(path);
-    setLegalRoute(legal);
-    if (!legal) {
-      if (path === "/trends") setTab("trends");
-      else if (path === "/discounts") setTab("discounts");
-      else if (path === "/manual") setTab("manual");
-      else if (path === "/review") setTab("review");
-      else setTab("compare");
-    }
+  function navigate(next: string) {
+    window.history.pushState({}, "", next);
+    setPath(next);
+    setSearchKey((n) => n + 1);
+    window.scrollTo({ top: 0 });
   }
 
-  function switchTab(next: AppTab) {
-    setLegalRoute(null);
-    setTab(next);
-    const path = next === "compare" ? "/" : `/${next}`;
-    window.history.pushState({}, "", path);
-  }
-
-  async function handleLogout() {
+  async function signOut() {
     await logoutUser();
-    setAuth((prev) =>
-      prev ? { ...prev, authenticated: false, user: null } : { authenticated: false, user: null, google_oauth_enabled: false }
-    );
+    setAuth((prev) => ({ google_oauth_enabled: false, ...prev, authenticated: false, user: null }));
   }
 
-  if (legalRoute) {
-    return <LegalPages page={legalRoute} onNavigate={navigateTo} />;
+  if (path === "/privacy" || path === "/terms") {
+    return <LegalPages page={path === "/privacy" ? "privacy" : "terms"} onNavigate={navigate} />;
   }
-
   if (auth === null) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-sm text-slate-500">
-        Loading Grocery Planner...
+      <div className="min-h-dvh flex items-center justify-center text-base text-slate-500">
+        {t("Loading…", "Načítám…")}
       </div>
     );
   }
-
   if (!auth.authenticated) {
-    return (
-      <WelcomeAuth
-        googleOAuthEnabled={auth.google_oauth_enabled}
-        onAuthenticated={(status) => setAuth(status)}
-      />
-    );
+    return <WelcomeAuth googleOAuthEnabled={auth.google_oauth_enabled} onAuthenticated={setAuth} />;
   }
+
+  const isAdmin = auth.user?.role === "admin";
+  const deeper: Record<string, JSX.Element | false> = {
+    "/trends": <TrendsView />,
+    "/assistant": <AssistantView />,
+    "/manual": isAdmin && <ManualPricesView />,
+    "/review": isAdmin && <ReviewView />,
+  };
+  const page = deeper[path];
+  const section = path === "/discounts" ? "/discounts" : page || path === "/more" ? "/more" : "/";
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
-      {/* Top Navigation */}
-      <header className="bg-white border-b border-slate-200 px-6 py-3">
-        <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
-            <div>
-              <span className="text-base font-bold text-slate-900">Grocery Planner</span>
-              <span className="ml-2 text-xs text-slate-500">
-                {t("Prague (Rohlík vs. Košík)", "Praha (Rohlík vs. Košík)")}
-              </span>
-            </div>
-            <nav className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-xs">
-              <button
-                type="button"
-                onClick={() => switchTab("compare")}
-                className={`px-3 py-1.5 rounded-md font-medium cursor-pointer ${
-                  tab === "compare" ? "bg-indigo-600 text-white" : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                {t("Compare", "Porovnat")}
-              </button>
-              <button
-                type="button"
-                onClick={() => switchTab("discounts")}
-                className={`px-3 py-1.5 rounded-md font-medium cursor-pointer ${
-                  tab === "discounts" ? "bg-indigo-600 text-white" : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                {t("Discounts", "Slevy a akce")}
-              </button>
-              <button
-                type="button"
-                onClick={() => switchTab("trends")}
-                className={`px-3 py-1.5 rounded-md font-medium cursor-pointer ${
-                  tab === "trends" ? "bg-indigo-600 text-white" : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                {t("Price Trends", "Vývoj cen")}
-              </button>
-              {auth.user?.role === "admin" && (
-                <button
-                  type="button"
-                  onClick={() => switchTab("manual")}
-                  className={`px-3 py-1.5 rounded-md font-medium cursor-pointer ${
-                    tab === "manual" ? "bg-indigo-600 text-white" : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  {t("Add Prices", "Přidat ceny")}
-                </button>
-              )}
-              {auth.user?.role === "admin" && (
-                <button
-                  type="button"
-                  onClick={() => switchTab("review")}
-                  className={`px-3 py-1.5 rounded-md font-medium cursor-pointer ${
-                    tab === "review" ? "bg-indigo-600 text-white" : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  {t("Review", "Kontrola")}
-                </button>
-              )}
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-3 text-xs">
-            <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50" role="group" aria-label="Language">
-              <button
-                type="button"
-                onClick={() => setLang("en")}
-                className={`px-2 py-1 rounded-md font-semibold cursor-pointer ${
-                  lang === "en" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-900"
-                }`}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => setLang("cs")}
-                className={`px-2 py-1 rounded-md font-semibold cursor-pointer ${
-                  lang === "cs" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-900"
-                }`}
-              >
-                CS
-              </button>
-            </div>
-            <a
-              href="/docs"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
-            >
-              API Docs
-            </a>
-            <span className="text-slate-600 font-medium">
-              {auth.user?.display_name || auth.user?.email}
-            </span>
+    <div className="min-h-dvh bg-slate-50 sm:pt-16 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-10">
+      <main className={`mx-auto px-4 ${page ? "max-w-5xl" : "max-w-2xl"}`}>
+        {page ? (
+          <>
             <button
               type="button"
-              onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer"
+              onClick={() => navigate("/more")}
+              className="h-12 my-1 inline-flex items-center gap-2 text-base font-medium text-indigo-700 cursor-pointer"
             >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>{t("Sign Out", "Odhlásit se")}</span>
+              <ArrowLeft aria-hidden className="w-5 h-5" />
+              {t("More", "Více")}
             </button>
-          </div>
-        </div>
-      </header>
+            <Suspense fallback={<Notice>{t("Loading…", "Načítám…")}</Notice>}>{page}</Suspense>
+          </>
+        ) : section === "/discounts" ? (
+          <DealsView />
+        ) : section === "/more" ? (
+          <MoreView
+            account={auth.user?.display_name || auth.user?.email || ""}
+            isAdmin={isAdmin}
+            onNavigate={navigate}
+            onSignOut={signOut}
+          />
+        ) : (
+          <SearchView key={searchKey} />
+        )}
+      </main>
 
-      {/* Main Workspace + Right AI Assistant */}
-      <div className="flex-1 max-w-[1440px] w-full mx-auto px-6 py-6 flex flex-col lg:flex-row gap-6 items-start">
-        <main className="flex-1 min-w-0 w-full">
-          {tab === "compare" ? (
-            <CompareView />
-          ) : tab === "discounts" ? (
-            <DiscountsView />
-          ) : tab === "manual" && auth.user?.role === "admin" ? (
-            <ManualPricesView />
-          ) : tab === "review" && auth.user?.role === "admin" ? (
-            <ReviewView />
-          ) : (
-            <TrendsView />
-          )}
-        </main>
-        <ChatSidebar />
-      </div>
-
-      <footer className="border-t border-slate-200 bg-white px-6 py-3 text-xs text-slate-500">
-        <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
-          <span>Grocery Planner</span>
-          <div className="flex items-center gap-4">
-            <a
-              href="/privacy"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateTo("/privacy");
-              }}
-              className="hover:text-slate-900 underline"
-            >
-              {t("Privacy Policy", "Zásady ochrany osobních údajů")}
-            </a>
-            <a
-              href="/terms"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateTo("/terms");
-              }}
-              className="hover:text-slate-900 underline"
-            >
-              {t("Terms of Use", "Podmínky použití")}
-            </a>
-          </div>
+      {/* At the thumb on a phone, along the top on a computer */}
+      <nav
+        aria-label={t("Main", "Hlavní")}
+        className="fixed z-20 inset-x-0 bottom-0 sm:bottom-auto sm:top-0 border-t sm:border-t-0 sm:border-b border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]"
+      >
+        <div className="mx-auto max-w-2xl flex">
+          <Tab icon={Search} name={t("Prices", "Ceny")} on={section === "/"} onClick={() => navigate("/")} />
+          <Tab icon={Tag} name={t("Deals", "Slevy")} on={section === "/discounts"} onClick={() => navigate("/discounts")} />
+          <Tab icon={Menu} name={t("More", "Více")} on={section === "/more"} onClick={() => navigate("/more")} />
         </div>
-      </footer>
+      </nav>
     </div>
+  );
+}
+
+function Tab({ icon: Icon, name, on, onClick }: { icon: LucideIcon; name: string; on: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-current={on ? "page" : undefined}
+      onClick={onClick}
+      className={`flex-1 h-16 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-[13px] sm:text-base font-semibold cursor-pointer ${
+        on ? "text-indigo-700" : "text-slate-500"
+      }`}
+    >
+      <Icon aria-hidden className="w-6 h-6 sm:w-5 sm:h-5" />
+      {name}
+    </button>
   );
 }

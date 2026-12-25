@@ -15,6 +15,10 @@ logger = logging.getLogger(__name__)
 LOCATION_MAX_AGE_SECONDS = 24 * 3600
 
 
+# Prices only for members of the paid Xtra programme, which the household does not have
+MEMBER_SALES = {"premium"}
+
+
 class RohlikStoreClient(BaseStoreClient):
     """Client for Rohlík.cz grocery service using verified live search-metadata endpoint."""
 
@@ -182,13 +186,16 @@ class RohlikStoreClient(BaseStoreClient):
         unit_price_raw = unit_price_obj.get("full") if isinstance(unit_price_obj, dict) else unit_price_obj
         unit_price = Decimal(str(unit_price_raw)) if unit_price_raw else None
 
-        # Parse active sales array (e.g. 'premium' / 'For you -10%', 'sale', 'expiration')
+        # Parse active sales array (e.g. 'sale', 'longtermAction', 'expiration')
         parsed_sales: List[ProductSale] = []
         best_non_exp_sale: Optional[ProductSale] = None
         for raw_sale in item.get("sales") or []:
             if not isinstance(raw_sale, dict):
                 continue
             if raw_sale.get("active") is False or raw_sale.get("silent") is True:
+                continue
+            s_type = str(raw_sale.get("type") or "sale")
+            if s_type.lower() in MEMBER_SALES:
                 continue
             s_price_obj = raw_sale.get("price") or {}
             s_price_raw = s_price_obj.get("full") if isinstance(s_price_obj, dict) else s_price_obj
@@ -206,7 +213,6 @@ class RohlikStoreClient(BaseStoreClient):
             s_unit_raw = s_unit_obj.get("full") if isinstance(s_unit_obj, dict) else s_unit_obj
             s_unit_price = Decimal(str(s_unit_raw)) if s_unit_raw else None
 
-            s_type = str(raw_sale.get("type") or "sale")
             s_pct_raw = raw_sale.get("discountPercentage")
             s_pct = int(s_pct_raw) if s_pct_raw is not None else (
                 round((float(s_orig - s_price) / float(s_orig)) * 100)
