@@ -255,7 +255,7 @@ async def security_and_cache_middleware(request: Request, call_next: Any) -> Res
         "frame-ancestors 'none'"
     )
 
-    if path.startswith("/static") or path in ("/", "/trends", "/discounts", "/manual", "/review", "/privacy", "/terms"):
+    if path.startswith("/static") or path in ("/", "/trends", "/discounts", "/manual", "/review", "/more", "/assistant", "/privacy", "/terms"):
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
         response.headers["Pragma"] = "no-cache"
         response.headers["Expires"] = "0"
@@ -323,6 +323,14 @@ async def serve_manual() -> FileResponse:
 @app.get("/review", include_in_schema=False)
 async def serve_review() -> FileResponse:
     """Serve the React SPA product review route."""
+    spa_index = frontend_dist_dir / "index.html"
+    return FileResponse(spa_index if spa_index.exists() else (static_dir / "index.html"))
+
+
+@app.get("/more", include_in_schema=False)
+@app.get("/assistant", include_in_schema=False)
+async def serve_app_pages() -> FileResponse:
+    """Serve the React SPA menu and assistant routes."""
     spa_index = frontend_dist_dir / "index.html"
     return FileResponse(spa_index if spa_index.exists() else (static_dir / "index.html"))
 

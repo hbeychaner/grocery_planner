@@ -1,5 +1,11 @@
+import asyncio
+from datetime import datetime
+from decimal import Decimal
+from itertools import zip_longest
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
+
 from app.api.deps import get_comparison_service, get_kupi_client
 from app.clients.kupi import KupiClient, KupiDeal
 from app.models.comparison import (
@@ -7,9 +13,87 @@ from app.models.comparison import (
     BasketComparisonResponse,
     ComparisonResponse,
 )
+from app.models.enums import StoreType, UnitType
+from app.models.product import Facet, FoundProduct
 from app.services.comparator import DEFAULT_LIMIT, PriceComparisonService
+from app.services.product_search import base_unit
+from app.services.suggestions import Suggestion, all_suggestions, kinds, related
 
 router = APIRouter()
+
+
+class ListedProduct(BaseModel):
+    """One row of the search page."""
+
+    store: StoreType
+    product_id: str
+    name: str
+    price: Decimal
+    original_price: Optional[Decimal] = None
+    unit: UnitType = Field(..., description="What unit_price is per: kg, l or a piece")
+    unit_price: Optional[Decimal] = None
+    pack: Optional[Decimal] = Field(default=None, description="Pack size in that unit")
+    url: Optional[str] = None
+    section: Optional[str] = None
+    secondary: bool = False
+
+    @classmethod
+    def of(cls, product: FoundProduct) -> "ListedProduct":
+        pack = round(product.price / product.unit_price, 3) if product.unit_price else None
+        shown = product.model_dump(include=set(cls.model_fields) - {"unit", "pack"})
+        return cls(**shown, unit=base_unit(product), pack=pack)
+
+
+class ProductList(BaseModel):
+    """Both stores' products in one list, best value first."""
+
+    query: str
+    verified: bool = Field(..., description="False when the products are only the stores' own text matches")
+    filters: List[str] = Field(default_factory=list)
+    facets: List[Facet] = Field(default_factory=list)
+    kinds: List[Suggestion] = Field(default_factory=list, description="Narrower searches, for a broad one like cheese")
+    related: List[Suggestion] = Field(default_factory=list)
+    total: int
+    products: List[ListedProduct]
+    prices_updated_at: Optional[datetime] = None
+
+
+@router.get("/suggestions", response_model=List[Suggestion])
+def suggestions() -> List[Suggestion]:
+    """Every search the app understands, for suggesting while typing."""
+    return all_suggestions()
+
+
+@router.get("/list", response_model=ProductList)
+async def list_products(
+    q: str = Query(..., min_length=1, max_length=100),
+    filters: Optional[str] = Query(default=None, description="Comma-separated labels; replaces those the query implies"),
+    limit: int = Query(default=40, ge=1, le=2000),
+    comparator: PriceComparisonService = Depends(get_comparison_service),
+) -> ProductList:
+    """The search page: products of one type from both stores, ranked together."""
+    query = q.strip()
+    chosen = None if filters is None else [f.strip() for f in filters.split(",") if f.strip()]
+    found = await asyncio.to_thread(comparator.search.search, query, chosen)
+    if found.type is None:
+        matches = await comparator.compare_single_item(query)
+        # Unranked, so take turns: each store's own first match, then each second one
+        pairs = zip_longest(matches.rohlik_ranked, matches.kosik_ranked)
+        products = [p for pair in pairs for p in pair if p is not None]
+    else:
+        products = found.products
+    stamps = comparator.prices.fetched_at()
+    return ProductList(
+        query=query,
+        verified=found.type is not None,
+        filters=found.filters,
+        facets=found.facets,
+        kinds=kinds(found.type) if found.type else [],
+        related=related(found.type) if found.type else [],
+        total=len(products),
+        products=[ListedProduct.of(p) for p in products[:limit]],
+        prices_updated_at=min(stamps.values()) if stamps and found.type else None,
+    )
 
 
 @router.get("", response_model=ComparisonResponse)

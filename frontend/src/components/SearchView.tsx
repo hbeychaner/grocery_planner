@@ -1,0 +1,381 @@
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Search, X } from "lucide-react";
+import { STORE_NAMES, useLang, useMoney } from "../i18n";
+import { Chip, ChipRow, ErrorNotice, Notice, PriceRow } from "./ui";
+
+interface Suggestion {
+  en: string;
+  cs: string;
+  words: string[];
+  tracked: boolean;
+}
+interface Facet {
+  label: string;
+  name_en: string;
+  name_cs: string;
+  count: number;
+  active: boolean;
+  is_form: boolean;
+}
+interface ListedProduct {
+  store: string;
+  product_id: string;
+  name: string;
+  price: string;
+  original_price: string | null;
+  unit: string;
+  unit_price: string | null;
+  pack: string | null;
+  url: string | null;
+  section: string | null;
+  secondary: boolean;
+}
+interface ProductList {
+  query: string;
+  verified: boolean;
+  filters: string[];
+  facets: Facet[];
+  kinds: Suggestion[];
+  related: Suggestion[];
+  total: number;
+  products: ListedProduct[];
+  prices_updated_at: string | null;
+}
+
+const PAGE = 40;
+const EVERYTHING = 2000;
+const COMMON = ["butter", "whole milk", "eggs", "bananas", "white yogurt", "chicken breast", "cheese", "ground coffee"];
+const RECENT_KEY = "gp_recent";
+const MAX_RECENT = 6;
+
+/** Lower case without accents, as the server compares words. */
+const plain = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .trim();
+
+function readRecent(): string[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]");
+    return Array.isArray(saved) ? saved.filter((s): s is string => typeof s === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** What the address bar asks for, so that the back button and shared links work. */
+function readAddress(): { query: string; filters: string[] | null } {
+  const params = new URLSearchParams(window.location.search);
+  const filters = params.get("filters");
+  return { query: params.get("q") ?? "", filters: filters === null ? null : filters.split(",").filter(Boolean) };
+}
+
+export function SearchView() {
+  const { lang, t } = useLang();
+  const { unitName, pack, date } = useMoney();
+  const [address, setAddress] = useState(readAddress);
+  const [text, setText] = useState(address.query);
+  const [typing, setTyping] = useState(false);
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [recent, setRecent] = useState(readRecent);
+  const [list, setList] = useState<ProductList | null>(null);
+  const [limit, setLimit] = useState(PAGE);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+
+  // Loaded once and matched on the phone, so that suggestions keep up with typing on a poor connection
+  useEffect(() => {
+    fetch("/api/v1/compare/suggestions")
+      .then((r) => (r.ok ? r.json() : []))
+      .then(setSuggestions)
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const onBack = () => {
+      if (window.location.pathname !== "/") return;
+      const next = readAddress();
+      setAddress(next);
+      setText(next.query);
+      setTyping(false);
+      setLimit(PAGE);
+    };
+    window.addEventListener("popstate", onBack);
+    return () => window.removeEventListener("popstate", onBack);
+  }, []);
+
+  useEffect(() => {
+    if (!address.query) {
+      setList(null);
+      setError("");
+      setLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    const params = new URLSearchParams({ q: address.query, limit: String(limit) });
+    if (address.filters) params.set("filters", address.filters.join(","));
+    setLoading(true);
+    setError("");
+    fetch(`/api/v1/compare/list?${params}`, { signal: controller.signal })
+      .then(async (r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        setList(await r.json());
+        setLoading(false);
+      })
+      .catch((e: Error) => {
+        if (e.name === "AbortError") return;
+        setError(t("Prices could not be loaded. Check your connection and try again.", "Ceny se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu."));
+        setLoading(false);
+      });
+    return () => controller.abort();
+    // The language only changes the wording of a later error
+  }, [address, limit]);
+
+  function go(query: string, filters: string[] | null, replace = false) {
+    const params = new URLSearchParams();
+    if (query) params.set("q", query);
+    if (filters) params.set("filters", filters.join(","));
+    const url = params.size ? `/?${params}` : "/";
+    if (replace) window.history.replaceState({}, "", url);
+    else window.history.pushState({}, "", url);
+    setAddress({ query, filters });
+    setLimit(PAGE);
+  }
+
+  function search(term: string) {
+    const query = term.trim();
+    if (!query) return;
+    const next = [query, ...recent.filter((r) => plain(r) !== plain(query))].slice(0, MAX_RECENT);
+    setRecent(next);
+    try {
+      localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+    } catch {
+      // Private browsing: recent searches last until the page closes
+    }
+    setText(query);
+    setTyping(false);
+    input.current?.blur();
+    if (query !== address.query || address.filters) setList(null);
+    go(query, null);
+    window.scrollTo({ top: 0 });
+  }
+
+  function clear() {
+    setText("");
+    setTyping(false);
+    go("", null);
+    input.current?.focus();
+  }
+
+  function toggle(facet: Facet) {
+    if (!list) return;
+    const forms = new Set(list.facets.filter((f) => f.is_form).map((f) => f.label));
+    const kept = list.filters.filter((f) => f !== facet.label && !(facet.is_form && forms.has(f)));
+    go(address.query, facet.active ? kept : [...kept, facet.label], true);
+  }
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    search(text);
+  }
+
+  const nameOf = (s: Suggestion) => (lang === "cs" ? s.cs : s.en);
+  const matches = useMemo(() => {
+    const typed = plain(text);
+    if (!typed) return [];
+    const rank = (s: Suggestion) => {
+      if (s.words.some((w) => w.startsWith(typed))) return s.tracked ? 0 : 1;
+      return s.words.some((w) => w.includes(` ${typed}`)) ? 2 : 3;
+    };
+    return suggestions
+      .map((s) => ({ s, rank: rank(s) }))
+      .filter((m) => m.rank < 3)
+      .sort((a, b) => a.rank - b.rank || a.s.en.length - b.s.en.length)
+      .slice(0, 10)
+      .map((m) => m.s);
+  }, [suggestions, text]);
+  const common = COMMON.map((en) => suggestions.find((s) => s.en === en)).filter((s): s is Suggestion => !!s);
+
+  const showResults = address.query !== "" && !typing;
+  const facets = list?.facets ?? [];
+  const sectionName = (label: string) => {
+    const facet = facets.find((f) => f.label === label);
+    return facet ? t(facet.name_en, facet.name_cs) : label;
+  };
+
+  return (
+    <div className={showResults ? "" : "pt-6 sm:pt-12"}>
+      {!showResults && !text && (
+        <h1 className="mb-5 text-[27px] leading-tight font-bold tracking-tight text-slate-900">
+          {t("What are you looking at?", "Co si vybíráte?")}
+        </h1>
+      )}
+      <form onSubmit={submit} role="search" className="sticky top-0 z-10 -mx-4 px-4 py-3 bg-slate-50">
+        <div className="flex items-center h-14 rounded-2xl border-2 border-slate-300 bg-white pl-4 focus-within:border-indigo-600">
+          <Search aria-hidden className="w-5 h-5 shrink-0 text-slate-500" />
+          <input
+            ref={input}
+            type="text"
+            enterKeyHint="search"
+            autoComplete="off"
+            autoCapitalize="none"
+            aria-label={t("Product", "Produkt")}
+            placeholder={t("Butter, whole milk, eggs", "Máslo, plnotučné mléko, vejce")}
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setTyping(true);
+            }}
+            className="flex-1 min-w-0 h-full px-3 bg-transparent text-lg text-slate-900 placeholder:text-slate-500 outline-none"
+          />
+          {text && (
+            <button
+              type="button"
+              onClick={clear}
+              aria-label={t("Clear search", "Vymazat hledání")}
+              className="w-12 h-12 flex items-center justify-center text-slate-500 cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
+        </div>
+      </form>
+
+      {!showResults &&
+        (text ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {matches.map((s) => (
+              <Chip key={s.en} onClick={() => search(nameOf(s))}>
+                {nameOf(s)}
+              </Chip>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-5 space-y-6">
+            {recent.length > 0 && (
+              <ChipGroup title={t("Recent", "Nedávné")}>
+                {recent.map((r) => (
+                  <Chip key={r} onClick={() => search(r)}>
+                    {r}
+                  </Chip>
+                ))}
+              </ChipGroup>
+            )}
+            {common.length > 0 && (
+              <ChipGroup title={t("Common", "Časté")}>
+                {common.map((s) => (
+                  <Chip key={s.en} onClick={() => search(nameOf(s))}>
+                    {nameOf(s)}
+                  </Chip>
+                ))}
+              </ChipGroup>
+            )}
+          </div>
+        ))}
+
+      {showResults && (
+        <div aria-busy={loading}>
+          {error && <ErrorNotice>{error}</ErrorNotice>}
+          {loading && !list && <Notice>{t("Loading prices…", "Načítám ceny…")}</Notice>}
+          {list && !error && (
+            <>
+              {list.kinds.length > 0 && (
+                <ChipRow label={t("Kinds", "Druhy")}>
+                  {list.kinds.map((s) => (
+                    <Chip key={s.en} onClick={() => search(nameOf(s))}>
+                      {nameOf(s)}
+                    </Chip>
+                  ))}
+                </ChipRow>
+              )}
+              {facets.length > 0 && (
+                <ChipRow label={t("Filters", "Filtry")}>
+                  {[...facets].sort((a, b) => Number(b.active) - Number(a.active)).map((facet) => (
+                    <Chip key={facet.label} on={facet.active} onClick={() => toggle(facet)}>
+                      {t(facet.name_en, facet.name_cs)}
+                    </Chip>
+                  ))}
+                </ChipRow>
+              )}
+              {!list.verified && list.total > 0 && (
+                <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-base text-amber-900">
+                  {t(
+                    "We don't know this product yet. These are the stores' own matches, and some may be something else.",
+                    "Tento produkt zatím neznáme. Jde o výsledky hledání obchodů a některé mohou být něco jiného."
+                  )}
+                </p>
+              )}
+              {list.total === 0 ? (
+                <Notice>{t("Neither store has this in stock.", "Ani jeden obchod to nemá skladem.")}</Notice>
+              ) : (
+                <ol className={`mt-2 transition-opacity ${loading ? "opacity-50" : ""}`}>
+                  {list.products.map((p, i) => {
+                    const before = list.products[i - 1];
+                    const heading = p.secondary
+                      ? !before?.secondary && t("Mixes and combined products", "Směsi a kombinované výrobky")
+                      : p.section && p.section !== before?.section && sectionName(p.section);
+                    return (
+                      <Fragment key={`${p.store}-${p.product_id}`}>
+                        {heading && (
+                          <li className="pt-5 pb-1 text-base font-semibold text-slate-600 first-letter:uppercase">{heading}</li>
+                        )}
+                        <PriceRow
+                          row={{
+                            name: p.name,
+                            detail: [STORE_NAMES[p.store], p.pack && pack(Number(p.pack), p.unit)].filter(Boolean).join(" · "),
+                            price: Number(p.price),
+                            original: p.original_price ? Number(p.original_price) : null,
+                            unitPrice: p.unit_price ? Number(p.unit_price) : null,
+                            unit: unitName(p.unit),
+                            url: p.url,
+                          }}
+                        />
+                      </Fragment>
+                    );
+                  })}
+                </ol>
+              )}
+              {list.products.length < list.total && (
+                <button
+                  type="button"
+                  onClick={() => setLimit(EVERYTHING)}
+                  className="w-full h-12 mt-3 rounded-xl border border-slate-300 bg-white text-base font-medium text-indigo-700 cursor-pointer"
+                >
+                  {t(`Show all ${list.total}`, `Zobrazit všech ${list.total}`)}
+                </button>
+              )}
+              {list.related.length > 0 && (
+                <div className="mt-8">
+                  <ChipGroup title={t("Related", "Související")}>
+                    {list.related.map((s) => (
+                      <Chip key={s.en} onClick={() => search(nameOf(s))}>
+                        {nameOf(s)}
+                      </Chip>
+                    ))}
+                  </ChipGroup>
+                </div>
+              )}
+              {list.prices_updated_at && (
+                <p className="mt-8 text-sm text-slate-500">
+                  {t("Prices from", "Ceny z")} {date(list.prices_updated_at)}
+                </p>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ChipGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h2 className="mb-2 text-sm font-semibold text-slate-600">{title}</h2>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </section>
+  );
+}

@@ -47,3 +47,28 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 export function useLang() {
   return useContext(LanguageContext);
 }
+
+export const STORE_NAMES: Record<string, string> = { rohlik: "Rohlík", kosik: "Košík" };
+
+const BASE_UNITS: Record<string, string> = { g: "kg", ml: "l" };
+
+/** Prices, units and dates in the chosen language. */
+export function useMoney() {
+  const { lang, t } = useLang();
+  const locale = lang === "cs" ? "cs-CZ" : "en-GB";
+  const number = (value: number, digits: number) =>
+    value.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return {
+    money: (value: number) => `${number(value, 2)}\u00a0Kč`,
+    /** Unit prices are quoted per kilogram and litre even when the pack is in grams. */
+    unitName: (unit: string) =>
+      unit === "pcs" ? t("pc", "ks") : unit === "unknown" ? t("unit", "jedn.") : BASE_UNITS[unit] ?? unit,
+    pack: (size: number, unit: string) => {
+      const trim = (value: number) => Number(value.toPrecision(3)).toLocaleString(locale);
+      if (unit === "kg" && size < 1) return `${trim(size * 1000)} g`;
+      if (unit === "l" && size < 1) return `${trim(size * 1000)} ml`;
+      return unit === "unknown" ? "" : `${trim(size)} ${unit === "pcs" ? t("pcs", "ks") : unit}`;
+    },
+    date: (iso: string) => new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "long" }),
+  };
+}
