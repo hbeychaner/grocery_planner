@@ -76,7 +76,10 @@ export function WelcomeAuth({ googleOAuthEnabled, onAuthenticated }: WelcomeAuth
     <div className="min-h-dvh bg-slate-50 flex flex-col">
       <header className="border-b border-slate-200 bg-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <span className="text-lg font-bold text-slate-900">Grocery Planner</span>
+          <span className="inline-flex items-center gap-2.5 text-lg font-bold text-slate-900">
+            <img src="/favicon.svg" alt="" className="w-8 h-8 rounded-lg shadow-xs" />
+            Grocery Planner
+          </span>
           <nav className="flex items-center gap-4 text-sm text-slate-600">
             <a href="/privacy" className="hover:text-slate-900 hover:underline">
               {t("Privacy Policy", "Soukromí")}

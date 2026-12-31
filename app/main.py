@@ -384,6 +384,25 @@ async def serve_google_verification() -> Response:
     )
 
 
+@app.get("/favicon.svg", include_in_schema=False)
+async def serve_favicon_svg() -> FileResponse:
+    """Serve the custom Prague Groceries SVG favicon."""
+    return FileResponse(frontend_dist_dir / "favicon.svg", media_type="image/svg+xml")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+@app.get("/apple-touch-icon.png", include_in_schema=False)
+async def serve_apple_touch_icon() -> FileResponse:
+    """Serve the 180x180 PNG icon for iOS Home Screen and legacy browsers."""
+    return FileResponse(frontend_dist_dir / "apple-touch-icon.png", media_type="image/png")
+
+
+@app.get("/site.webmanifest", include_in_schema=False)
+async def serve_webmanifest() -> FileResponse:
+    """Serve the PWA web app manifest."""
+    return FileResponse(frontend_dist_dir / "site.webmanifest", media_type="application/manifest+json")
+
+
 @app.get("/health", tags=["Health"])
 async def health_check() -> Dict[str, object]:
     """Service health check verifying stores and optional Ollama reachability."""

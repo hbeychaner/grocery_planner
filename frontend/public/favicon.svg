@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Prague Groceries icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="100%" stop-color="#312e81" />
+    </linearGradient>
+    <linearGradient id="cap" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+    <linearGradient id="nut" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Indigo rounded app badge -->
+  <rect width="64" height="64" rx="16" fill="url(#bg)" />
+
+  <!-- Acorn stem -->
+  <path d="M32 10 C32 10, 34 14, 32 17" fill="none" stroke="#fde68a" stroke-width="3.2" stroke-linecap="round" />
+
+  <!-- Acorn body (subtle globe meridian line inside as a nod to travel-acorn) -->
+  <path d="M17 28 C17 44, 24 52, 32 55 C40 52, 47 44, 47 28 Z" fill="url(#nut)" />
+  <path d="M32 28 C27 36, 27 46, 32 54.5" fill="none" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round" />
+  <path d="M20 37.5 C26 40, 38 40, 44 37.5" fill="none" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round" />
+
+  <!-- Woven grocery-basket acorn cap -->
+  <path d="M13 27 C13 19, 21 15, 32 15 C43 15, 51 19, 51 27 C51 29.5, 49 31, 46.5 31 L17.5 31 C15 31, 13 29.5, 13 27 Z" fill="url(#cap)" />
+  <!-- Subtle basket cross-hatch lines on cap -->
+  <path d="M20 20 L25 29 M28 17 L34 29 M37 17 L43 29 M44 20 L39 29 M35 17 L29 29 M26 17 L20 29" stroke="#92400e" stroke-opacity="0.32" stroke-width="1.5" stroke-linecap="round" />
+
+  <!-- Fresh emerald price-tag badge on lower right -->
+  <g transform="translate(36, 36)">
+    <path d="M3 2 L12.5 2 L21.5 11 C22.8 12.3, 22.8 14.4, 21.5 15.7 L15.7 21.5 C14.4 22.8, 12.3 22.8, 11 21.5 L2 12.5 L2 3 C2 2.4, 2.4 2, 3 2 Z" fill="#10b981" stroke="#312e81" stroke-width="2" stroke-linejoin="round" />
+    <circle cx="7.5" cy="7.5" r="2" fill="#ffffff" />
+  </g>
+</svg>
