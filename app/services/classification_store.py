@@ -96,6 +96,40 @@ class ClassificationService:
             stmt = select(ClassificationRecord).where(ClassificationRecord.needs_recheck.is_(True))
             return [(r.store, r.product_id) for r in session.scalars(stmt)]
 
+    def flag_incorrect(self, store: str, product_id: str, note: str = "") -> bool:
+        """Mark a product classification as needing admin review after a user report."""
+        now = datetime.now(timezone.utc)
+        reason = f"user report: {note.strip()}" if note.strip() else "user report: incorrect classification"
+        with Session(self.engine) as session:
+            rec = session.get(ClassificationRecord, (store, product_id))
+            if rec is None:
+                return False
+            old_type, old_status = rec.type, rec.status
+            rec.needs_recheck = True
+            rec.reason = reason[:200]
+            labels = list(
+                session.scalars(
+                    select(LabelRecord.label).where(
+                        LabelRecord.store == store, LabelRecord.product_id == product_id
+                    )
+                )
+            )
+            session.add(
+                HistoryRecord(
+                    store=store,
+                    product_id=product_id,
+                    old_type=old_type,
+                    new_type=old_type,
+                    old_status=old_status,
+                    new_status=old_status,
+                    labels=sorted(labels),
+                    reason=reason[:200],
+                    changed_at=now,
+                )
+            )
+            session.commit()
+            return True
+
     def apply_rules(self, rules: Optional[Rules] = None, dry_run: bool = False) -> List[Change]:
         """Classify every catalog product and return what changed.
 

@@ -1,8 +1,9 @@
 import html as html_lib
 import logging
 import re
+import time
 from decimal import Decimal
-from typing import List, Optional
+from typing import Dict, List, Optional, Tuple
 import httpx
 from pydantic import BaseModel
 
@@ -28,9 +29,11 @@ class KupiClient:
 
     BASE_URL = "https://www.kupi.cz"
 
-    def __init__(self, timeout: Optional[float] = None) -> None:
+    def __init__(self, timeout: Optional[float] = None, cache_ttl_seconds: int = 1800) -> None:
         self.timeout = timeout or settings.request_timeout_seconds
+        self.cache_ttl_seconds = cache_ttl_seconds
         self._client: Optional[httpx.AsyncClient] = None
+        self._cache: Dict[str, Tuple[float, List[KupiDeal]]] = {}
 
     async def _get_client(self) -> httpx.AsyncClient:
         if self._client is None or self._client.is_closed:
@@ -85,12 +88,22 @@ class KupiClient:
         if not query_cs or not query_cs.strip():
             return []
 
+        key = " ".join(query_cs.strip().lower().split())
+        now = time.monotonic()
+        cached = self._cache.get(key)
+        if cached is not None and now < cached[0]:
+            return list(cached[1][:limit])
+
         try:
             client = await self._get_client()
             resp = await client.get("/hledej", params={"f": query_cs.strip()})
             if resp.status_code != 200:
                 return []
-            return self._parse_html(resp.text, limit=limit)
+            deals = self._parse_html(resp.text, limit=max(limit, 20))
+            if len(self._cache) >= 500:
+                self._cache.clear()
+            self._cache[key] = (now + self.cache_ttl_seconds, deals)
+            return deals[:limit]
         except Exception as exc:
             logger.debug(f"Kupi.cz search failed for '{query_cs}': {exc}")
             return []

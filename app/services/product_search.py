@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.models.enums import StoreType, UnitType
 from app.models.product import Facet, FoundProduct, StoreProduct
-from app.services.catalog import CatalogService
+from app.services.catalog import CatalogService, ProductRecord
 from app.services.classification_store import ClassificationRecord, LabelRecord
 from app.services.names import label_name
 from app.services.product_typing import Rules, default_rules, resolve_query
@@ -164,14 +164,35 @@ class ProductSearchService:
             ):
                 labels.setdefault((store, product_id), []).append(label)
             rows = session.execute(
-                select(price.store, price.product_id, price.product, chosen.c.type)
+                select(
+                    price.store,
+                    price.product_id,
+                    price.product,
+                    chosen.c.type,
+                    ProductRecord.ean,
+                    ProductRecord.brand,
+                )
                 .join(chosen, and_(chosen.c.store == price.store, chosen.c.product_id == price.product_id))
+                .outerjoin(
+                    ProductRecord,
+                    and_(ProductRecord.store == price.store, ProductRecord.product_id == price.product_id),
+                )
                 .where(price.in_stock.is_(True))
             )
-            return [
-                FoundProduct(**data, type=product_type, labels=sorted(labels.get((store, product_id), [])))
-                for store, product_id, data, product_type in rows
-            ]
+            results: List[FoundProduct] = []
+            for store, product_id, data, product_type, ean, catalog_brand in rows:
+                payload = dict(data)
+                if not payload.get("brand") and catalog_brand:
+                    payload["brand"] = catalog_brand
+                results.append(
+                    FoundProduct(
+                        **payload,
+                        ean=ean,
+                        type=product_type,
+                        labels=sorted(labels.get((store, product_id), [])),
+                    )
+                )
+            return results
 
     @staticmethod
     def _ranked(products: List[FoundProduct], sections: Sequence[str]) -> List[FoundProduct]:

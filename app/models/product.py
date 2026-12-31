@@ -51,6 +51,7 @@ class StoreProduct(BaseModel):
 class FoundProduct(StoreProduct):
     """A product with what is known about it."""
 
+    ean: Optional[str] = Field(default=None, description="Product barcode (EAN) when known")
     type: Optional[str] = Field(default=None, description="Product type")
     labels: List[str] = Field(default_factory=list, description="Labels such as bio or frozen")
     section: Optional[str] = Field(default=None, description="Label of the group it is listed under, e.g. fresh")
