@@ -45,6 +45,61 @@ class StoreSearchCache:
         self._entries[key] = (time.monotonic() + self.ttl_seconds, limit, list(products))
 
 
+_LAUNDRY_RE = re.compile(
+    r"prac[ií]|pran[ií]|aviv[aá][zž]|persil|ariel|coccolino|lenor|perwoll|woolite|lovela|savo\s+prac",
+    re.IGNORECASE,
+)
+
+
+def parse_unit_string(unit_str: str) -> UnitType:
+    """Map raw store unit text to a standardized UnitType enum."""
+    cleaned = unit_str.strip().lower()
+    if any(tok in cleaned for tok in ("dávk", "davk", "wash", "dose", "praní", "prani")):
+        return UnitType.WASH
+    if "kg" in cleaned or "kilo" in cleaned:
+        return UnitType.KILOGRAM
+    if "ml" in cleaned:
+        return UnitType.MILLILITER
+    if "g" in cleaned or "gram" in cleaned:
+        return UnitType.GRAM
+    if "l" in cleaned or "litr" in cleaned:
+        return UnitType.LITER
+    if "ks" in cleaned or "kus" in cleaned or "pc" in cleaned:
+        return UnitType.PIECE
+    return UnitType.UNKNOWN
+
+
+def normalize_detergent_wash_unit(
+    name: str,
+    price: Decimal,
+    unit_type: UnitType,
+    unit_price: Optional[Decimal],
+) -> UnitType:
+    """Detect laundry detergents whose store unit_price is per wash/dose despite a kg/l pack label."""
+    if unit_type not in (UnitType.KILOGRAM, UnitType.LITER, UnitType.GRAM, UnitType.MILLILITER):
+        return unit_type
+    if unit_price is None or unit_price <= 0 or price <= 0:
+        return unit_type
+    if not _LAUNDRY_RE.search(name):
+        return unit_type
+
+    match = re.search(r"(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l)\b", name.lower())
+    if not match:
+        return unit_type
+    qty = Decimal(match.group(1).replace(",", "."))
+    unit = match.group(2)
+    if qty <= 0:
+        return unit_type
+    base_qty = qty / Decimal("1000") if unit in ("g", "ml") else qty
+    if base_qty <= 0:
+        return unit_type
+    implied_per_base = price / base_qty
+    # If the true per-kg/l price is >3x higher than the reported unit_price, the unit_price is per wash/dose
+    if implied_per_base > unit_price * Decimal("3"):
+        return UnitType.WASH
+    return unit_type
+
+
 def normalize_piece_unit_price(
     name: str,
     textual_amount: str,

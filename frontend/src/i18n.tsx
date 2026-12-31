@@ -62,7 +62,13 @@ export function useMoney() {
     money: (value: number) => `${number(value, 2)}\u00a0Kč`,
     /** Unit prices are quoted per kilogram and litre even when the pack is in grams. */
     unitName: (unit: string) =>
-      unit === "pcs" ? t("pc", "ks") : unit === "unknown" ? t("unit", "jedn.") : BASE_UNITS[unit] ?? unit,
+      unit === "pcs"
+        ? t("pc", "ks")
+        : unit === "wash"
+          ? t("wash", "dávka")
+          : unit === "unknown"
+            ? t("unit", "jedn.")
+            : BASE_UNITS[unit] ?? unit,
     pack: (size: number, unit: string) => {
       const trim = (value: number) => Number(value.toPrecision(3)).toLocaleString(locale);
       if (unit === "kg" && size < 1) return `${trim(size * 1000)} g`;

@@ -4,7 +4,13 @@ import time
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
 import httpx
-from app.clients.base import BaseStoreClient, StoreSearchCache, normalize_piece_unit_price
+from app.clients.base import (
+    BaseStoreClient,
+    StoreSearchCache,
+    normalize_detergent_wash_unit,
+    normalize_piece_unit_price,
+    parse_unit_string,
+)
 from app.clients.rohlik_location import RohlikLocationError, set_delivery_location
 from app.core.config import settings
 from app.models.enums import StoreType, UnitType
@@ -276,6 +282,12 @@ class RohlikStoreClient(BaseStoreClient):
             unit_type=unit_type,
             unit_price=unit_price,
         )
+        unit_type = normalize_detergent_wash_unit(
+            name=name,
+            price=price,
+            unit_type=unit_type,
+            unit_price=unit_price,
+        )
 
         # Direct link
         link_path = item.get("link") or ""
@@ -312,15 +324,4 @@ class RohlikStoreClient(BaseStoreClient):
 
     def _normalize_unit(self, unit_str: str) -> UnitType:
         """Map text unit string to standardized UnitType enum."""
-        unit_str = unit_str.strip().lower()
-        if "kg" in unit_str or "kilo" in unit_str:
-            return UnitType.KILOGRAM
-        if "ml" in unit_str:
-            return UnitType.MILLILITER
-        if "g" in unit_str or "gram" in unit_str:
-            return UnitType.GRAM
-        if "l" in unit_str or "litr" in unit_str:
-            return UnitType.LITER
-        if "ks" in unit_str or "kus" in unit_str or "pc" in unit_str:
-            return UnitType.PIECE
-        return UnitType.UNKNOWN
+        return parse_unit_string(unit_str)

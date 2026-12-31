@@ -16,6 +16,7 @@ class UnitType(str, Enum):
     LITER = "l"
     MILLILITER = "ml"
     PIECE = "pcs"
+    WASH = "wash"
     UNKNOWN = "unknown"
 
 

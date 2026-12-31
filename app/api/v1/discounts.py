@@ -4,6 +4,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from pydantic import BaseModel, Field
 
 from app.api.deps import get_price_history_service, get_product_search, get_store_prices
+from app.clients.base import normalize_detergent_wash_unit
 from app.models.enums import StoreType
 from app.models.product import ProductSale, StoreProduct
 from app.services.price_history import PriceHistoryService
@@ -98,6 +99,14 @@ async def get_active_discounts(
             continue
         best_sale, sales = _pick_best_sale(product, include_expiration=include_expiration)
         if best_sale:
+            fixed_unit = normalize_detergent_wash_unit(
+                name=product.name,
+                price=best_sale.price,
+                unit_type=product.unit_type,
+                unit_price=best_sale.unit_price or product.unit_price,
+            )
+            if fixed_unit != product.unit_type:
+                product = product.model_copy(update={"unit_type": fixed_unit})
             items.append(
                 DiscountedProductItem(
                     query=item, category=category.get(item), product=product, best_sale=best_sale, all_sales=sales
