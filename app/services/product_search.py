@@ -25,6 +25,9 @@ _BASE_UNITS = {UnitType.GRAM: UnitType.KILOGRAM, UnitType.MILLILITER: UnitType.L
 # Attribute groups where picking one sibling replaces another (in addition to form labels)
 _EXCLUSIVE_GROUPS: Tuple[Set[str], ...] = (
     {"whole", "semi_skimmed", "skimmed"},
+    {"fine", "semi_coarse", "coarse"},
+    {"free_range", "barn"},
+    {"salted", "unsalted"},
 )
 
 

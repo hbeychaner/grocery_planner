@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Search, X } from "lucide-react";
 import { STORE_NAMES, useLang, useMoney } from "../i18n";
-import { Chip, ChipRow, ErrorNotice, Notice, PriceRow } from "./ui";
+import { Chip, ChipRow, ErrorNotice, Notice, PriceRow, SegmentedChipGroup } from "./ui";
 
 interface Suggestion {
   en: string;
@@ -47,7 +47,12 @@ const EVERYTHING = 2000;
 const COMMON = ["butter", "whole milk", "eggs", "bananas", "white yogurt", "chicken breast", "cheese", "ground coffee"];
 const RECENT_KEY = "gp_recent";
 const MAX_RECENT = 6;
-const EXCLUSIVE_GROUPS: ReadonlyArray<ReadonlySet<string>> = [new Set(["whole", "semi_skimmed", "skimmed"])];
+const EXCLUSIVE_GROUPS: ReadonlyArray<{ id: string; en: string; cs: string; labels: ReadonlySet<string> }> = [
+  { id: "fat", en: "Fat content", cs: "Obsah tuku", labels: new Set(["whole", "semi_skimmed", "skimmed"]) },
+  { id: "flour", en: "Flour type", cs: "Typ mouky", labels: new Set(["fine", "semi_coarse", "coarse"]) },
+  { id: "eggs", en: "Farming", cs: "Chov", labels: new Set(["free_range", "barn"]) },
+  { id: "salt", en: "Salting", cs: "Solení", labels: new Set(["salted", "unsalted"]) },
+];
 
 /** Lower case without accents, as the server compares words. */
 const plain = (text: string) =>
@@ -193,7 +198,7 @@ export function SearchView() {
     }
     const exclusive = facet.is_form
       ? forms
-      : EXCLUSIVE_GROUPS.find((g) => g.has(facet.label));
+      : EXCLUSIVE_GROUPS.find((g) => g.labels.has(facet.label))?.labels;
     const kept = list.filters.filter((f) => f !== facet.label && !(exclusive && exclusive.has(f)));
     go(address.query, [...kept, facet.label], true);
   }
@@ -232,6 +237,41 @@ export function SearchView() {
     const facet = facets.find((f) => f.label === label);
     return facet ? t(facet.name_en, facet.name_cs) : label;
   };
+
+  const groupedFacets = useMemo(() => {
+    const formFacets = facets.filter((f) => f.is_form);
+    const used = new Set<string>();
+    const exclusiveGroups: Array<{ id: string; label: string; tone: "sky" | "violet"; facets: Facet[] }> = [];
+
+    if (formFacets.length >= 2) {
+      exclusiveGroups.push({
+        id: "form",
+        label: t("Form", "Forma"),
+        tone: "sky",
+        facets: formFacets,
+      });
+      for (const f of formFacets) used.add(f.label);
+    }
+
+    for (const grp of EXCLUSIVE_GROUPS) {
+      const members = facets.filter((f) => !used.has(f.label) && grp.labels.has(f.label));
+      if (members.length >= 2) {
+        exclusiveGroups.push({
+          id: grp.id,
+          label: t(grp.en, grp.cs),
+          tone: "violet",
+          facets: members,
+        });
+        for (const f of members) used.add(f.label);
+      }
+    }
+
+    const standalone = facets
+      .filter((f) => !used.has(f.label))
+      .sort((a, b) => Number(b.active) - Number(a.active));
+
+    return { exclusiveGroups, standalone };
+  }, [facets, lang]);
 
   // Summary of cheapest unit price per store across primary (non-secondary) items
   const storeSummary = useMemo(() => {
@@ -370,7 +410,22 @@ export function SearchView() {
                       {t("Clear", "Vymazat")}
                     </button>
                   )}
-                  {[...facets].sort((a, b) => Number(b.active) - Number(a.active)).map((facet) => (
+                  {groupedFacets.exclusiveGroups.map((group) => (
+                    <SegmentedChipGroup
+                      key={group.id}
+                      label={group.label}
+                      tone={group.tone}
+                      items={group.facets.map((facet) => ({
+                        key: facet.label,
+                        label: t(facet.name_en, facet.name_cs),
+                        on: facet.active,
+                        subtle: !facet.active && facet.count === 0,
+                        count: facet.count > 0 ? facet.count : undefined,
+                        onClick: () => toggle(facet),
+                      }))}
+                    />
+                  ))}
+                  {groupedFacets.standalone.map((facet) => (
                     <Chip
                       key={facet.label}
                       on={facet.active}

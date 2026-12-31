@@ -63,6 +63,70 @@ export function Chip({
   );
 }
 
+/** Connected, color-coded pill track for mutually exclusive filter options (pick one, or tap again to clear). */
+export function SegmentedChipGroup({
+  label,
+  tone = "sky",
+  items,
+}: {
+  label: string;
+  tone?: "sky" | "violet";
+  items: Array<{
+    key: string;
+    label: string;
+    on: boolean;
+    subtle?: boolean;
+    count?: number;
+    onClick: () => void;
+  }>;
+}) {
+  const trackCls =
+    tone === "sky"
+      ? "border-sky-200 bg-sky-50/80"
+      : "border-violet-200 bg-violet-50/80";
+  const activeCls =
+    tone === "sky"
+      ? "bg-sky-600 text-white shadow-xs"
+      : "bg-violet-600 text-white shadow-xs";
+  const idleCls =
+    tone === "sky"
+      ? "text-sky-900/80 hover:bg-sky-100/80"
+      : "text-violet-900/80 hover:bg-violet-100/80";
+  const activeCountCls = tone === "sky" ? "text-sky-100" : "text-violet-100";
+  const idleCountCls = tone === "sky" ? "text-sky-600/70" : "text-violet-600/70";
+
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className={`shrink-0 inline-flex items-center rounded-full border p-0.5 gap-0.5 ${trackCls}`}
+    >
+      {items.map((item) => (
+        <button
+          key={item.key}
+          type="button"
+          aria-pressed={item.on}
+          onClick={item.onClick}
+          className={`h-9 sm:h-8 px-3 rounded-full text-[15px] sm:text-sm font-medium whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 transition-colors ${
+            item.on
+              ? activeCls
+              : item.subtle
+                ? "text-slate-400 hover:text-slate-600"
+                : idleCls
+          }`}
+        >
+          <span>{item.label}</span>
+          {item.count !== undefined && (
+            <span className={`text-xs tabular-nums ${item.on ? activeCountCls : idleCountCls}`}>
+              {item.count}
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** Horizontal scroll row on mobile with edge-fade affordance; wraps cleanly on desktop. */
 export function ChipRow({ label, children }: { label: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
