@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Replaced legacy DuckDNS deployment config with custom `PUBLIC_DOMAIN` (`praguegroceries.travel-acorn.com`) and added permanent `www.` → canonical HTTPS redirect in Caddy.
+- Upgraded `WelcomeAuth.tsx` into a public bilingual landing page describing Grocery Planner's features, Google Sign-In scope, and legal links (`/privacy`, `/terms`) to satisfy Google OAuth Branding Verification.
 
 ## [0.2.1] - 2026-11-21
 
