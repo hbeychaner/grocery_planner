@@ -99,6 +99,8 @@ export function Picker({ label, placeholder, options, value, onChange }: PickerP
       {open && (
         <div className="absolute z-10 inset-x-0 top-full mt-1 rounded-lg border border-slate-300 bg-white shadow-lg">
           <input
+            id={`${listId}-input`}
+            name={`${listId}-input`}
             autoFocus
             role="combobox"
             aria-expanded

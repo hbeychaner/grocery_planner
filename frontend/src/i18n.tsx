@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type AppLang = "en" | "cs";
 
@@ -32,6 +32,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       // ignore storage errors
     }
   }
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title =
+      lang === "cs" ? "Nákupní plánovač — ceny v Praze" : "Grocery Planner — Prague prices";
+  }, [lang]);
 
   function t(en: string, cs: string): string {
     return lang === "cs" ? cs : en;

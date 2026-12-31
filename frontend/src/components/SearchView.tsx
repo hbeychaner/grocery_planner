@@ -283,6 +283,8 @@ export function SearchView() {
           <Search aria-hidden className="w-5 h-5 shrink-0 text-slate-500" />
           <input
             ref={input}
+            id="prices-search"
+            name="q"
             type="text"
             enterKeyHint="search"
             autoComplete="off"

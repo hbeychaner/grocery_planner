@@ -230,6 +230,8 @@ function ProductCard({ item, options, names, onSaved }: { item: Item; options: O
 
         {type && offered.length > MANY_LABELS && (
           <input
+            id={`review-label-search-${item.store}-${item.product_id}`}
+            name="labelQuery"
             className={`${inputCls} w-full sm:w-72`}
             aria-label={t("Search labels", "Hledat štítky")}
             placeholder={t("Search labels", "Hledat štítky")}
@@ -426,7 +428,15 @@ export function ReviewView() {
       </div>
 
       <div className="flex flex-wrap gap-2 items-center">
-        <input className={inputCls} placeholder={t("Filter by name", "Filtrovat podle názvu")} value={query} onChange={(e) => change(() => setQuery(e.target.value))} />
+        <input
+          id="review-name-filter"
+          name="reviewQuery"
+          aria-label={t("Filter by name", "Filtrovat podle názvu")}
+          className={inputCls}
+          placeholder={t("Filter by name", "Filtrovat podle názvu")}
+          value={query}
+          onChange={(e) => change(() => setQuery(e.target.value))}
+        />
         {mode === "audit" && (
           <>
             <Picker
@@ -441,7 +451,14 @@ export function ReviewView() {
               value={type}
               onChange={(next) => change(() => setType(next))}
             />
-            <select className={inputCls} aria-label={t("Status", "Stav")} value={status} onChange={(e) => change(() => setStatus(e.target.value))}>
+            <select
+              id="review-status-filter"
+              name="reviewStatus"
+              className={inputCls}
+              aria-label={t("Status", "Stav")}
+              value={status}
+              onChange={(e) => change(() => setStatus(e.target.value))}
+            >
               <option value="">{t("Any status", "Jakýkoli stav")}</option>
               <option value="automatic">{names.statusName("automatic")}</option>
               <option value="manual">

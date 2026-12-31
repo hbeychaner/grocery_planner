@@ -197,8 +197,8 @@ export function ManualPricesView() {
       <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-5 space-y-5">
         <div className="grid md:grid-cols-2 gap-5">
           <div>
-            <label className={labelCls}>{t("Grocer", "Obchod")}</label>
-            <select className={inputCls} value={grocerId ?? ""} onChange={(e) => setGrocerId(Number(e.target.value))}>
+            <label htmlFor="manual-grocer" className={labelCls}>{t("Grocer", "Obchod")}</label>
+            <select id="manual-grocer" name="grocer_id" className={inputCls} value={grocerId ?? ""} onChange={(e) => setGrocerId(Number(e.target.value))}>
               {grocers.length === 0 && <option value="">{t("No grocers yet", "Zatím žádné obchody")}</option>}
               {grocers.map((g) => (
                 <option key={g.id} value={g.id}>
@@ -208,6 +208,9 @@ export function ManualPricesView() {
             </select>
             <div className="flex gap-2 mt-2">
               <input
+                id="manual-new-grocer"
+                name="new_grocer"
+                aria-label={t("New grocer name", "Název nového obchodu")}
                 className={inputCls}
                 placeholder={t("New grocer, e.g. Albert", "Nový obchod, např. Albert")}
                 value={newGrocer}
@@ -226,8 +229,10 @@ export function ManualPricesView() {
           </div>
 
           <div>
-            <label className={labelCls}>{t("Product", "Produkt")}</label>
+            <label htmlFor="manual-product-search" className={labelCls}>{t("Product", "Produkt")}</label>
             <input
+              id="manual-product-search"
+              name="product_search"
               className={inputCls}
               placeholder={t("Search tracked products…", "Hledat produkty…")}
               value={search}
@@ -254,7 +259,14 @@ export function ManualPricesView() {
             {search.trim() && !exact && (
               <div className="mt-2 flex gap-2 items-center text-xs">
                 <span className="text-slate-500">{t("Not found?", "Nenalezeno?")}</span>
-                <select className="rounded-lg border border-slate-200 px-2 py-1" value={newItemCategory} onChange={(e) => setNewItemCategory(e.target.value)}>
+                <select
+                  id="manual-new-item-category"
+                  name="new_item_category"
+                  aria-label={t("Category for new item", "Kategorie nové položky")}
+                  className="rounded-lg border border-slate-200 px-2 py-1"
+                  value={newItemCategory}
+                  onChange={(e) => setNewItemCategory(e.target.value)}
+                >
                   {categories.map((c) => (
                     <option key={c.category} value={c.category}>
                       {c.display_name}
@@ -279,14 +291,14 @@ export function ManualPricesView() {
 
         <div className="grid md:grid-cols-4 gap-4">
           <div>
-            <label className={labelCls}>{t("Date", "Datum")}</label>
-            <input type="date" className={inputCls} value={date} max={today()} onChange={(e) => setDate(e.target.value)} />
+            <label htmlFor="manual-date" className={labelCls}>{t("Date", "Datum")}</label>
+            <input id="manual-date" name="recorded_on" type="date" className={inputCls} value={date} max={today()} onChange={(e) => setDate(e.target.value)} />
           </div>
           <div>
-            <label className={labelCls}>{t("Price per unit (CZK)", "Cena za jednotku (Kč)")}</label>
+            <label htmlFor="manual-unit-price" className={labelCls}>{t("Price per unit (CZK)", "Cena za jednotku (Kč)")}</label>
             <div className="flex gap-2">
-              <input className={inputCls} inputMode="decimal" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder="e.g. 89.90" />
-              <select className="rounded-lg border border-slate-200 px-2 text-sm" value={unitType} onChange={(e) => setUnitType(e.target.value)}>
+              <input id="manual-unit-price" name="unit_price" className={inputCls} inputMode="decimal" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder="e.g. 89.90" />
+              <select id="manual-unit-type" name="unit_type" aria-label={t("Unit type", "Jednotka")} className="rounded-lg border border-slate-200 px-2 text-sm" value={unitType} onChange={(e) => setUnitType(e.target.value)}>
                 <option value="kg">/ kg</option>
                 <option value="l">/ l</option>
                 <option value="pcs">/ pcs</option>
@@ -294,14 +306,14 @@ export function ManualPricesView() {
             </div>
           </div>
           <div>
-            <label className={labelCls}>{t("…or shelf price (CZK)", "…nebo cena balení (Kč)")}</label>
-            <input className={inputCls} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="e.g. 29.90" />
+            <label htmlFor="manual-shelf-price" className={labelCls}>{t("…or shelf price (CZK)", "…nebo cena balení (Kč)")}</label>
+            <input id="manual-shelf-price" name="price" className={inputCls} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="e.g. 29.90" />
           </div>
           <div>
-            <label className={labelCls}>{t("Package size", "Velikost balení")}</label>
+            <label htmlFor="manual-package-size" className={labelCls}>{t("Package size", "Velikost balení")}</label>
             <div className="flex gap-2">
-              <input className={inputCls} inputMode="decimal" value={size} onChange={(e) => setSize(e.target.value)} placeholder="e.g. 500" />
-              <select className="rounded-lg border border-slate-200 px-2 text-sm" value={sizeUnit} onChange={(e) => setSizeUnit(e.target.value)}>
+              <input id="manual-package-size" name="package_size" className={inputCls} inputMode="decimal" value={size} onChange={(e) => setSize(e.target.value)} placeholder="e.g. 500" />
+              <select id="manual-package-unit" name="package_unit" aria-label={t("Package unit", "Jednotka balení")} className="rounded-lg border border-slate-200 px-2 text-sm" value={sizeUnit} onChange={(e) => setSizeUnit(e.target.value)}>
                 {["g", "kg", "ml", "l", "pcs"].map((u) => (
                   <option key={u}>{u}</option>
                 ))}
@@ -319,8 +331,8 @@ export function ManualPricesView() {
 
         <div className="grid md:grid-cols-2 gap-4">
           <div>
-            <label className={labelCls}>{t("Product name on the label (optional)", "Název na etiketě (volitelné)")}</label>
-            <input className={inputCls} value={productName} onChange={(e) => setProductName(e.target.value)} />
+            <label htmlFor="manual-product-name" className={labelCls}>{t("Product name on the label (optional)", "Název na etiketě (volitelné)")}</label>
+            <input id="manual-product-name" name="product_name" className={inputCls} value={productName} onChange={(e) => setProductName(e.target.value)} />
           </div>
         </div>
 
