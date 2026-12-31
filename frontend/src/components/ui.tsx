@@ -3,12 +3,29 @@ import { useMoney } from "../i18n";
 
 export interface PricedRow {
   name: string;
+  store?: string;
   detail: string;
   price: number;
   unitPrice?: number | null;
   unit: string;
   original?: number | null;
+  discountPct?: number | null;
   url?: string | null;
+}
+
+const STORE_BADGE: Record<string, { label: string; cls: string }> = {
+  rohlik: { label: "Rohlík", cls: "bg-emerald-50 text-emerald-800 border-emerald-200" },
+  kosik: { label: "Košík", cls: "bg-amber-50 text-amber-800 border-amber-200" },
+};
+
+export function StoreBadge({ store }: { store: string }) {
+  const info = STORE_BADGE[store];
+  if (!info) return null;
+  return (
+    <span className={`inline-flex items-center px-1.5 py-0.5 rounded-md border text-xs font-medium leading-none ${info.cls}`}>
+      {info.label}
+    </span>
+  );
 }
 
 /** A tappable suggestion or filter. */
@@ -86,33 +103,47 @@ export function ChipRow({ label, children }: { label: string; children: ReactNod
 /** Price and price per unit carry the same weight, because pack sizes differ. */
 export function PriceRow({ row }: { row: PricedRow }) {
   const { money } = useMoney();
+  const hasOriginal = row.original != null && row.original > row.price;
+  const computedPct =
+    row.discountPct ??
+    (hasOriginal && row.original ? Math.round(((row.original - row.price) / row.original) * 100) : null);
+  const showBadge = computedPct != null && computedPct >= 5;
+
   const content = (
     <>
       <span className="flex-1 min-w-0">
         <span className="block text-base font-medium leading-snug text-slate-900">{row.name}</span>
-        <span className="block mt-0.5 text-sm text-slate-500">
-          {row.detail}
-          {row.original != null && row.original > row.price && (
-            <>
-              {" · "}
+        <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-slate-500">
+          {row.store && <StoreBadge store={row.store} />}
+          {row.detail && <span>{row.detail}</span>}
+          {hasOriginal && row.original != null && (
+            <span className="text-slate-400">
+              {row.detail ? "· " : ""}
               <s>{money(row.original)}</s>
-            </>
+            </span>
           )}
         </span>
       </span>
-      <span className="shrink-0 text-right text-base font-semibold tabular-nums text-slate-900">
-        <span className="block">{money(row.price)}</span>
+      <span className="shrink-0 text-right tabular-nums">
+        <span className="flex items-center justify-end gap-1.5">
+          {showBadge && (
+            <span className="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 text-xs font-semibold leading-none">
+              −{computedPct}%
+            </span>
+          )}
+          <span className="text-base font-semibold text-slate-900">{money(row.price)}</span>
+        </span>
         {row.unitPrice != null && (
-          <span className="block">
+          <span className="block text-sm font-medium text-slate-600">
             {money(row.unitPrice)}/{row.unit}
           </span>
         )}
       </span>
     </>
   );
-  const cls = "flex items-center gap-4 min-h-16 py-3";
+  const cls = "flex items-center gap-4 min-h-16 py-3 hover:bg-slate-100/60 -mx-2 px-2 rounded-xl transition-colors";
   return (
-    <li className="border-b border-slate-200">
+    <li className="border-b border-slate-200 last:border-b-0">
       {row.url ? (
         <a href={row.url} target="_blank" rel="noopener noreferrer" className={cls}>
           {content}

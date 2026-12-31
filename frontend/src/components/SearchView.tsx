@@ -75,7 +75,7 @@ function readAddress(): { query: string; filters: string[] | null } {
 
 export function SearchView() {
   const { lang, t } = useLang();
-  const { unitName, pack, date } = useMoney();
+  const { money, unitName, pack, date } = useMoney();
   const [address, setAddress] = useState(readAddress);
   const [text, setText] = useState(address.query);
   const [typing, setTyping] = useState(false);
@@ -83,6 +83,8 @@ export function SearchView() {
   const [recent, setRecent] = useState(readRecent);
   const [list, setList] = useState<ProductList | null>(null);
   const [limit, setLimit] = useState(PAGE);
+  const [storeFilter, setStoreFilter] = useState<"all" | "rohlik" | "kosik">("all");
+  const [sortBy, setSortBy] = useState<"unit" | "price" | "discount">("unit");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -231,6 +233,44 @@ export function SearchView() {
     return facet ? t(facet.name_en, facet.name_cs) : label;
   };
 
+  // Summary of cheapest unit price per store across primary (non-secondary) items
+  const storeSummary = useMemo(() => {
+    if (!list || list.products.length === 0) return null;
+    const primary = list.products.filter((p) => !p.secondary && p.unit_price != null);
+    const pool = primary.length > 0 ? primary : list.products.filter((p) => p.unit_price != null);
+    const unitCounts = new Map<string, number>();
+    for (const p of pool) unitCounts.set(p.unit, (unitCounts.get(p.unit) ?? 0) + 1);
+    const mainUnit = [...unitCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+
+    let bestRohlik: number | null = null;
+    let bestKosik: number | null = null;
+    for (const p of pool) {
+      if (mainUnit && p.unit !== mainUnit) continue;
+      const val = Number(p.unit_price);
+      if (!Number.isFinite(val)) continue;
+      if (p.store === "rohlik" && (bestRohlik === null || val < bestRohlik)) bestRohlik = val;
+      if (p.store === "kosik" && (bestKosik === null || val < bestKosik)) bestKosik = val;
+    }
+    if (bestRohlik === null && bestKosik === null) return null;
+    return { mainUnit, bestRohlik, bestKosik };
+  }, [list]);
+
+  const displayedProducts = useMemo(() => {
+    if (!list) return [];
+    const byStore = storeFilter === "all" ? list.products : list.products.filter((p) => p.store === storeFilter);
+    if (sortBy === "unit") return byStore;
+    return [...byStore].sort((a, b) => {
+      if (a.secondary !== b.secondary) return Number(a.secondary) - Number(b.secondary);
+      if (sortBy === "price") return Number(a.price) - Number(b.price);
+      const disc = (p: ListedProduct) => {
+        const orig = p.original_price ? Number(p.original_price) : 0;
+        const cur = Number(p.price);
+        return orig > cur ? (orig - cur) / orig : 0;
+      };
+      return disc(b) - disc(a) || Number(a.unit_price ?? a.price) - Number(b.unit_price ?? b.price);
+    });
+  }, [list, storeFilter, sortBy]);
+
   return (
     <div className={showResults ? "" : "pt-6 sm:pt-12"}>
       {!showResults && !text && (
@@ -352,32 +392,110 @@ export function SearchView() {
               {list.total === 0 ? (
                 <Notice>{t("Neither store has this in stock.", "Ani jeden obchod to nemá skladem.")}</Notice>
               ) : (
-                <ol className={`mt-2 transition-opacity ${loading ? "opacity-50" : ""}`}>
-                  {list.products.map((p, i) => {
-                    const before = list.products[i - 1];
-                    const heading = p.secondary
-                      ? !before?.secondary && t("Mixes and combined products", "Směsi a kombinované výrobky")
-                      : p.section && p.section !== before?.section && sectionName(p.section);
-                    return (
-                      <Fragment key={`${p.store}-${p.product_id}`}>
-                        {heading && (
-                          <li className="pt-5 pb-1 text-base font-semibold text-slate-600 first-letter:uppercase">{heading}</li>
+                <>
+                  {storeSummary && (
+                    <div className="mt-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 tabular-nums">
+                        {storeSummary.bestRohlik !== null && (
+                          <span
+                            className={
+                              storeSummary.bestKosik === null || storeSummary.bestRohlik <= storeSummary.bestKosik
+                                ? "font-semibold text-emerald-800"
+                                : "text-slate-600"
+                            }
+                          >
+                            Rohlík {t("from", "od")} {money(storeSummary.bestRohlik)}
+                            {storeSummary.mainUnit ? `/${unitName(storeSummary.mainUnit)}` : ""}
+                          </span>
                         )}
-                        <PriceRow
-                          row={{
-                            name: p.name,
-                            detail: [STORE_NAMES[p.store], p.pack && pack(Number(p.pack), p.unit)].filter(Boolean).join(" · "),
-                            price: Number(p.price),
-                            original: p.original_price ? Number(p.original_price) : null,
-                            unitPrice: p.unit_price ? Number(p.unit_price) : null,
-                            unit: unitName(p.unit),
-                            url: p.url,
-                          }}
-                        />
-                      </Fragment>
-                    );
-                  })}
-                </ol>
+                        {storeSummary.bestKosik !== null && (
+                          <span
+                            className={
+                              storeSummary.bestRohlik === null || storeSummary.bestKosik <= storeSummary.bestRohlik
+                                ? "font-semibold text-amber-800"
+                                : "text-slate-600"
+                            }
+                          >
+                            Košík {t("from", "od")} {money(storeSummary.bestKosik)}
+                            {storeSummary.mainUnit ? `/${unitName(storeSummary.mainUnit)}` : ""}
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-xs text-slate-500 tabular-nums">
+                        {displayedProducts.length} / {list.total} {t("items", "položek")}
+                      </span>
+                    </div>
+                  )}
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <div
+                      role="group"
+                      aria-label={t("Store", "Obchod")}
+                      className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 text-sm"
+                    >
+                      {(["all", "rohlik", "kosik"] as const).map((s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          aria-pressed={storeFilter === s}
+                          onClick={() => setStoreFilter(s)}
+                          className={`px-3 py-1 rounded-lg font-medium cursor-pointer transition-colors ${
+                            storeFilter === s ? "bg-indigo-600 text-white" : "text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          {s === "all" ? t("All", "Vše") : STORE_NAMES[s]}
+                        </button>
+                      ))}
+                    </div>
+                    <label className="inline-flex items-center gap-1.5 text-sm text-slate-600">
+                      <span className="sr-only">{t("Sort by", "Řadit podle")}</span>
+                      <select
+                        id="prices-sort"
+                        name="sort"
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value as "unit" | "price" | "discount")}
+                        className="h-9 px-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-700 cursor-pointer"
+                      >
+                        <option value="unit">{t("Unit price", "Jednotková cena")}</option>
+                        <option value="price">{t("Total price", "Celková cena")}</option>
+                        <option value="discount">{t("Biggest discount", "Největší sleva")}</option>
+                      </select>
+                    </label>
+                  </div>
+                  {displayedProducts.length === 0 ? (
+                    <Notice>{t("No items from this store match the current filters.", "Žádná položka z tohoto obchodu neodpovídá filtrům.")}</Notice>
+                  ) : (
+                    <ol className={`mt-2 transition-opacity ${loading ? "opacity-50" : ""}`}>
+                      {displayedProducts.map((p, i) => {
+                        const before = displayedProducts[i - 1];
+                        const heading =
+                          sortBy === "unit"
+                            ? p.secondary
+                              ? !before?.secondary && t("Mixes and combined products", "Směsi a kombinované výrobky")
+                              : p.section && p.section !== before?.section && sectionName(p.section)
+                            : false;
+                        return (
+                          <Fragment key={`${p.store}-${p.product_id}`}>
+                            {heading && (
+                              <li className="pt-5 pb-1 text-base font-semibold text-slate-600 first-letter:uppercase">{heading}</li>
+                            )}
+                            <PriceRow
+                              row={{
+                                name: p.name,
+                                store: p.store,
+                                detail: p.pack ? pack(Number(p.pack), p.unit) : "",
+                                price: Number(p.price),
+                                original: p.original_price ? Number(p.original_price) : null,
+                                unitPrice: p.unit_price ? Number(p.unit_price) : null,
+                                unit: unitName(p.unit),
+                                url: p.url,
+                              }}
+                            />
+                          </Fragment>
+                        );
+                      })}
+                    </ol>
+                  )}
+                </>
               )}
               {list.products.length < list.total && (
                 <button
