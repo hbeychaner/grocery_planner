@@ -65,7 +65,7 @@ function AppShell() {
 
   const isAdmin = auth.user?.role === "admin";
   const deeper: Record<string, JSX.Element | false> = {
-    "/trends": <TrendsView />,
+    "/trends": <TrendsView onSelectItem={(q) => navigate(`/?q=${encodeURIComponent(q)}`)} />,
     "/assistant": <AssistantView />,
     "/manual": isAdmin && <ManualPricesView />,
     "/review": isAdmin && <ReviewView />,
