@@ -104,7 +104,7 @@ never overwritten or deleted. The VM is first provisioned with `scripts/deploy_g
 
 Repository secrets: `VM_HOST` (VM IP/hostname), `VM_USER` (user the service runs as), `VM_SSH_KEY`
 (private key whose public half is in the VM user's `authorized_keys`). Optional repository variable
-`DEPLOY_URL` (e.g. `https://example.duckdns.org`) adds a public health check.
+`DEPLOY_URL` (e.g. `https://praguegroceries.travel-acorn.com`) adds a public health check.
 
 ```bash
 git tag -a v0.2.3 -m "v0.2.3" && git push origin v0.2.3

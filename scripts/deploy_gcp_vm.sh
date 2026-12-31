@@ -18,8 +18,6 @@ if [ -z "$PROJECT_ID" ]; then
   PROJECT_ID="$(gcloud config get-value project 2>/dev/null || true)"
 fi
 PUBLIC_DOMAIN="${PUBLIC_DOMAIN:-$(_read_env_var PUBLIC_DOMAIN)}"
-DUCKDNS_DOMAIN="${DUCKDNS_DOMAIN:-$(_read_env_var DUCKDNS_DOMAIN)}"
-DUCKDNS_TOKEN="${DUCKDNS_TOKEN:-$(_read_env_var DUCKDNS_TOKEN)}"
 REGION="${REGION:-us-central1}"
 ZONE="${ZONE:-us-central1-a}"
 VM_NAME="${VM_NAME:-grocery-planner-vm}"
@@ -103,14 +101,7 @@ if [ -f ".env" ]; then
 fi
 
 # 6. Provision Python, Caddy, systemd services on the VM
-if [ -n "${DUCKDNS_DOMAIN:-}" ] && [ -n "${DUCKDNS_TOKEN:-}" ]; then
-  DUCKDNS_SUB="${DUCKDNS_DOMAIN%.duckdns.org}"
-  echo "==> Updating DuckDNS record '${DUCKDNS_SUB}.duckdns.org' -> $VM_IP..."
-  curl -sf "https://www.duckdns.org/update?domains=${DUCKDNS_SUB}&token=${DUCKDNS_TOKEN}&ip=${VM_IP}" >/dev/null
-  DEFAULT_DOMAIN="${DUCKDNS_SUB}.duckdns.org"
-else
-  DEFAULT_DOMAIN="${PUBLIC_DOMAIN:-${VM_IP//./-}.sslip.io}"
-fi
+DEFAULT_DOMAIN="${PUBLIC_DOMAIN:-${VM_IP//./-}.sslip.io}"
 echo "==> Provisioning VM (domain: $DEFAULT_DOMAIN)..."
 gcloud compute ssh "$VM_NAME" --zone="$ZONE" --project="$PROJECT_ID" --command="bash -s" <<REMOTE_EOF
 set -euo pipefail
@@ -179,11 +170,23 @@ WantedBy=multi-user.target
 SERVICE_EOF
 
 # Configure Caddy reverse proxy -> 127.0.0.1:8000 (HTTP backend)
-sudo tee /etc/caddy/Caddyfile >/dev/null <<CADDY_EOF
+if [[ "$DEFAULT_DOMAIN" != *.sslip.io && "$DEFAULT_DOMAIN" != www.* ]]; then
+  sudo tee /etc/caddy/Caddyfile >/dev/null <<CADDY_EOF
+www.$DEFAULT_DOMAIN {
+    redir https://$DEFAULT_DOMAIN{uri} permanent
+}
+
 $DEFAULT_DOMAIN {
     reverse_proxy 127.0.0.1:8000
 }
 CADDY_EOF
+else
+  sudo tee /etc/caddy/Caddyfile >/dev/null <<CADDY_EOF
+$DEFAULT_DOMAIN {
+    reverse_proxy 127.0.0.1:8000
+}
+CADDY_EOF
+fi
 
 sudo systemctl daemon-reload
 sudo systemctl enable --now grocery-planner

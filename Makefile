@@ -156,7 +156,7 @@ test:
 caddy-start:
 	@PUBLIC_DOMAIN=$$(grep -E '^PUBLIC_DOMAIN=' .env 2>/dev/null | cut -d '=' -f2- | tr -d '"' | tr -d "'"); \
 	if [ -z "$$PUBLIC_DOMAIN" ]; then \
-		echo "ERROR: Set PUBLIC_DOMAIN=yourname.duckdns.org in .env first."; \
+		echo "ERROR: Set PUBLIC_DOMAIN=your.domain.com in .env first."; \
 		exit 1; \
 	fi; \
 	PUBLIC_DOMAIN="$$PUBLIC_DOMAIN" nohup caddy run --config Caddyfile >/tmp/caddy_grocery.log 2>&1 & \

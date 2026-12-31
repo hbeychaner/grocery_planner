@@ -1,3 +1,7 @@
+www.{$PUBLIC_DOMAIN} {
+	redir https://{$PUBLIC_DOMAIN}{uri} permanent
+}
+
 {$PUBLIC_DOMAIN} {
 	reverse_proxy https://127.0.0.1:8000 {
 		transport http {
