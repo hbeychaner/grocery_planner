@@ -47,6 +47,7 @@ const EVERYTHING = 2000;
 const COMMON = ["butter", "whole milk", "eggs", "bananas", "white yogurt", "chicken breast", "cheese", "ground coffee"];
 const RECENT_KEY = "gp_recent";
 const MAX_RECENT = 6;
+const EXCLUSIVE_GROUPS: ReadonlyArray<ReadonlySet<string>> = [new Set(["whole", "semi_skimmed", "skimmed"])];
 
 /** Lower case without accents, as the server compares words. */
 const plain = (text: string) =>
@@ -137,7 +138,7 @@ export function SearchView() {
   function go(query: string, filters: string[] | null, replace = false) {
     const params = new URLSearchParams();
     if (query) params.set("q", query);
-    if (filters) params.set("filters", filters.join(","));
+    if (filters !== null) params.set("filters", filters.join(","));
     const url = params.size ? `/?${params}` : "/";
     if (replace) window.history.replaceState({}, "", url);
     else window.history.pushState({}, "", url);
@@ -173,8 +174,32 @@ export function SearchView() {
   function toggle(facet: Facet) {
     if (!list) return;
     const forms = new Set(list.facets.filter((f) => f.is_form).map((f) => f.label));
-    const kept = list.filters.filter((f) => f !== facet.label && !(facet.is_form && forms.has(f)));
-    go(address.query, facet.active ? kept : [...kept, facet.label], true);
+    if (facet.active) {
+      const kept = list.filters.filter((f) => f !== facet.label);
+      // Omit `&filters=` from the URL when clearing the last non-form filter; keep `filters=`
+      // when clearing a form filter so the backend doesn't re-apply a default form.
+      const next = kept.length === 0 && !facet.is_form ? null : kept;
+      go(address.query, next, true);
+      return;
+    }
+    // If combining with current filters yields 0 items, switch directly to this facet
+    // (preserving any active form label when toggling a non-form facet).
+    if (facet.count === 0) {
+      const keptForms = facet.is_form ? [] : list.filters.filter((f) => forms.has(f));
+      go(address.query, [...keptForms, facet.label], true);
+      return;
+    }
+    const exclusive = facet.is_form
+      ? forms
+      : EXCLUSIVE_GROUPS.find((g) => g.has(facet.label));
+    const kept = list.filters.filter((f) => f !== facet.label && !(exclusive && exclusive.has(f)));
+    go(address.query, [...kept, facet.label], true);
+  }
+
+  function clearFilters() {
+    if (!list) return;
+    const hasActiveForm = list.facets.some((f) => f.is_form && f.active);
+    go(address.query, hasActiveForm ? [] : null, true);
   }
 
   function submit(e: FormEvent) {
@@ -293,8 +318,24 @@ export function SearchView() {
               )}
               {facets.length > 0 && (
                 <ChipRow label={t("Filters", "Filtry")}>
+                  {list.filters.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="shrink-0 h-10 sm:h-9 px-3 rounded-full border border-slate-300 bg-slate-100 text-[15px] sm:text-sm font-medium text-slate-700 hover:bg-slate-200 whitespace-nowrap cursor-pointer inline-flex items-center gap-1"
+                    >
+                      <X aria-hidden className="w-3.5 h-3.5" />
+                      {t("Clear", "Vymazat")}
+                    </button>
+                  )}
                   {[...facets].sort((a, b) => Number(b.active) - Number(a.active)).map((facet) => (
-                    <Chip key={facet.label} on={facet.active} onClick={() => toggle(facet)}>
+                    <Chip
+                      key={facet.label}
+                      on={facet.active}
+                      subtle={!facet.active && facet.count === 0}
+                      count={facet.count > 0 ? facet.count : undefined}
+                      onClick={() => toggle(facet)}
+                    >
                       {t(facet.name_en, facet.name_cs)}
                     </Chip>
                   ))}

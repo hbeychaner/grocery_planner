@@ -2435,7 +2435,7 @@ labels:
   - {label: free_range, name: 'voln|vybeh', types: [eggs]}
   - {label: barn, name: 'podestyl|z podlahy|halov', types: [eggs]}
   - {label: for_baking, name: '\bhera\b|na peceni|peceni', types: [margarine]}
-  - {label: salted, name: '(?<!ne)(?<!bez )solen|\bsoli\b', types: [butter]}
+  - {label: salted, name: '(?<!ne)(?<!bez )solen|\bsoli\b|\bslan|\bpoloslan', types: [butter]}
   - {label: 'brand:rama', name: '\brama\b', types: [margarine, plant_cream]}
   - {label: 'brand:flora', name: '\bflora\b', types: [margarine]}
   - {label: 'brand:nutella', name: 'nutella', types: [chocolate_spread]}

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMoney } from "../i18n";
 
 export interface PricedRow {
@@ -12,25 +12,72 @@ export interface PricedRow {
 }
 
 /** A tappable suggestion or filter. */
-export function Chip({ on = false, onClick, children }: { on?: boolean; onClick: () => void; children: ReactNode }) {
+export function Chip({
+  on = false,
+  subtle = false,
+  count,
+  onClick,
+  children,
+}: {
+  on?: boolean;
+  subtle?: boolean;
+  count?: number;
+  onClick: () => void;
+  children: ReactNode;
+}) {
   return (
     <button
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`shrink-0 h-11 px-4 rounded-full border text-[15px] font-medium whitespace-nowrap cursor-pointer ${
-        on ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700"
+      className={`shrink-0 h-10 sm:h-9 px-3.5 rounded-full border text-[15px] sm:text-sm font-medium whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 transition-colors ${
+        on
+          ? "border-indigo-600 bg-indigo-600 text-white"
+          : subtle
+            ? "border-dashed border-slate-300 bg-slate-50 text-slate-500 hover:border-slate-400 hover:text-slate-700"
+            : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"
       }`}
     >
-      {children}
+      <span>{children}</span>
+      {count !== undefined && (
+        <span className={`text-xs tabular-nums ${on ? "text-indigo-100" : "text-slate-400"}`}>{count}</span>
+      )}
     </button>
   );
 }
 
-/** One line of chips that scrolls sideways, to the edges of the screen on a phone. */
+/** Horizontal scroll row on mobile with edge-fade affordance; wraps cleanly on desktop. */
 export function ChipRow({ label, children }: { label: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [fadeStart, setFadeStart] = useState(false);
+  const [fadeEnd, setFadeEnd] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const sync = () => {
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      setFadeStart(el.scrollLeft > 4);
+      setFadeEnd(maxScroll > 4 && el.scrollLeft < maxScroll - 4);
+    };
+    sync();
+    el.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    return () => {
+      el.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
+  }, [children]);
+
   return (
-    <div role="group" aria-label={label} className="no-scrollbar -mx-4 px-4 py-1 flex gap-2 overflow-x-auto">
+    <div
+      ref={ref}
+      role="group"
+      aria-label={label}
+      data-fade-start={fadeStart ? "true" : undefined}
+      data-fade-end={fadeEnd ? "true" : undefined}
+      className="no-scrollbar chip-scroll-fade -mx-4 px-4 sm:mx-0 sm:px-0 py-1.5 flex sm:flex-wrap gap-2 overflow-x-auto sm:overflow-visible"
+    >
       {children}
     </div>
   );

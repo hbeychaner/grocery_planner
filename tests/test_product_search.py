@@ -146,3 +146,32 @@ async def test_a_store_with_old_prices_is_left_out_of_the_history(
     assert result.stale_stores == [StoreType.KOSIK.value]
     assert history.get_item_history("blueberries").kosik_series == []
     history.close()
+
+
+def test_facets_keep_exclusive_fat_siblings_and_zero_count_options(shop: Shop) -> None:
+    shop.add("rohlik", "Mléko plnotučné", "milk", ["fresh", "whole"])
+    shop.add("rohlik", "Mléko polotučné", "milk", ["fresh", "semi_skimmed"])
+    shop.add("kosik", "Mléko odstředěné", "milk", ["fresh", "skimmed"])
+    shop.add("kosik", "BIO mléko plnotučné", "milk", ["fresh", "whole", "bio"])
+
+    found = shop.search.search("milk", filters=["fresh", "whole"])
+    facets = {f.label: (f.count, f.active) for f in found.facets}
+    assert facets["whole"] == (2, True)
+    assert facets["semi_skimmed"] == (1, False)
+    assert facets["skimmed"] == (1, False)
+    assert facets["bio"] == (1, False)
+
+    bio_only = shop.search.search("milk", filters=["fresh", "bio"])
+    bio_facets = {f.label: (f.count, f.active) for f in bio_only.facets}
+    # Zero-intersection sibling facets stay present so the UI can offer 1-click switching
+    assert bio_facets["skimmed"] == (0, False)
+
+
+def test_salted_butter_matches_slane_and_poloslane() -> None:
+    from app.services.product_typing import classify, default_rules
+
+    rules = default_rules()
+    c1 = classify({"name": "Antica Cremeria máslo slané 200g", "category": ["Mléčné", "Máslo"]}, rules)
+    c2 = classify({"name": "Président Máslo Plaquette poloslané 250g", "category": ["Mléčné", "Máslo"]}, rules)
+    assert c1.type == "butter" and "salted" in c1.labels
+    assert c2.type == "butter" and "salted" in c2.labels

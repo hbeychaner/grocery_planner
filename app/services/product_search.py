@@ -22,6 +22,10 @@ from app.services.store_prices import PriceRecord
 # Links between types, not properties a person would filter by
 _INTERNAL_LABELS = ("also:", "contains:")
 _BASE_UNITS = {UnitType.GRAM: UnitType.KILOGRAM, UnitType.MILLILITER: UnitType.LITER}
+# Attribute groups where picking one sibling replaces another (in addition to form labels)
+_EXCLUSIVE_GROUPS: Tuple[Set[str], ...] = (
+    {"whole", "semi_skimmed", "skimmed"},
+)
 
 
 class SearchResult(BaseModel):
@@ -193,10 +197,11 @@ class ProductSearchService:
         facets = []
         for label in present | active:
             is_form = label in forms
-            count = matching((active - forms if is_form else active) | {label})
-            if count or label in active:
-                en, cs = label_name(label, "en"), label_name(label, "cs")
-                facets.append(
-                    Facet(label=label, name_en=en, name_cs=cs, count=count, active=label in active, is_form=is_form)
-                )
-        return sorted(facets, key=lambda f: (not f.is_form, -f.count, f.label))
+            group = forms if is_form else next((g for g in _EXCLUSIVE_GROUPS if label in g), None)
+            base = active - group if group else active
+            count = matching(base | {label})
+            en, cs = label_name(label, "en"), label_name(label, "cs")
+            facets.append(
+                Facet(label=label, name_en=en, name_cs=cs, count=count, active=label in active, is_form=is_form)
+            )
+        return sorted(facets, key=lambda f: (not f.is_form, f.count == 0, -f.count, f.label))
