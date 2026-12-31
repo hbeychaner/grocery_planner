@@ -77,19 +77,22 @@ function readDealsUrl(): DealsUrlState {
   return { store, expiry, category, q, sort };
 }
 
-function writeDealsUrl(state: DealsUrlState) {
-  if (window.location.pathname !== "/discounts") return;
+function writeDealsUrl(state: DealsUrlState, embedded: boolean) {
+  const path = window.location.pathname;
+  if (!embedded && path !== "/discounts") return;
   const params = new URLSearchParams();
+  if (embedded) params.set("deals", "1");
   if (state.store) params.set("store", state.store);
   if (state.expiry !== "regular") params.set("expiry", state.expiry);
   if (state.category) params.set("category", state.category);
-  if (state.q.trim()) params.set("q", state.q.trim());
+  if (state.q.trim()) params.set("dq", state.q.trim());
   if (state.sort !== "discount") params.set("sort", state.sort);
-  const url = params.size ? `/discounts?${params}` : "/discounts";
+  const base = embedded ? "/" : "/discounts";
+  const url = params.size ? `${base}?${params}` : base;
   window.history.replaceState({}, "", url);
 }
 
-export function DealsView() {
+export function DealsView({ embedded = false }: { embedded?: boolean }) {
   const { t } = useLang();
   const { unitName, date } = useMoney();
   const categoryName = (id: string) => (CATEGORIES[id] ? t(...CATEGORIES[id]) : id.replace(/_/g, " "));
@@ -114,8 +117,8 @@ export function DealsView() {
   }, []);
 
   useEffect(() => {
-    writeDealsUrl({ store, expiry, category, q: searchText, sort: sortBy });
-  }, [store, expiry, category, searchText, sortBy]);
+    writeDealsUrl({ store, expiry, category, q: searchText, sort: sortBy }, embedded);
+  }, [store, expiry, category, searchText, sortBy, embedded]);
 
   useEffect(() => {
     const onPop = () => {
@@ -198,15 +201,17 @@ export function DealsView() {
   }
 
   return (
-    <div className="pt-6">
-      <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h1 className="text-[27px] leading-tight font-bold tracking-tight text-slate-900">{t("Deals", "Slevy")}</h1>
-        {deals && (
-          <span className="text-sm text-slate-500 tabular-nums">
-            {shown.length.toLocaleString()} {t("deals", "slev")}
-          </span>
-        )}
-      </div>
+    <div className={embedded ? "pt-2" : "pt-6"}>
+      {!embedded && (
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <h1 className="text-[27px] leading-tight font-bold tracking-tight text-slate-900">{t("Deals", "Slevy")}</h1>
+          {deals && (
+            <span className="text-sm text-slate-500 tabular-nums">
+              {shown.length.toLocaleString()} {t("deals", "slev")}
+            </span>
+          )}
+        </div>
+      )}
 
       {error && <ErrorNotice>{error}</ErrorNotice>}
       {!deals && !error && <Notice>{t("Loading deals…", "Načítám slevy…")}</Notice>}

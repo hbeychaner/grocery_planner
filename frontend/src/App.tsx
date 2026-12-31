@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type JSX } from "react";
-import { ArrowLeft, Menu, Search, Tag, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Menu, Search, type LucideIcon } from "lucide-react";
 import { fetchAuthStatus, logoutUser, type AuthStatus } from "./api";
-import { DealsView } from "./components/DealsView";
 import { LegalPages } from "./components/LegalPages";
 import { MoreView } from "./components/MoreView";
 import { SearchView } from "./components/SearchView";
@@ -32,6 +31,13 @@ function AppShell() {
 
   useEffect(() => {
     fetchAuthStatus().then(setAuth);
+    // Redirect legacy /discounts bookmarks into the unified Prices page with deals mode enabled
+    if (window.location.pathname === "/discounts") {
+      const params = new URLSearchParams(window.location.search);
+      params.set("deals", "1");
+      window.history.replaceState({}, "", `/?${params}`);
+      setPath("/");
+    }
     const onBack = () => setPath(window.location.pathname);
     window.addEventListener("popstate", onBack);
     return () => window.removeEventListener("popstate", onBack);
@@ -71,11 +77,11 @@ function AppShell() {
     "/review": isAdmin && <ReviewView />,
   };
   const page = deeper[path];
-  const section = path === "/discounts" ? "/discounts" : page || path === "/more" ? "/more" : "/";
+  const section = page || path === "/more" ? "/more" : "/";
 
   return (
     <div className="min-h-dvh bg-slate-50 sm:pt-16 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-10">
-      <main className={`mx-auto px-4 ${page ? "max-w-5xl" : "max-w-2xl"}`}>
+      <main className={`mx-auto px-4 ${page ? "max-w-5xl" : section === "/" ? "max-w-4xl" : "max-w-2xl"}`}>
         {page ? (
           <>
             <button
@@ -88,8 +94,6 @@ function AppShell() {
             </button>
             <Suspense fallback={<Notice>{t("Loading…", "Načítám…")}</Notice>}>{page}</Suspense>
           </>
-        ) : section === "/discounts" ? (
-          <DealsView />
         ) : section === "/more" ? (
           <MoreView
             account={auth.user?.display_name || auth.user?.email || ""}
@@ -109,7 +113,6 @@ function AppShell() {
       >
         <div className="mx-auto max-w-2xl flex">
           <Tab icon={Search} name={t("Prices", "Ceny")} on={section === "/"} onClick={() => navigate("/")} />
-          <Tab icon={Tag} name={t("Deals", "Slevy")} on={section === "/discounts"} onClick={() => navigate("/discounts")} />
           <Tab icon={Menu} name={t("More", "Více")} on={section === "/more"} onClick={() => navigate("/more")} />
         </div>
       </nav>
