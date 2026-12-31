@@ -1386,6 +1386,18 @@ class PriceHistoryService:
                 return ts.replace(tzinfo=timezone.utc)
             return ts
 
+    def get_latest_benchmark_snapshot_at(self, store: str) -> Optional[datetime]:
+        """Return the timestamp of the most recent monthly benchmark ('csu' or 'bls') snapshot."""
+        with Session(self.engine) as session:
+            ts = session.scalar(
+                select(func.max(PriceSnapshotRecord.recorded_at)).where(
+                    PriceSnapshotRecord.store == store
+                )
+            )
+            if ts is not None and ts.tzinfo is None:
+                return ts.replace(tzinfo=timezone.utc)
+            return ts
+
     def close(self) -> None:
         """Dispose SQLAlchemy engine connection pool."""
         self.engine.dispose()

@@ -15,7 +15,9 @@ from fastapi.staticfiles import StaticFiles
 from app.api.deps import (
     get_alert_service,
     get_auth_service,
+    get_bls_service,
     get_catalog_updater,
+    get_csu_service,
     get_kosik_client,
     get_kupi_client,
     get_monitoring_service,
@@ -37,6 +39,15 @@ from app.services.history_cleanup import HistoryCleanupService
 from app.mcp_server import create_mcp_server
 
 
+def _benchmark_is_stale(latest: datetime | None, now: datetime) -> bool:
+    """Return True when a monthly benchmark ('csu'/'bls') has not yet recorded the previous calendar month."""
+    if latest is None:
+        return True
+    prev_year, prev_month = (now.year - 1, 12) if now.month == 1 else (now.year, now.month - 1)
+    prev_month_start = datetime(prev_year, prev_month, 1, 0, 0, 0, tzinfo=timezone.utc)
+    return latest < prev_month_start
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """Application lifespan manager for connection pools, MCP session manager, daily tracker, and monitoring."""
@@ -47,6 +58,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         """Hourly check: apply changed rules, run the weekly import and daily sweep, retry a failed price refresh."""
         await asyncio.sleep(5)
         daily = timedelta(hours=20)
+        last_benchmark_attempt: Dict[str, datetime] = {}
         while True:
             problems: Problems = {"daily price check": None}
             try:
@@ -71,6 +83,20 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                         result.duration_seconds,
                     )
                 await asyncio.to_thread(get_store_prices().refresh, daily)
+
+                # Refresh monthly ČSÚ & US BLS benchmarks automatically once per day when a newer month may be out
+                now = datetime.now(timezone.utc)
+                history = get_price_history_service()
+                for source, getter in (("csu", get_csu_service), ("bls", get_bls_service)):
+                    latest_bench = await asyncio.to_thread(history.get_latest_benchmark_snapshot_at, source)
+                    last_try = last_benchmark_attempt.get(source)
+                    if _benchmark_is_stale(latest_bench, now) and (last_try is None or (now - last_try) >= daily):
+                        last_benchmark_attempt[source] = now
+                        try:
+                            bench_res = await getter().ingest_all()
+                            logger.info("Monthly %s benchmark refresh complete: %s", source.upper(), bench_res)
+                        except Exception as bench_exc:
+                            logger.warning("Monthly %s benchmark refresh failed: %s", source.upper(), bench_exc)
             except asyncio.CancelledError:
                 raise
             except Exception as exc:

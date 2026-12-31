@@ -88,10 +88,11 @@ class BlsPriceIngestionService:
             if vals
         }
 
-    async def ingest_all(self, start_year: int = 2025, end_year: int = 2026) -> BlsIngestResult:
+    async def ingest_all(self, start_year: int = 2025, end_year: Optional[int] = None) -> BlsIngestResult:
         """Fetch BLS series and historical USD->CZK rates, convert to CZK/metric-unit, and store."""
+        resolved_end_year = end_year if end_year is not None else datetime.now(timezone.utc).year
         async with httpx.AsyncClient(timeout=30.0) as client:
-            fx_rates = await self._fetch_monthly_usd_czk_rates(client, start_year, end_year)
+            fx_rates = await self._fetch_monthly_usd_czk_rates(client, start_year, resolved_end_year)
             fallback_fx = fx_rates[max(fx_rates.keys())] if fx_rates else 23.0
 
             all_series_ids = list(BLS_SERIES_MAP.keys())
@@ -102,7 +103,7 @@ class BlsPriceIngestionService:
                 payload = {
                     "seriesid": batch_ids,
                     "startyear": str(start_year),
-                    "endyear": str(end_year),
+                    "endyear": str(resolved_end_year),
                 }
                 resp = await client.post(BLS_API_URL, json=payload)
                 if resp.status_code != 200:
