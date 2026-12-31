@@ -20,7 +20,6 @@ export function MoreView({ account, isAdmin, onNavigate, onSignOut }: Props) {
     <div className="pt-6 space-y-5">
       <h1 className="text-[27px] leading-tight font-bold tracking-tight text-slate-900">{t("More", "Více")}</h1>
       <Group>
-        {link("/trends", t("Price trends", "Vývoj cen"))}
         {link("/assistant", t("Ask the assistant", "Zeptat se asistenta"))}
       </Group>
       {isAdmin && (

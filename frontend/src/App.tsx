@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type JSX } from "react";
-import { ArrowLeft, Menu, Search, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Menu, Search, TrendingUp, type LucideIcon } from "lucide-react";
 import { fetchAuthStatus, logoutUser, type AuthStatus } from "./api";
 import { LegalPages } from "./components/LegalPages";
 import { MoreView } from "./components/MoreView";
@@ -71,17 +71,20 @@ function AppShell() {
 
   const isAdmin = auth.user?.role === "admin";
   const deeper: Record<string, JSX.Element | false> = {
-    "/trends": <TrendsView onSelectItem={(q) => navigate(`/?q=${encodeURIComponent(q)}`)} />,
     "/assistant": <AssistantView />,
     "/manual": isAdmin && <ManualPricesView />,
     "/review": isAdmin && <ReviewView />,
   };
   const page = deeper[path];
-  const section = page || path === "/more" ? "/more" : "/";
+  const section = path === "/trends" ? "/trends" : page || path === "/more" ? "/more" : "/";
 
   return (
     <div className="min-h-dvh bg-slate-50 sm:pt-16 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-10">
-      <main className={`mx-auto px-4 ${page ? "max-w-5xl" : section === "/" ? "max-w-4xl" : "max-w-2xl"}`}>
+      <main
+        className={`mx-auto px-4 ${
+          page || section === "/trends" ? "max-w-5xl" : section === "/" ? "max-w-4xl" : "max-w-2xl"
+        }`}
+      >
         {page ? (
           <>
             <button
@@ -94,6 +97,15 @@ function AppShell() {
             </button>
             <Suspense fallback={<Notice>{t("Loading…", "Načítám…")}</Notice>}>{page}</Suspense>
           </>
+        ) : section === "/trends" ? (
+          <div className="pt-6">
+            <h1 className="mb-4 text-[27px] leading-tight font-bold tracking-tight text-slate-900">
+              {t("Analytics", "Analytika")}
+            </h1>
+            <Suspense fallback={<Notice>{t("Loading…", "Načítám…")}</Notice>}>
+              <TrendsView onSelectItem={(q) => navigate(`/?q=${encodeURIComponent(q)}`)} />
+            </Suspense>
+          </div>
         ) : section === "/more" ? (
           <MoreView
             account={auth.user?.display_name || auth.user?.email || ""}
@@ -113,6 +125,7 @@ function AppShell() {
       >
         <div className="mx-auto max-w-2xl flex">
           <Tab icon={Search} name={t("Prices", "Ceny")} on={section === "/"} onClick={() => navigate("/")} />
+          <Tab icon={TrendingUp} name={t("Analytics", "Analytika")} on={section === "/trends"} onClick={() => navigate("/trends")} />
           <Tab icon={Menu} name={t("More", "Více")} on={section === "/more"} onClick={() => navigate("/more")} />
         </div>
       </nav>
